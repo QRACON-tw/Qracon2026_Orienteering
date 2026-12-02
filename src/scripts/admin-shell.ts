@@ -448,7 +448,7 @@ if (feature && nav && consolePanel) {
   acPanel.querySelector('[data-team-chips]')!.innerHTML = chips([], 'team');
   type Account = { userId: string; name: string; nickname: string; account: string; role: string; super: boolean; teams: string[]; active: boolean; card: string; qxp: number; hasPassword: boolean };
   const AC_ERR: Record<string, string> = { super_admin_only: '只有總管理員可以建立帳號或產生連結。', invalid_nickname: '暱稱需 1–20 字，且不能包含 @ < >。', invalid_teams: '請至少選一個工作組。', nickname_taken: '這個暱稱已經有人使用。', cannot_disable_self: '不能停用自己的帳號。', super_admin_protected: '不能修改總管理員帳號。' };
-  const loginUrl = (serial: string) => `${location.origin}${base}b/${serial}`;
+  const loginUrl = (serial: string) => `${location.origin}${base}b/?c=${serial}`;
   function showLink(label: string, serial: string) {
     linkBox.hidden = false;
     linkBox.querySelector('[data-account-link-label]')!.textContent = label;

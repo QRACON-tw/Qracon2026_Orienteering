@@ -70,7 +70,7 @@ async function writeOne() {
     show('waiting', '請把空白卡靠近手機背面', issued.serial);
     const Writer = (window as unknown as { NDEFReader: new () => { write(m: { records: { recordType: string; data: string }[] }, o?: { overwrite?: boolean }): Promise<void> } }).NDEFReader;
     try {
-      await new Writer().write({ records: [{ recordType: 'url', data: `${location.origin}${base}b/${issued.serial}` }] }, { overwrite: true });
+      await new Writer().write({ records: [{ recordType: 'url', data: `${location.origin}${base}b/?c=${issued.serial}` }] }, { overwrite: true });
     } catch {
       if (mode === 'crew') retryCrew = issued;
       show('error', mode === 'crew' ? `寫入失敗。${issued.label} 的帳號已建立，再按一次會重寫同一組卡號。` : '寫入失敗，這組卡號沒有使用，換一張空白卡再試。', issued.serial);

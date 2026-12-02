@@ -9,7 +9,8 @@ const TOKEN_PATTERN = /^[0-9A-HJKMNP-TV-Z]{10}$/;
 export async function handleBadgeTap(): Promise<boolean> {
   const prefix = `${base}b/`;
   if (!location.pathname.startsWith(prefix)) return false;
-  const badge = location.pathname.slice(prefix.length).replace(/\/$/, '');
+  // Cards carry …/b/?c=<serial> (works under any static host); older cards …/b/<serial> still work.
+  const badge = new URLSearchParams(location.search).get('c') ?? location.pathname.slice(prefix.length).replace(/\/$/, '');
   if (!TOKEN_PATTERN.test(badge)) return false;
   try {
     // After the event (admin switch 會後成果回顧), a tap opens the card holder's full record instead.

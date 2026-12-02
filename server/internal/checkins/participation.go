@@ -60,7 +60,7 @@ func (h *handler) ruleFor(r *http.Request, target, action string) (participation
 	return questionRule, exists, err
 }
 
-var badgeURL = regexp.MustCompile(`/b/([0-9A-HJKMNP-TV-Z]{10})/?$`)
+var badgeURL = regexp.MustCompile(`(?:/b/|[?&]c=)([0-9A-HJKMNP-TV-Z]{10})/?$`)
 
 // participantFromScan accepts a rotating identity QR text or an NFC card URL (/b/<token>).
 func (h *handler) participantFromScan(r *http.Request, scanned string) (string, bool, error) {

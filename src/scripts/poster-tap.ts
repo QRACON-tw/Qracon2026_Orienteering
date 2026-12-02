@@ -14,7 +14,7 @@ export async function collectPoster(tag: string, token: string) {
 export async function handlePosterTap(): Promise<boolean> {
   const prefix = `${base}p/`;
   if (!location.pathname.startsWith(prefix)) return false;
-  const serial = location.pathname.slice(prefix.length).replace(/\/$/, '');
+  const serial = new URLSearchParams(location.search).get('t') ?? location.pathname.slice(prefix.length).replace(/\/$/, '');
   if (!SERIAL.test(serial)) return false;
   const token = readToken();
   let role = '';

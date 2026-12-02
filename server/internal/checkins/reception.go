@@ -521,7 +521,7 @@ func (h *handler) receptionLookup(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusOK, v)
 }
 
-var cardURL = regexp.MustCompile(`(?:^|/b/)([0-9A-HJKMNP-TV-Z]{10})/?$`)
+var cardURL = regexp.MustCompile(`(?:^|/[bp]/|[?&][ct]=)([0-9A-HJKMNP-TV-Z]{10})/?$`)
 
 // receptionBind binds a scanned card to the attendee; their previous card (if any) is revoked.
 func (h *handler) receptionBind(w http.ResponseWriter, r *http.Request) {

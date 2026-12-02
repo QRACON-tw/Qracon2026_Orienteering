@@ -146,7 +146,7 @@ async function readQr() {
   while (active) {
     try {
       for (const text of await decode(video)) {
-        if (text.startsWith('QRACON-ID:') || /\/b\/[0-9A-Z]{10}\/?$/.test(text)) {
+        if (text.startsWith('QRACON-ID:') || /(\/b\/|[?&]c=)[0-9A-Z]{10}\/?$/.test(text)) {
           stop();
           void lookup(text);
           return;

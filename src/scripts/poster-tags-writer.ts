@@ -19,7 +19,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-poster]').forEach((button) =
     const { serial } = await response.json() as { serial: string };
     status.textContent = `請將空白標籤靠近手機背面，寫入海報 ${poster}…`;
     const Writer = (window as unknown as { NDEFReader: new () => { write(m: { records: { recordType: string; data: string }[] }, o?: { overwrite?: boolean }): Promise<void> } }).NDEFReader;
-    await new Writer().write({ records: [{ recordType: 'url', data: `${location.origin}${base}p/${serial}` }] }, { overwrite: true });
+    await new Writer().write({ records: [{ recordType: 'url', data: `${location.origin}${base}p/?t=${serial}` }] }, { overwrite: true });
     status.textContent = `海報 ${poster} 的標籤寫入完成。`;
     button.classList.add('is-done');
     void syncWritten();

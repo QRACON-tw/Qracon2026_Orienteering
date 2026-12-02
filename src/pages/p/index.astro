@@ -1,0 +1,6 @@
+---
+// Real page for NFC links (…/b/?c=<card> and …/p/?t=<poster tag>). They must not depend on the host's 404
+// page: when the app is mounted under another site (e.g. /2026/orienteering/), that site's 404 would answer.
+import TapPage from '../404.astro';
+---
+<TapPage />

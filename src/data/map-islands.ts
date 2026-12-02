@@ -23,7 +23,7 @@ export type MapIsland = {
 
 const state: ParticipationState = 'unknown';
 const islandAssets = (name: string) => ({
-  image2d: `maps/islands/2d/${name}.png`,
+  image2d: `maps/islands/2d/${name}.webp`,
   image3d: `maps/islands/3d/${name}.webp`,
 });
 
