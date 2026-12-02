@@ -83,6 +83,9 @@ func (h *handler) updateAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.PathValue("id")
 	me, _ := auth.SessionIdentity(r)
+	if id == "me" { // the signed-in account itself (e.g. the super admin re-baking their own card)
+		id = me
+	}
 	tx, err := h.db.BeginTx(r.Context(), nil)
 	if err != nil {
 		internal(w)

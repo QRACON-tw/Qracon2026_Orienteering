@@ -14,7 +14,7 @@ const count = $('[data-count]');
 const crewForm = $<HTMLFormElement>('[data-crew]');
 const token = readToken('qracon.worker.session') || readToken();
 const hasNfc = 'NDEFReader' in window;
-let mode: 'attendee' | 'crew' = 'attendee';
+let mode: 'attendee' | 'crew' | 'self' = 'attendee';
 let written = 0;
 // A crew card whose account exists but whose NFC write failed: the next press retries the same serial.
 let retryCrew: { serial: string; label: string } | null = null;
@@ -34,7 +34,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((tab) => tab
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
   crewForm.hidden = mode !== 'crew';
   loopWrap.hidden = mode === 'crew';
-  if (!button.disabled) show('idle', mode === 'crew' ? '填好暱稱與工作組，再開始寫卡。' : '準備好空白卡，按下開始寫卡。');
+  if (!button.disabled) show('idle', mode === 'crew' ? '填好暱稱與工作組，再開始寫卡。' : mode === 'self' ? '準備一張空白卡，寫入後就是你的新吊牌。' : '準備好空白卡，按下開始寫卡。');
 }));
 
 const ERRORS: Record<string, string> = {
@@ -45,6 +45,16 @@ const ERRORS: Record<string, string> = {
 };
 
 async function issue(): Promise<{ serial: string; label: string } | null> {
+  if (mode === 'self') {
+    // Re-bake the signed-in super admin's own card: a new serial is bound to this account and the old card
+    // (or login link) stops working.
+    if (!confirm('替自己產生新的吊牌卡號？寫入成功後，你目前的吊牌會失效。')) return null;
+    const me = await request('/api/auth/session', token).then((r) => r.json()).catch(() => ({}));
+    if (!me.super) { show('error', ERRORS.super_admin_only); return null; }
+    const r = await request('/api/admin/accounts/me', token, { newLink: true });
+    if (!r.ok) { const { error } = await r.json().catch(() => ({ error: '' })); show('error', ERRORS[error] ?? '無法產生卡號，請重試。'); return null; }
+    return { serial: (await r.json()).serial, label: '我的吊牌' };
+  }
   if (mode === 'attendee') {
     const r = await request('/api/worker/cards/new', token, {});
     if (!r.ok) { const { error } = await r.json().catch(() => ({ error: '' })); show('error', ERRORS[error] ?? '無法產生卡號，請重試。'); return null; }
