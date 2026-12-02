@@ -34,3 +34,4 @@ body.su-page{margin:0;min-height:100vh;background:#d9d9d9;color:#000;font-family
 .su-sessions small{display:block;color:#555;font-weight:400}
 @media (max-width:620px){.su-form{grid-template-columns:1fr}}
 .su-ticket-state{margin:2px 0 0;color:#555}
+.su-note{white-space:pre-line}

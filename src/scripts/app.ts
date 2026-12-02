@@ -1841,7 +1841,7 @@ void (async () => {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-labelledby', 'lab-popup-title');
-  overlay.innerHTML = `<div class="lab-popup-card"><p class="eyebrow">LAB TOUR / 限額報名</p><h2 id="lab-popup-title">量子實驗室參訪開放報名！</h2><p>參觀一樓 QC-Test 與 QC-Fab，每梯次 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可拍照，參訪前需簽署保密同意書。</p><div class="lab-popup-list"></div><p class="lab-popup-status" role="status"></p><button type="button" class="lab-popup-close">先不用，謝謝</button></div>`;
+  overlay.innerHTML = `<div class="lab-popup-card"><p class="eyebrow">LAB TOUR / 限額報名</p><h2 id="lab-popup-title">量子實驗室參訪開放報名！</h2><p>與中研院合作，實地參訪量子晶片製程研發平台（QC-Fab）與量子計算測試平台（QC-Test）。每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不拍照，參訪前需簽署保密同意書。</p><div class="lab-popup-list"></div><p class="lab-popup-status" role="status"></p><button type="button" class="lab-popup-close">先不用，謝謝</button></div>`;
   const list = overlay.querySelector('.lab-popup-list')!;
   const status = overlay.querySelector<HTMLElement>('.lab-popup-status')!;
   const ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。' };
