@@ -1,0 +1,95 @@
+/* Stage lottery screen in the official site's language: grey paper, black ink, white ticket cards. */
+html,body.lottery-page{margin:0;height:100dvh;background:#d9d9d9;color:#000;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow:hidden}
+.lottery-field{position:fixed;inset:0;pointer-events:none;background:repeating-radial-gradient(circle at 12% 112%,rgb(0 0 0 / .14) 0 .12rem,transparent .12rem 1.05rem),repeating-radial-gradient(circle at 24% 112%,rgb(0 0 0 / .14) 0 .12rem,transparent .12rem 1.05rem);-webkit-mask:radial-gradient(ellipse 55% 70% at 18% 100%,#000 25%,transparent 72%);mask:radial-gradient(ellipse 55% 70% at 18% 100%,#000 25%,transparent 72%)}
+.lottery{position:relative;z-index:1;box-sizing:border-box;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(20px,3vh,36px) clamp(28px,3.5vw,72px);padding:clamp(24px,4vh,48px) clamp(32px,4vw,80px)}
+.lottery-head{grid-column:1/-1;display:flex;align-items:end;gap:clamp(24px,3vw,56px)}
+.lottery-wordmark{width:clamp(220px,17vw,340px);height:auto}
+.lottery-head-meta{display:grid;gap:10px;padding-bottom:4px}
+.lottery-eyebrow{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.18em;color:#4d4d4d}
+.lottery-tabs{display:flex;gap:10px}
+.lottery-tabs button{padding:5px 14px;border:2px solid #000;border-radius:4px;background:transparent;font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.12em;cursor:pointer}
+.lottery-tabs button[aria-current=true]{background:#000;color:#fff}
+.lottery-prize-card,.lottery-stage-card{display:flex;flex-direction:column;min-height:0;padding:clamp(18px,2vw,32px);background:#fff;border:1.5px solid #000;border-radius:12px;filter:drop-shadow(0 .75rem 1.25rem rgb(0 0 0 / .16)) drop-shadow(0 .125rem .2rem rgb(0 0 0 / .12))}
+.lottery-card-head{display:flex;justify-content:space-between;margin:0 0 14px;padding-bottom:12px;border-bottom:1.5px solid #000;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-weight:800;letter-spacing:.14em;font-size:1.05rem}
+.lottery-prize-card h1{margin:0 0 16px;font-size:clamp(2rem,3.4vw,4rem);font-weight:900;line-height:1.2}
+.lottery-photo{flex:1;min-height:0;margin:0;display:grid;place-items:center;border-top:3px solid #000;padding-top:16px}
+.lottery-photo img{max-width:100%;max-height:100%;object-fit:contain}
+.lottery-photo:empty::after{content:'尚未上傳獎品照片';color:#6b6b6b;font-weight:700}
+.lottery-side{display:flex;flex-direction:column;gap:clamp(14px,2vh,22px);min-height:0}
+.lottery-stage-card{flex:1}
+/* Ranking board */
+.lottery-board{flex:1;min-height:0;overflow:hidden;display:grid;align-content:start}
+.lottery-board-row{display:grid;grid-template-columns:3.2em 1fr auto;gap:14px;align-items:center;padding:clamp(8px,1.2vh,14px) 4px;border-bottom:1px solid #a6a6a6;font-size:clamp(1rem,1.3vw,1.5rem)}
+.lottery-board-row b{font-family:'Barlow Condensed',sans-serif;font-size:1.3em;font-weight:800}
+.lottery-board-row span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lottery-board-row em{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2em}
+.lottery-board-row:first-child{border-top:3px solid #000}
+/* Slot reel: one pass, vertical */
+.lottery-window{position:relative;flex:1;min-height:0;overflow:hidden;border-block:3px solid #000;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.lottery-strip{margin:0;padding:0;list-style:none;will-change:transform}
+.lottery-strip li{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;height:var(--row,72px);padding:0 24px;font-size:clamp(1.4rem,2.4vw,2.6rem);font-weight:900;white-space:nowrap}
+.lottery-strip li small{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.8em;color:#6b6b6b;letter-spacing:.06em}
+.lottery-pointer{position:absolute;left:0;right:0;top:50%;height:var(--row,72px);transform:translateY(-50%);border-block:2px solid #000;background:rgb(0 0 0 / .05);pointer-events:none}
+/* Result */
+.lottery-result{flex:1;display:grid;align-content:center;justify-items:center;gap:10px;background:#000;color:#fff;border-radius:6px;padding:20px;animation:win .7s cubic-bezier(.16,1,.3,1)}
+.lottery-result-no{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(1.3rem,2vw,2.2rem);letter-spacing:.16em;color:#b3b3b3}
+.lottery-result-name{margin:0;font-size:clamp(3rem,6vw,7rem);font-weight:900;line-height:1.1;text-align:center}
+.lottery-result-meta{margin:0;color:#b3b3b3;font-weight:700}
+@keyframes win{from{transform:scale(.85);opacity:0}}
+/* Actions: the row's bottom lines up with the prize card's bottom. */
+.lottery-actions{display:grid;grid-template-columns:1fr;gap:14px}
+.lottery-actions.is-result{grid-template-columns:1fr 1fr}
+.lottery-draw,.lottery-primary,.lottery-secondary{min-height:clamp(64px,9vh,96px);border-radius:6px;font:inherit;font-size:clamp(1.3rem,2vw,2.2rem);font-weight:900;cursor:pointer}
+.lottery-draw,.lottery-primary{border:0;background:#000;color:#fff;letter-spacing:.2em}
+.lottery-draw{letter-spacing:.4em}
+.lottery-secondary{border:2px solid #000;background:#fff}
+.lottery-draw:disabled{opacity:.35;cursor:default}
+.lottery-status{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:6px 14px;background:#000;color:#fff;font-weight:700;border-radius:4px}
+.lottery-status:empty{display:none}
+.lottery-cat{position:fixed;right:2vw;top:2vh;width:clamp(90px,8vw,150px);height:auto;pointer-events:none;transform:scaleX(-1)}
+.lottery.is-celebrate .lottery-cat{animation:cat-hop .9s cubic-bezier(.16,1,.3,1) 2}
+@keyframes cat-hop{50%{transform:scaleX(-1) translateY(-24px) rotate(-6deg)}}
+.lottery-confetti{position:fixed;top:-20px;width:10px;height:18px;background:#000;pointer-events:none;z-index:5;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{to{transform:translateY(110vh) rotate(720deg)}}
+.lottery [hidden]{display:none!important}
+.lottery-photo{position:relative;overflow:hidden}
+.lottery-photo img{position:absolute;left:0;right:0;top:16px;bottom:0;width:100%;height:calc(100% - 16px);max-height:none;object-fit:contain}
+.lottery-board-row{grid-template-columns:3.2em auto 1fr auto}
+.lottery-board-row img{width:clamp(32px,2.6vw,44px);height:auto;aspect-ratio:1;border-radius:50%;border:1.5px solid #000;background:#d9d9d9;object-fit:cover}
+.lottery-strip li{grid-template-columns:auto auto 1fr}
+.lottery-strip li img{width:calc(var(--row,72px) * .72);height:calc(var(--row,72px) * .72);border-radius:50%;border:2px solid #000;background:#d9d9d9;object-fit:cover}
+.lottery-result-avatar{width:clamp(110px,12vw,190px);height:auto;aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:#d9d9d9;object-fit:cover}
+/* Winner personal card */
+.winner-card{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);animation:win .7s cubic-bezier(.16,1,.3,1)}
+.winner-id{display:flex;align-items:center;gap:clamp(16px,2vw,32px);padding-bottom:clamp(10px,1.6vh,18px);border-bottom:3px solid #000}
+.winner-avatar{width:clamp(96px,9vw,160px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid #000;background:#d9d9d9;object-fit:cover;flex:none}
+.winner-name{margin:0;font-size:clamp(2.6rem,4.6vw,5.4rem);font-weight:900;line-height:1.05}
+.winner-tags{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0;font-weight:700;color:#4d4d4d}
+.winner-tags span:empty{display:none}
+.winner-level{padding:2px 10px;border-radius:4px;background:#000;color:#fff;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-weight:800;letter-spacing:.08em}
+.winner-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-bottom:1.5px solid #000}
+.winner-stats div{padding:4px 14px 10px;border-left:1px solid #a6a6a6}
+.winner-stats div:first-child{border-left:0;padding-left:0}
+.winner-stats dt{font-size:.85rem;font-weight:700;letter-spacing:.12em;color:#4d4d4d}
+.winner-stats dd{margin:2px 0 0;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-size:clamp(1.6rem,2.4vw,2.6rem);font-weight:800}
+.winner-log{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-content:start}
+.winner-log p{margin:4px 0 0;font-size:.85rem;font-weight:900;letter-spacing:.1em;color:#4d4d4d;white-space:nowrap}
+.winner-log ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.winner-log li{padding:3px 10px;border:1px solid #000;border-radius:4px;font-size:clamp(.85rem,1vw,1rem)}
+.winner-log li.is-empty{border-style:dashed;color:#6b6b6b}
+.winner-claim{margin:0;padding:12px 16px;border:2px dashed #000;border-radius:6px;font-size:clamp(1rem,1.3vw,1.4rem);font-weight:900;text-align:center}
+.winner-claim.is-claimed{border-style:solid;background:#000;color:#fff}
+.lottery-strip li{grid-template-columns:auto 1fr}
+.winner-log li{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* winner log v2: two columns of list rows that fill the card */
+.winner-log{display:grid;grid-template-columns:1.6fr 1fr;gap:0;align-content:stretch}
+.winner-log section{display:flex;flex-direction:column;min-height:0;padding:0 18px}
+.winner-log section:first-child{padding-left:0;border-right:1px solid #a6a6a6}
+.winner-log p{margin:0 0 6px;font-size:.85rem}
+.winner-log ul{flex-direction:column;flex-wrap:nowrap;gap:0}
+.winner-log li{padding:clamp(6px,1vh,10px) 0;border:0;border-bottom:1px solid #d0d0d0;border-radius:0;font-size:clamp(.95rem,1.15vw,1.2rem);font-weight:700}
+.winner-log li::before{content:'✓';margin-right:10px;font-weight:900}
+.winner-log li.is-empty{border-style:none;color:#8a8a8a;font-weight:400}
+.winner-log li.is-empty::before{content:'—'}
+.winner-log li.is-more{border:0;color:#6b6b6b;font-weight:500}.winner-log li.is-more::before{content:none}
+.winner-log li{padding:clamp(4px,.7vh,8px) 0;font-size:clamp(.85rem,1.05vw,1.1rem)}

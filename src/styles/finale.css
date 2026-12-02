@@ -1,0 +1,44 @@
+:root{color-scheme:light}
+html,body{margin:0;height:100%;overflow:hidden}
+.finale-page{background:#d9d9d9;color:#000;font-family:'Noto Sans TC',system-ui,sans-serif}
+.finale-field{position:fixed;inset:0;pointer-events:none;background:
+  repeating-radial-gradient(circle at 82% 70%,transparent 0 22px,rgb(0 0 0/.07) 23px 24px),
+  repeating-radial-gradient(circle at 10% 110%,transparent 0 30px,rgb(0 0 0/.05) 31px 32px)}
+.finale{position:relative;height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:0 6vw;gap:4vw}
+.finale-copy{display:flex;flex-direction:column;gap:clamp(14px,2.6vh,30px)}
+.finale-eyebrow{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.22em;font-size:clamp(.9rem,1.2vw,1.3rem)}
+.finale-wordmark{width:min(100%,46vw);height:auto}
+.finale-theme{margin:0;padding-bottom:clamp(14px,2.6vh,30px);border-bottom:3px solid #000;font-size:clamp(1.8rem,3.2vw,3.6rem);font-weight:900}
+.finale-theme span{margin:0 .3em;color:#6b6b6b}
+.finale-meta{display:grid;grid-template-columns:auto 1fr;margin:0}
+.finale-meta div{padding-right:clamp(20px,3vw,48px)}
+.finale-meta div+div{padding-left:clamp(20px,3vw,48px);border-left:1.5px solid #000}
+.finale-meta dt{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.2em;color:#4d4d4d}
+.finale-meta dd{margin:4px 0 0;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-size:clamp(1.6rem,2.8vw,3.2rem);font-weight:800;line-height:1.1}
+.finale-meta small{display:block;font-size:.45em;letter-spacing:.15em;color:#4d4d4d}
+.finale-thanks{margin:0;display:inline-block;align-self:flex-start;padding:10px 20px;background:#000;color:#fff;font-size:clamp(1.1rem,1.8vw,2rem);font-weight:900}
+.finale-org{margin:0;font-weight:700;color:#4d4d4d}
+.finale-cat{width:100%;max-height:88vh;object-fit:contain;filter:drop-shadow(6px 8px 0 rgb(0 0 0/.12));animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(-1deg)}}
+@media (max-aspect-ratio:1/1){.finale{grid-template-columns:1fr;padding:6vh 6vw}.finale-wordmark{width:100%}.finale-cat{max-height:38vh}}
+.finale-meta dd{white-space:nowrap}
+/* v2: projector backdrop — scale with the viewport, generous spacing, nothing near the edges */
+.finale{grid-template-columns:1.15fr .85fr;padding:9vh 7vw;gap:5vw}
+.finale-copy{gap:4.2vh}
+.finale-eyebrow{font-size:clamp(.9rem,1.25vw,2.2rem);letter-spacing:.3em}
+.finale-wordmark{width:44vw;max-width:none}
+.finale-theme{font-size:clamp(1.8rem,3.4vw,6rem);padding-bottom:4vh;letter-spacing:.04em}
+.finale-meta dt{font-size:clamp(.8rem,1vw,1.8rem)}
+.finale-meta dd{font-size:clamp(1.6rem,2.7vw,5rem);margin-top:1vh}
+.finale-meta div{padding-right:3.5vw}
+.finale-meta div+div{padding-left:3.5vw}
+.finale-thanks{padding:1.6vh 1.8vw;font-size:clamp(1.1rem,1.7vw,3rem);letter-spacing:.04em}
+.finale-org{font-size:clamp(.85rem,1vw,1.8rem);letter-spacing:.08em}
+.finale-cat{max-height:78vh;justify-self:center}
+.finale{padding:11vh 8vw}
+.finale-copy{gap:3vh}
+.finale-wordmark{width:38vw}
+.finale-theme{font-size:clamp(1.6rem,2.8vw,5rem);padding-bottom:3vh}
+.finale-meta dd{font-size:clamp(1.4rem,2.3vw,4.2rem)}
+.finale-cat{max-height:70vh}
+.finale{box-sizing:border-box}

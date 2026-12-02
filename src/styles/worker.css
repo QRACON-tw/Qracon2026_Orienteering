@@ -1,0 +1,46 @@
+#worker-main{max-width:1040px}
+.worker-home-link{min-height:40px;display:inline-flex;align-items:center;padding:7px 12px;border:2px solid #111;background:#f4f4f1;color:#111;font-size:.82rem;font-weight:900;text-decoration:none;box-shadow:3px 3px 0 #111}
+.worker-home-link:hover{background:#111;color:#fff}
+.worker-panel{max-width:820px;margin:0 auto;padding:clamp(22px,min(5vw,24px),42px);background:#e8e5dc;border:2px solid #111;box-shadow:7px 7px 0 #111}
+.worker-demo-note{margin:0;padding:13px 15px;border-left:4px solid #876a26;background:#f1e5c5;font-size:.88rem;line-height:1.75}
+.worker-demo-note[hidden]{display:none}
+.worker-status{margin:16px 0;padding:0;font-size:.9rem;font-weight:800;line-height:1.7}
+.worker-status[data-kind=error]{color:#7a2117}.worker-status[data-kind=success]{color:#234323}
+.worker-login,.worker-scan-form{display:grid;gap:15px}
+.worker-login h2,.worker-tools h2{margin:0;font-size:1.2rem}
+.worker-login>p,.worker-help{margin:-8px 0 0;color:#45453f;font-size:.87rem;line-height:1.7}
+.worker-login label,.worker-scan-form label{display:grid;gap:7px;font-size:.9rem;font-weight:900}
+.worker-login input,.worker-scan-form input,.worker-scan-form select{width:100%;min-height:48px;padding:10px 12px;border:2px solid #111;border-radius:0;background:#fff;color:#111;font:inherit}
+.worker-login input:focus-visible,.worker-scan-form input:focus-visible,.worker-scan-form select:focus-visible{outline:3px solid #555;outline-offset:2px}
+.worker-login[hidden],.worker-tools[hidden]{display:none}
+.worker-action,.worker-secondary{min-height:46px;padding:10px 16px;border:2px solid #111;font:inherit;font-weight:900}
+.worker-action{justify-self:start;min-width:112px;background:#111;color:#fff}.worker-action:hover:not(:disabled){background:#444}
+.worker-secondary{background:#f8f7f3;color:#111}.worker-secondary:hover:not(:disabled){background:#d9ded0}
+.worker-action:disabled,.worker-secondary:disabled{cursor:not-allowed;opacity:.55}
+.worker-tools{padding-top:4px}
+.worker-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;margin-bottom:22px;border-bottom:2px solid #111}
+.worker-session p{margin:0;font-size:.86rem;font-weight:800}
+.worker-tools>h2{margin-bottom:14px}
+.worker-help{margin:0 0 14px}
+.worker-camera-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.worker-camera{display:block;width:100%;max-height:min(54vh,480px);background:#111;object-fit:cover;border:2px solid #111}
+.worker-camera[hidden]{display:none}
+.worker-camera-status{min-height:1.55em;margin:4px 0 12px;color:#45453f;font-size:.82rem;line-height:1.6}
+.worker-scan-form{padding-top:18px;border-top:1px solid #999}
+.worker-scan-form .worker-action{margin-top:4px}
+.worker-result{margin:16px 0 0;padding:13px 15px;border:2px solid #111;background:#f8f7f3;font-size:.9rem;font-weight:850;line-height:1.7}
+.worker-result[hidden]{display:none}
+.worker-result[data-kind=success]{border-color:#365b36;background:#dbe6d5;color:#234323}
+.worker-result[data-kind=error]{border-left:7px solid #9a4e3c;background:#f3e7e1;color:#7a2117}
+.worker-result[data-kind=info]{background:#e1e9e8}
+.worker-refresh{margin-top:14px}
+.worker-question{display:grid;gap:12px;margin-top:22px;padding:18px 16px;border:2px dashed #876a26;background:#f1e5c5}
+.worker-question[hidden]{display:none}
+.worker-question h2{margin:0;font-size:1.05rem}
+.worker-question .worker-help{margin:0}
+.worker-question code{padding:1px 5px;background:#fff;border:1px solid #876a26;font-size:.85em}
+.worker-question .worker-result{margin:0}
+.worker-question .worker-action:focus-visible{outline:3px solid #555;outline-offset:3px}
+.worker-footnote{margin:22px 0 0;padding-top:14px;border-top:1px solid #999;color:#45453f;font-size:.8rem;line-height:1.7}
+.worker-home-link{order:-1;min-height:38px;padding:6px 10px;font-size:.78rem;box-shadow:2px 2px 0 #111}.worker-panel{padding:24px 20px;box-shadow:5px 5px 0 #111}
+@media(max-width:460px){.worker-session{align-items:stretch;flex-direction:column}.worker-session button{width:100%}.worker-camera-tools{display:grid}.worker-camera-tools button{width:100%}.worker-scan-form .worker-action,.worker-question .worker-action{justify-self:stretch;width:100%}}

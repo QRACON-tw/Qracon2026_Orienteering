@@ -1,0 +1,77 @@
+---
+import '../../styles/global.css';
+import '../../styles/worker.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="QRACON 工作人員任務計分入口。" />
+    <title>工作人員掃碼｜QRACON 2026</title>
+  </head>
+  <body class="mobile-app">
+    <a class="skip" href="#worker-main">跳至掃碼功能</a>
+    <header class="masthead">
+      <a class="brand" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026 / ORIENTEERING</span></a>
+      <p class="header-note">工作人員入口</p>
+      <a class="worker-home-link" href={base}>返回地圖</a>
+    </header>
+    <main id="worker-main">
+      <section class="heading" aria-labelledby="page-title">
+        <div><p class="eyebrow">QRACON / FIELD STAFF</p><h1 id="page-title">任務計分<span>。</span></h1><p>掃描參加者 QR，選擇任務與階段後送出；權限及計分結果由伺服器確認。</p></div>
+        <div class="map-stamp" aria-hidden="true">FIELD<br /><b>Q</b><br />SCANNER</div>
+      </section>
+      <section class="worker-panel" aria-label="工作人員 QR 計分">
+        <p class="worker-demo-note" data-demo-note hidden><strong>本機試玩模式</strong> 帳號、QR、任務與分數皆為合成資料，不代表正式活動資料。</p>
+        <p class="worker-status" data-worker-status role="status" aria-live="polite"></p>
+        <div data-worker-nfc hidden>
+          <p>請感應工作人員的 NFC 吊牌，再從地圖的探索選單開啟掃碼計分。</p>
+          <a class="worker-home-link" href={base}>返回地圖</a>
+        </div>
+        <section class="worker-tools" data-worker-tools hidden aria-labelledby="scan-title">
+          <p><a href={`${import.meta.env.BASE_URL}display/`}>議程簽到總控台</a></p>
+          <div class="worker-session"><p>工作人員工作階段已登入。</p><button class="worker-secondary" type="button" data-worker-logout>登出此分頁</button></div>
+          <h2 id="scan-title">掃描參加者</h2>
+          <p class="worker-help">相機掃描需要瀏覽器支援 QR 偵測並允許使用相機；無法使用時，可直接貼上 QR 文字。</p>
+          <div class="worker-camera-tools">
+            <button class="worker-secondary" type="button" data-camera-start>啟動 QR 相機</button>
+            <button class="worker-secondary" type="button" data-camera-stop hidden>停止相機</button>
+          </div>
+          <video class="worker-camera" data-camera-video playsinline muted hidden aria-label="QR 相機影像"></video>
+          <p class="worker-camera-status" data-camera-status role="status" aria-live="polite"></p>
+          <form class="worker-scan-form" data-scan-form>
+            <label for="participant-code">參加者 QR 文字／代碼
+              <input id="participant-code" name="participantCode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" required />
+            </label>
+            <label for="task-id">任務
+              <select id="task-id" name="taskId" required disabled>
+                <option value="">正在載入任務…</option>
+              </select>
+            </label>
+            <label for="scan-stage">計分階段
+              <select id="scan-stage" name="stage">
+                <option value="first">第一階段</option>
+                <option value="complete">完成階段</option>
+              </select>
+            </label>
+            <button class="worker-action" type="submit" data-scan-submit disabled>送出計分</button>
+          </form>
+          <p class="worker-result" data-scan-result role="status" aria-live="polite" hidden></p>
+          <section class="worker-question" data-question-panel hidden aria-labelledby="question-title">
+            <h2 id="question-title">示範提問登錄</h2>
+            <p class="worker-help" id="question-help">使用上方同一個參加者 QR 文字／代碼欄位，登錄合成示範時段 <code>demo-slot-01</code> 的現場提問。此時段僅供本機試玩，不代表正式議程；點數由伺服器決定。</p>
+            <button class="worker-action" type="button" data-question-submit disabled aria-describedby="question-help">登錄提問</button>
+            <p class="worker-result" data-question-result role="status" aria-live="polite" hidden></p>
+          </section>
+          <button class="worker-secondary worker-refresh" type="button" data-task-refresh>重新載入任務目錄</button>
+        </section>
+        <p class="worker-footnote">登入狀態只保存在目前分頁；參加者進度可在地圖頁的「任務」重新整理。</p>
+      </section>
+    </main>
+    <script src="../../scripts/worker.ts"></script>
+  </body>
+</html>

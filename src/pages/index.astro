@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import '../styles/game.css';
+import '../styles/dock.css';
+import '../styles/map-world.css';
+import '../styles/agenda.css';
+import '../styles/mobile-text.css';
+import DesktopNotice from '../components/DesktopNotice.astro';
+const base = import.meta.env.BASE_URL;
+const regions = [
+  { number: '01', name: '認識量子', sub: '基礎知識', islandId: 'realm-1' },
+  { number: '02', name: '解構量子', sub: '原理與運作', islandId: 'realm-2' },
+  { number: '03', name: '連結量子', sub: '應用與未來', islandId: 'realm-3' },
+];
+const menu = [
+  { label: '議程', icon: 'calendar' },
+  { label: '任務', icon: 'checklist', member: true },
+  { label: '說明', icon: 'info' },
+  { label: '量子圖鑑', icon: 'book' },
+  { label: '公告', icon: 'bell', member: true },
+];
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline define:vars={{ adminHref: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}admin/` }}>
+      // Desktop browsers (wide screen + mouse) go straight to the admin console; ?map=1 keeps the map.
+      if (!new URLSearchParams(location.search).has('map') && matchMedia('(min-width: 1024px) and (pointer: fine)').matches) location.replace(adminHref);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="description" content="探索 QRACON 的量子冒險群島。" />
+    <title>量子冒險地圖｜QRACON 2026</title>
+  </head>
+  <body class="mobile-app map-page" style={`--catalog-atlas: url("${base}catalog/field-guide-atlas.png"); --catalog-atlas-v2: url("${base}catalog/field-guide-atlas-v2.png"); --catalog-nfc-collector: url("${base}catalog/nfc-fragment-badge-v2.png"); --catalog-nfc-completion: url("${base}catalog/nfc-full-collection-journal.png");`}>
+    <a class="skip" href="#map">跳至地圖</a>
+    <header class="masthead masthead-centered">
+      <a class="brand brand-stacked" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span aria-hidden="true"><span>2026 /</span><span>ORIENTEERING</span></span></a>
+    </header>
+    <main id="map">
+      <h1 class="sr-only">量子冒險地圖</h1>
+      <section class="player-area" aria-label="個人檔案">
+        <button class="profile-entry profile-card is-guest" type="button" data-open-profile disabled aria-label="目前未登入，可從探索選單登入"><span class="profile-entry-avatar is-guest" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" /><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg></span><span class="profile-card-main"><span class="profile-card-name"><strong>尚未登入</strong><span class="profile-card-level is-empty">—</span></span><span class="profile-card-progress"><progress max="3" value="0"></progress><small>從右下角探索選單登入，開始累積進度</small></span></span><span class="profile-card-stats"><span><b>—</b><small>QXP</small></span><span><b>—</b><small>抽獎券</small></span></span></button>
+      </section>
+      <section class="map-shell" aria-label="量子冒險群島">
+        <div class="map-legend" role="group" aria-label="三個探索區域">
+          {regions.map((region, index) => <button class:list={['region', `region-${index + 1}`]} type="button" data-region={region.name} data-number={region.number} data-sub={region.sub} data-island-id={region.islandId} aria-label={`探索區域 ${region.number}：${region.name}，${region.sub}`}><span class="region-number">{region.number}</span><strong>{region.name}</strong></button>)}
+        </div>
+        <div class="map-stage" tabindex="0" aria-label="量子冒險群島示意地圖，島嶼分布不代表實際場地位置。單指拖曳轉動與傾斜視角，雙指拖曳移動地圖、兩指開合縮放；鍵盤方向鍵轉動與傾斜，加減號縮放，Home 鍵回到起始視角。">
+          <img class="map-image" src={`${base}maps/sea-background.webp`} width="887" height="1774" alt="" />
+          <div class="map-islands" role="group" aria-label="可探索島嶼"></div>
+          <span id="map-rotation-status" class="sr-only" role="status" aria-live="polite"></span>
+        </div>
+        <div class="map-status-legend" aria-label="島嶼顏色圖例"><span><i class="legend-swatch is-grey" aria-hidden="true"></i>尚未點亮</span><span><i class="legend-swatch is-colour" aria-hidden="true"></i>已參與</span><span><i class="legend-swatch is-gradual" aria-hidden="true"></i>大島依所屬場次逐漸上色</span></div>
+      </section>
+    </main>
+    <button class="dock-backdrop" type="button" aria-label="收起探索選單" hidden></button>
+    <nav class="dock" aria-label="探索選單">
+      <div class="dock-items" id="dock-items" hidden>
+        <button type="button" class="dock-scan" data-scan-entry>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16" /></svg>
+          <span>掃描簽到</span>
+        </button>
+        <button type="button" class="dock-staff" data-staff-entry="tags" data-admin-only data-staff-href={`${base}worker/tags/`} hidden>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11l5 5-9 9-7-7z" /><circle cx="9" cy="9" r="1.5" /></svg>
+          <span>海報標籤</span>
+        </button>
+        <button type="button" class="dock-staff" data-staff-entry="cards" data-super-only data-staff-href={`${base}worker/cards/`} hidden>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h5M7 14h3M16 9.5a3 3 0 0 1 0 5M18 8a5.5 5.5 0 0 1 0 8" /></svg>
+          <span>吊牌寫卡</span>
+        </button>
+        <button type="button" class="dock-staff" data-staff-entry="reception" data-staff-href={`${base}worker/reception/`} hidden>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M7 10h4M7 14h6M16 10.5a2 2 0 1 1 0 3" /></svg>
+          <span>報到綁卡</span>
+        </button>
+        <button type="button" class="dock-staff" data-staff-entry="worker" data-staff-href={`${base}worker/participate/`} hidden>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /><path d="M8 9h3v3H8zM13 9h3M13 12h3M8 15h8" /></svg>
+          <span>登錄參與</span>
+        </button>
+        {menu.slice().reverse().map(({ label, icon, member }) => <button type="button" data-panel={label} data-requires-login={member ? '' : undefined} hidden={member}>
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {icon === 'calendar' && <g><rect x="3.5" y="5" width="17" height="16" rx="1.5" /><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2m4 0h2M8 17h2" /></g>}
+            {icon === 'checklist' && <g><rect x="5" y="4" width="15" height="17" rx="1.5" /><path d="M9 4V3h7v1M8 10l1.5 1.5L12 9M14 11h3M8 16l1.5 1.5L12 15M14 17h3" /></g>}
+            {icon === 'info' && <g><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></g>}
+            {icon === 'book' && <g><path d="M12 6.5C10.5 5.3 8 5 4 5v14c4 0 6.5.3 8 1.5 1.5-1.2 4-1.5 8-1.5V5c-4 0-6.5.3-8 1.5Z" /><path d="M12 7v13.5M7 9h2m-2 3h2m6-3h2m-2 3h2" /></g>}
+            {icon === 'bell' && <g><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></g>}
+          </svg>
+          <span>{label}</span>
+        </button>)}
+        <button type="button" class="dock-login" data-auth-entry="login">
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M4 12h11m-4-4 4 4-4 4" /></svg>
+          <span>登入</span>
+        </button>
+      </div>
+      <button class="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-items" aria-label="探索選單">
+        <span class="dock-toggle-compass" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" /><path class="compass-ticks" d="M16 2.5v3M16 26.5v3M2.5 16h3M26.5 16h3" /><path class="compass-needle" d="M16 6.5 19.2 16 16 25.5 12.8 16Z" /><path class="compass-north" d="M16 6.5 19.2 16h-6.4Z" /></svg></span>
+      </button>
+    </nav>
+    <script src="../scripts/dock.ts"></script>
+    <script src="../scripts/map-color.ts"></script>
+    <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-header"><div><span class="eyebrow">QRACON / EXPLORE</span><h2 id="panel-title"></h2></div><button class="close" type="button" aria-label="關閉視窗">×</button></div><div id="panel-content" class="dialog-content"></div></dialog>
+    <script src="../scripts/app.ts"></script>
+    <script src="../scripts/scanner.ts"></script>
+    <DesktopNotice />
+    <div class="scanner" data-scanner role="dialog" aria-modal="true" aria-label="掃描簽到 QR Code" hidden>
+      <video class="scanner-video" data-scanner-video playsinline muted></video>
+      <div class="scanner-frame" aria-hidden="true"></div>
+      <p class="scanner-status" data-scanner-status role="status">正在開啟相機…</p>
+      <button class="scanner-close" type="button" data-scanner-close>關閉</button>
+    </div>
+  </body>
+</html>

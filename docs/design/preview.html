@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dededb">
+  <title>QRACON 2026｜版面設計預覽</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #171717;
+      background: #dededb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    .page { max-width: 1160px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 64px) 56px; }
+    .masthead { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 2px solid #171717; padding-bottom: 16px; }
+    .brand { font-size: 13px; font-weight: 900; letter-spacing: .12em; }
+    .edition { border: 1px solid #171717; padding: 6px 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+    .intro { padding: clamp(28px, 6vw, 68px) 0 34px; }
+    .eyebrow { margin: 0 0 14px; color: #555; font-size: 12px; font-weight: 900; letter-spacing: .16em; }
+    h1 { margin: 0; max-width: 900px; font-size: clamp(34px, 6vw, 72px); font-weight: 950; line-height: 1.13; letter-spacing: -.055em; }
+    .summary { max-width: 720px; margin: 18px 0 0; font-size: 15px; line-height: 1.8; color: #444; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tag { padding: 7px 11px; border: 1px solid #777; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .board-head { margin: 12px 0 10px; }
+    h2 { margin: 0; font-size: 17px; font-weight: 900; }
+    .hint { margin: 8px 0 0; color: #555; font-size: 12px; }
+    .sequence { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .section-card { padding: clamp(14px, 2.5vw, 26px); border: 2px solid #171717; background: #f1f1ef; box-shadow: 6px 6px 0 #171717; }
+    .section-card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 900; }
+    .crop-frame { overflow: hidden; border: 1.5px solid #171717; background: #d9d9d9; }
+    .crop-frame svg { display: block; width: 100%; height: auto; }
+    .phone-card { width: min(100%, 610px); margin: 0 auto; }
+    .panel-card { width: min(100%, 900px); margin-inline: auto; }
+    .panel-card .crop-frame { background: #f8f8f8; }
+    .caption { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; color: #555; font-size: 12px; line-height: 1.7; }
+    .caption strong { color: #171717; }
+    a { color: inherit; font-weight: 800; text-underline-offset: 3px; }
+    @media (max-width: 680px) {
+      .page { padding-top: 22px; }
+      .masthead { align-items: flex-start; }
+      .sequence { gap: 20px; }
+      .section-card { padding: 12px; }
+      .caption { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="brand">QRACON 2026　／　ORIENTEERING</div>
+      <div class="edition">版面提案　·　V0.1</div>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">VISUAL DIRECTION　／　靜態討論稿</p>
+      <h1 id="title">量子冒險者<br>踏上三區群島。</h1>
+      <p class="summary">以三個平等的 realm 作為地圖主角，沿用 QRACON 的灰紙、粗黑線與清楚格線。這是版面討論預覽，供確認整體風格與資訊層次。</p>
+      <div class="tags" aria-label="版面摘要">
+        <span class="tag">三區群島</span>
+        <span class="tag">桌機＋手機</span>
+        <span class="tag">五項功能視窗</span>
+        <span class="tag">五項選單直向展開</span>
+        <span class="tag">五項視窗單欄直排</span>
+        <span class="tag">純靜態預覽</span>
+      </div>
+      <p><a href="map-concepts/preview.html">開啟地圖插畫概念草圖（寬版／直版）</a></p>
+      <p><a href="map-concepts/map-layout-preview.html">開啟地圖介面疊稿（靜態版面）</a></p>
+    </section>
+    <section aria-labelledby="board-title">
+      <div class="board-head">
+        <h2 id="board-title">版面由上而下</h2>
+        <p class="hint">地圖右下角的五項選單往上直排；下方「議程、任務、量子圖鑑、說明、公告」視窗示意也改成單欄，從上往下逐項查看。</p>
+      </div>
+      <div class="sequence">
+        <article class="section-card" aria-labelledby="desktop-title">
+          <h3 id="desktop-title">01　地圖總覽｜桌機</h3>
+          <div class="crop-frame">
+            <svg viewBox="60 190 1180 780" width="1180" height="780" role="img" aria-label="桌機版三區群島地圖總覽">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card phone-card" aria-labelledby="mobile-title">
+          <h3 id="mobile-title">02　地圖總覽｜手機</h3>
+          <div class="crop-frame">
+            <svg viewBox="1275 190 510 810" width="510" height="810" role="img" aria-label="手機版三區群島地圖總覽">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card panel-card" aria-labelledby="agenda-title">
+          <h3 id="agenda-title">03　議程</h3>
+          <div class="crop-frame">
+            <svg viewBox="535 1020 850 407" width="1140" height="546" role="img" aria-label="議程視窗桌機矩陣與手機時段卡示意">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card panel-card" aria-labelledby="tasks-title">
+          <h3 id="tasks-title">04　任務</h3>
+          <div class="crop-frame">
+            <svg viewBox="535 1427 850 407" width="1140" height="546" role="img" aria-label="任務清單欄位示意">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card panel-card" aria-labelledby="encyclopedia-title">
+          <h3 id="encyclopedia-title">05　量子圖鑑</h3>
+          <div class="crop-frame">
+            <svg viewBox="535 1834 850 407" width="1140" height="546" role="img" aria-label="量子圖鑑概念與徽章分頁示意">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card panel-card" aria-labelledby="guide-title">
+          <h3 id="guide-title">06　說明</h3>
+          <div class="crop-frame">
+            <svg viewBox="535 2241 850 407" width="1140" height="546" role="img" aria-label="大地遊戲與 QRACON 說明視窗示意">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+        <article class="section-card panel-card" aria-labelledby="announcements-title">
+          <h3 id="announcements-title">07　公告</h3>
+          <div class="crop-frame">
+            <svg viewBox="535 2648 850 407" width="1140" height="546" role="img" aria-label="公告列表置頂與一般公告示意">
+              <image href="layout-board.svg?preview=narrow-menu" x="0" y="0" width="1920" height="3540" />
+            </svg>
+          </div>
+        </article>
+      </div>
+      <div class="caption">
+        <span><strong>討論重點</strong>　灰紙底、粗黑線、克制的手繪地標；三區並列，不暗示固定探索順序。</span>
+        <span>五個功能視窗各自佔一列，沿頁面往下捲動查看。</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

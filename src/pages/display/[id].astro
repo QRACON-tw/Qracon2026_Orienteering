@@ -1,0 +1,11 @@
+---
+import agenda from '../../data/agenda.json';
+import { testAgendaEntries } from '../../data/test-agenda';
+import DisplayPage from './index.astro';
+
+export function getStaticPaths() {
+  return [...agenda.entries, ...testAgendaEntries].filter((entry) => ['演講', '主題演講'].includes(entry.type))
+    .map(({ id }) => ({ params: { id } }));
+}
+---
+<DisplayPage />

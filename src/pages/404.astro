@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import '../styles/badge.css';
+import CheckinPanel from '../components/CheckinPanel.astro';
+import DesktopNotice from '../components/DesktopNotice.astro';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const badgeImage = `${base}catalog/nfc-fragment-badge-v2.png`;
+const avatarImage = `${base}avatars/qracon-cat-mark.png`;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>QRACON 2026</title>
+  </head>
+  <body class="badge-page mobile-app">
+    <a class="skip" href="#badge-main">跳至主要內容</a>
+    <header class="masthead">
+      <a class="brand" href={base} aria-label="回到 QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026 / ORIENTEERING</span></a>
+      <p class="header-note">一場關於量子的探索</p>
+    </header>
+    <main id="badge-main" class="badge-main" data-base={base}>
+      <CheckinPanel />
+      <div data-badge-content>
+      <script is:inline define:vars={{ base }}>
+        if (location.pathname.startsWith(base + 'c/')) {
+          document.currentScript.parentElement.hidden = true;
+          document.title = '議程簽到｜QRACON 2026';
+        }
+      </script>
+      <section class="badge-heading" aria-labelledby="badge-title">
+        <p class="eyebrow" id="badge-eyebrow">QRACON / NFC FRAGMENT BADGE</p>
+        <h1 id="badge-title" tabindex="-1">讀取徽章中<span>。</span></h1>
+        <p id="badge-status" class="badge-status" role="status" aria-live="polite">正在確認這枚徽章的狀態…</p>
+      </section>
+
+      <section id="badge-summary" class="badge-card" aria-labelledby="badge-summary-title" hidden>
+        <div class="badge-card-topline"><span>ADVENTURE RECORD</span><span>活動結算</span></div>
+        <div class="badge-card-body">
+          <figure class="badge-art">
+            <img src={badgeImage} alt="QRACON 量子碎片 NFC 徽章插圖" width="320" height="320" decoding="async" />
+          </figure>
+          <div class="badge-figures">
+            <h2 id="badge-summary-title" class="sr-only">徽章冒險摘要</h2>
+            <p class="badge-level-label">最終等級</p>
+            <p class="badge-level" id="badge-level"></p>
+            <dl class="badge-stats">
+              <div><dt>QXP</dt><dd id="badge-qxp"></dd></div>
+            </dl>
+            <p class="badge-note">以活動結算時鎖定的成果為準。行動摘要目前只提供總數。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="badge-owner-hint" class="badge-panel" aria-labelledby="badge-owner-hint-title" hidden>
+        <h2 id="badge-owner-hint-title">完整回顧</h2>
+        <p id="badge-owner-hint-text"></p>
+        <a class="badge-action" id="badge-owner-hint-link" href={base}>回首頁登入</a>
+      </section>
+
+      <section id="badge-recap" class="badge-panel badge-recap" aria-labelledby="badge-recap-title" aria-busy="false" hidden>
+        <p class="eyebrow">YOUR RECAP / 本人回顧</p>
+        <h2 id="badge-recap-title" tabindex="-1">你的冒險回顧</h2>
+        <p id="badge-recap-status" class="badge-status" role="status" aria-live="polite"></p>
+        <div id="badge-recap-content" hidden>
+          <div class="recap-identity">
+            <img id="badge-recap-avatar" class="recap-avatar" src={avatarImage} alt="" width="72" height="72" decoding="async" />
+            <p><span class="recap-caption">冒險者</span><strong id="badge-recap-name"></strong></p>
+          </div>
+          <dl class="recap-stats">
+            <div><dt>最終等級</dt><dd id="badge-recap-level"></dd></div>
+            <div><dt>QXP</dt><dd id="badge-recap-qxp"></dd></div>
+            <div><dt>抽獎券</dt><dd id="badge-recap-tickets"></dd></div>
+          </dl>
+          <dl class="recap-times">
+            <div><dt>計分截止</dt><dd><time id="badge-recap-cutoff"></time></dd></div>
+            <div><dt>結算時間</dt><dd><time id="badge-recap-created"></time></dd></div>
+          </dl>
+        </div>
+        <div class="badge-actions">
+          <button type="button" class="badge-action is-secondary" id="badge-recap-retry" hidden>重新載入回顧</button>
+          <a class="badge-action is-secondary" id="badge-recap-login" href={base} hidden>回首頁重新登入</a>
+        </div>
+      </section>
+
+      <section id="badge-message" class="badge-panel" aria-labelledby="badge-message-title" hidden>
+        <h2 id="badge-message-title"></h2>
+        <p id="badge-message-text"></p>
+        <div class="badge-actions">
+          <button type="button" class="badge-action is-secondary" id="badge-retry" hidden>重新整理</button>
+          <a class="badge-action" id="badge-login" href={base} hidden>回首頁登入</a>
+        </div>
+      </section>
+
+      <p class="badge-home"><a href={base}>回到量子冒險地圖</a></p>
+      </div>
+    </main>
+    <script src="../scripts/checkin.ts"></script>
+    <script>
+      if (!document.querySelector<HTMLElement>('[data-badge-content]')?.hidden) {
+        void Promise.all([import('../scripts/badge-tap'), import('../scripts/poster-tap')]).then(async ([{ handleBadgeTap }, { handlePosterTap }]) => {
+          if (!(await handlePosterTap()) && !(await handleBadgeTap())) void import('../scripts/public-badge');
+        });
+      }
+    </script>
+    <DesktopNotice />
+  </body>
+</html>

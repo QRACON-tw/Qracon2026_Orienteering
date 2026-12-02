@@ -1,0 +1,50 @@
+.level-stamp {
+  --stamp-size: 1.85rem;
+  display: inline-flex;
+  box-sizing: border-box;
+  min-width: var(--stamp-size);
+  padding-inline: .28em;
+  height: var(--stamp-size);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  border: .13em double currentColor;
+  border-radius: 17% 13% 18% 14% / 22% 19% 24% 20%;
+  background: #f8f7f2;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: #363732;
+  font: 950 calc(var(--stamp-size) * .52) / 1 ui-monospace, monospace;
+  letter-spacing: .06em;
+  transform: rotate(-7deg);
+}
+
+.level-stamp--green { color: #375c52; }
+.level-stamp--blue { color: #414d68; }
+.level-stamp--red { color: #813b37; }
+
+.profile-stat-heading.exploration-level-heading {
+  flex-direction: row;
+  align-items: center;
+}
+
+.exploration-level-heading > .level-stamp {
+  --stamp-size: 2.6rem;
+  font-size: calc(var(--stamp-size) * .52);
+  font-weight: 950;
+}
+
+.profile-card-progress .level-stamp,
+.guide-ranks .level-stamp {
+  --stamp-size: 1.45rem;
+}
+
+.guide-ranks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+}
+
+.badge-level > .level-stamp {
+  --stamp-size: clamp(3.5rem, 14vw, 5rem);
+}

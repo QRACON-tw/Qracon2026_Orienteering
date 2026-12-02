@@ -1,0 +1,148 @@
+/* Agenda panel (agenda-view.ts): phone layout with the official agenda's depth. */
+.agenda-view{min-width:0}
+.agenda-view *{min-width:0}
+.agenda-hero h3{margin:0 0 12px;font-size:1.45rem;line-height:1.25;white-space:nowrap}
+.agenda-hero>p:last-child{margin:12px 0 0;font-size:.82rem;line-height:1.7;color:#333}
+.agenda-hero-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:2px solid #111;border-left:1px solid #111}
+.agenda-hero-facts div{padding:7px 8px;border-right:1px solid #111;border-bottom:1px solid #111;background:#f8f8f6}
+.agenda-hero-facts dt{font-size:.62rem;font-weight:800;color:#555;letter-spacing:.04em}
+.agenda-hero-facts dd{margin:2px 0 0;font-size:.78rem;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Controls */
+.agenda-controls{display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}
+.agenda-jump{position:sticky;top:-1px;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:18px -4px 0;padding:8px 4px;background:#ebeae6;border-top:2px solid #111;border-bottom:1px solid #111;box-shadow:0 -24px 0 #ebeae6}
+.agenda-jump::-webkit-scrollbar,.agenda-chips::-webkit-scrollbar{display:none}
+.agenda-jump a{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border:1.5px solid #111;background:#111;color:#fff;font-size:.72rem;font-weight:850;text-decoration:none;white-space:nowrap}
+.agenda-jump a time{font-size:.64rem;font-weight:700;opacity:.75}
+.agenda-filter-row{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px}
+.agenda-filter-label{font-size:.66rem;font-weight:900;color:#444;white-space:nowrap}
+.agenda-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.agenda-chip{flex:none;min-height:30px;padding:4px 10px;border:1.5px solid #111;border-radius:999px;background:#f8f8f6;color:#111;font-size:.72rem;font-weight:800;white-space:nowrap}
+.agenda-chip[aria-pressed="true"]{background:#111;color:#fff}
+.agenda-toggles{display:flex;gap:16px;font-size:.72rem;font-weight:800}
+.agenda-toggles label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.agenda-toggles input{width:16px;height:16px;margin:0;accent-color:#111}
+
+/* Phases and time slots */
+.agenda-phase{margin-top:22px;scroll-margin-top:64px}
+.agenda-phase-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px;padding-bottom:6px;border-bottom:3px solid #111;font-size:1rem;white-space:nowrap}
+.agenda-phase-title time,.agenda-phase-title small{font-size:.72rem;font-weight:800;color:#555}
+.agenda-slot{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid #aaa}
+.agenda-slot-time{padding-top:3px;font-size:.82rem;font-weight:900;font-variant-numeric:tabular-nums}
+.agenda-slot-items,.agenda-side-items{display:flex;flex-direction:column;gap:8px}
+.agenda-side-items{padding-top:10px}
+
+/* Session card */
+.agenda-item{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 40px 10px 10px;background:#faf9f6;border:1.5px solid #111;box-shadow:2px 2px 0 #111;transition:transform .12s ease,box-shadow .12s ease}
+.agenda-item:active{transform:translate(2px,2px);box-shadow:0 0 0 #111}
+.agenda-item p{margin:0}
+.agenda-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-size:.66rem;white-space:nowrap;overflow:hidden}
+.agenda-type{flex:none;padding:1px 6px;background:#111;color:#fff;font-weight:900;font-size:.64rem;line-height:1.5}
+.agenda-item[data-type="主題演講"] .agenda-type,.agenda-detail-v2 .agenda-type{background:#2c6356}
+.agenda-item[data-type="典禮"] .agenda-type{background:#6b5b95}
+.agenda-item-time{font-weight:850;font-variant-numeric:tabular-nums}
+.agenda-item-duration{color:#666;font-weight:700}
+.agenda-status{flex:none;padding:1px 6px;border:1.5px solid #c23b22;color:#c23b22;font-weight:900;font-size:.62rem;line-height:1.4}
+.agenda-item.is-live{border-color:#c23b22;box-shadow:2px 2px 0 #c23b22}
+.agenda-item.is-done{opacity:.55}
+.agenda-item-open{all:unset;cursor:pointer;display:block;color:#111}
+.agenda-item-open::after{content:"";position:absolute;inset:0;z-index:0}
+.agenda-item-open:focus-visible{outline:none}
+.agenda-item:has(.agenda-item-open:focus-visible){outline:3px solid #2c6356;outline-offset:2px}
+.agenda-item-title{display:block;font-size:.92rem;font-weight:900;line-height:1.45;word-break:normal;overflow-wrap:anywhere}
+.agenda-item-facts{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.72rem;font-weight:700;color:#333}
+.agenda-item-facts span{white-space:nowrap}
+.agenda-fact-place::before{content:"場地 ";color:#777;font-weight:800}
+.agenda-fact-speaker::before{content:"講者 ";color:#777;font-weight:800}
+.agenda-item-keywords{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.agenda-item-keywords li{padding:1px 6px;border:1px solid #888;background:#efeee9;font-size:.64rem;font-weight:700;color:#333;white-space:nowrap}
+.agenda-item-note{font-size:.7rem;color:#555;line-height:1.5}
+.agenda-save{position:absolute;top:6px;right:6px;z-index:1;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:transparent;color:#111}
+.agenda-save svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.agenda-save[aria-pressed="true"] svg{fill:#e3a72f;stroke:#111}
+.agenda-item.is-saved{background:#fbf3df}
+
+/* Breaks: a thin row */
+.agenda-item.is-break{flex-direction:row;padding:6px 10px;background:transparent;border:1px dashed #888;box-shadow:none}
+.agenda-item.is-break .agenda-item-open{display:flex;align-items:baseline;gap:8px;width:100%;font-size:.72rem;color:#555;white-space:nowrap}
+.agenda-item.is-break .agenda-item-title{font-size:.74rem;font-weight:800}
+.agenda-item.is-break .agenda-item-time{flex:none;font-variant-numeric:tabular-nums}
+.agenda-item.is-break .agenda-item-title{flex:none}
+.agenda-item.is-break .agenda-item-place{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
+
+.agenda-empty{margin:24px 0;padding:16px;border:1.5px dashed #888;font-size:.82rem;text-align:center;color:#444}
+.agenda-spaces-v2{margin-top:26px;padding-top:12px;border-top:3px solid #111}
+.agenda-spaces-v2 h4{margin:0 0 8px;font-size:1rem}
+.agenda-spaces-v2 ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.agenda-spaces-v2 li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid #888;background:#f8f8f6;font-size:.78rem}
+.agenda-spaces-v2 li span{font-size:.68rem;color:#555;white-space:nowrap}
+.agenda-spaces-v2 p{margin:6px 0 0;font-size:.7rem;color:#555}
+.agenda-view .agenda-credit{margin-top:18px;font-size:.72rem;line-height:1.6;color:#444}
+.agenda-view .agenda-credit a{color:#111;font-weight:800}
+
+/* Detail */
+.agenda-detail-v2{margin:18px 0 8px}
+.agenda-detail-type{display:flex;align-items:center;gap:6px;margin:0;font-size:.7rem;white-space:nowrap}
+.agenda-detail-type .agenda-type{font-size:.7rem;padding:2px 8px}
+.agenda-detail-brand{margin-left:auto;font-weight:800;color:#666;letter-spacing:.06em}
+.agenda-detail-v2 h3{margin:10px 0 14px;font-size:1.3rem;line-height:1.45;overflow-wrap:anywhere}
+.agenda-detail-v2 section{margin:0 0 18px}
+.agenda-detail-v2 section h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.86rem}
+.agenda-detail-v2 section h4::after{content:"";flex:1;height:1px;background:#111}
+.agenda-detail-v2 section p{margin:0;font-size:.88rem;line-height:1.85}
+.agenda-pending{display:inline-block;padding:1px 8px;border:1.5px dashed #777;color:#666;font-size:.78rem;font-weight:800}
+.agenda-detail-keywords{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid #bbb}
+.agenda-detail-keywords li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #bbb}
+.agenda-detail-keywords strong{font-size:.86rem;line-height:1.5}
+.agenda-detail-keywords span{flex:none;padding:1px 6px;background:#e3e2dd;font-size:.64rem;font-weight:800;color:#444;white-space:nowrap}
+.agenda-parallel{display:flex;flex-direction:column;gap:6px}
+.agenda-parallel-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:8px 10px;border:1.5px solid #111;background:#f8f8f6;color:#111;text-align:left}
+.agenda-parallel-item span{font-size:.66rem;font-weight:800;color:#555;white-space:nowrap}
+.agenda-parallel-item strong{font-size:.82rem;line-height:1.45}
+.agenda-detail-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+.agenda-save.is-full{position:static;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-height:44px;padding:8px 10px;border:2px solid #111;background:#f8f8f6;font-size:.8rem;font-weight:900;white-space:nowrap}
+.agenda-save.is-full[aria-pressed="true"]{background:#fbf3df}
+.agenda-official{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border:2px solid #111;background:#111;color:#fff;font-size:.8rem;font-weight:900;text-decoration:none;white-space:nowrap}
+.agenda-detail-actions:not(:has(.agenda-save)){grid-template-columns:1fr}
+@media(prefers-reduced-motion:reduce){.agenda-item{transition:none}}
+
+/* Agenda inside island panels */
+.map-island-detail.has-agenda{gap:0}
+.map-island-detail.has-agenda .agenda-detail-v2{margin-top:16px}
+.agenda-realm-list{display:flex;flex-direction:column;gap:8px}
+.agenda-nowrap{white-space:nowrap}
+
+/* Facts: label column on the left, one row per item. */
+.agenda-detail-facts{display:grid;grid-template-columns:44px minmax(0,1fr);margin:0 0 18px;border-top:1.5px solid #111;border-bottom:1.5px solid #111}
+.agenda-detail-facts div{display:contents}
+.agenda-detail-facts dt,.agenda-detail-facts dd{padding:9px 0;border-bottom:1px solid #c9c8c3}
+.agenda-detail-facts div:last-child dt,.agenda-detail-facts div:last-child dd{border-bottom:0}
+.agenda-detail-facts dt{font-size:.72rem;font-weight:900;color:#666;line-height:1.6}
+.agenda-detail-facts dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:.9rem;font-weight:850;line-height:1.5}
+.agenda-detail-facts dd small{padding:0 6px;border:1px solid #999;font-size:.66rem;font-weight:800;color:#555;white-space:nowrap;line-height:1.5}
+
+/* Participation card */
+.participation-card{margin:0 0 18px;padding:12px;border:2px solid #111;background:#f8f8f6;box-shadow:3px 3px 0 #111}
+.participation-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.participation-card h4{margin:0;font-size:.9rem;font-weight:900;white-space:nowrap}
+.participation-card h4::after{display:none}
+.participation-state{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1.5px dashed #777;color:#555;font-size:.72rem;font-weight:900;white-space:nowrap}
+.participation-state i{width:8px;height:8px;border-radius:50%;background:#999}
+.participation-card[data-participation="participated"] .participation-state{border-style:solid;border-color:#2c6356;background:#2c6356;color:#fff}
+.participation-card[data-participation="participated"] .participation-state i{background:#fff}
+.participation-card[data-participation="not-participated"] .participation-state{border-style:solid;border-color:#111;color:#111}
+.participation-card[data-participation="not-participated"] .participation-state i{background:#111}
+.agenda-detail-v2 section.participation-card{margin:0 0 18px}
+.agenda-detail-v2 section.participation-card h4{display:block;margin:0}
+.agenda-detail-v2 section.participation-card h4::after{display:none}
+
+.participation-stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 0;padding:12px 0 0;border-top:1px dashed #aaa;list-style:none}
+.participation-stamps li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.72rem;font-weight:850;color:#777;white-space:nowrap}
+.participation-stamp{display:grid;place-items:center;width:42px;height:42px;border:1.5px dashed #999;border-radius:50%;background:#efeee9;color:#999}
+.participation-stamp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.participation-stamps li[data-done="true"]{color:#111}
+.participation-stamps li[data-done="true"] .participation-stamp{border:2px solid #2c6356;background:#2c6356;color:#fff;transform:rotate(-8deg)}
+.participation-stamps .participation-open{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:4px 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.participation-stamps .participation-open:disabled{cursor:default;opacity:.55}
+.participation-stamps .participation-open:not(:disabled) .participation-stamp{border-style:solid}
+.participation-stamps .participation-open:focus-visible{outline:3px solid #111;outline-offset:2px}

@@ -1,0 +1,102 @@
+/* M16 公開 NFC 徽章頁（手機優先） */
+.badge-page{min-height:100dvh;background:#d9d9d9}
+.badge-main{max-width:960px;padding:0 12px 72px}
+.badge-heading{padding:28px 4px 18px}
+.badge-heading h1{margin:0;font-size:clamp(2rem,min(8vw,38.4px),4rem);line-height:1.08;letter-spacing:-.05em;font-weight:900}
+.badge-heading h1 span{color:#777}
+.badge-heading h1:focus{outline:none}
+.badge-status{margin:12px 0 0;font-size:.9rem;line-height:1.7;color:#333}
+.badge-status[hidden]{display:none}
+
+.badge-card{border:3px solid #111;background:#f1f0ee;box-shadow:4px 4px 0 #111}
+.badge-card-topline{display:flex;justify-content:space-between;gap:1rem;padding:9px 12px;background:#111;color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.12em}
+.badge-card-body{display:grid;grid-template-columns:1fr;gap:18px;padding:18px}
+.badge-art{margin:0;display:grid;place-items:center;padding:14px;background:#fff;border:2px solid #111}
+.badge-art img{display:block;width:min(100%,220px);height:auto;aspect-ratio:1;object-fit:contain}
+.badge-figures{display:flex;flex-direction:column;gap:6px}
+.badge-level-label{margin:0;font-size:.72rem;font-weight:900;letter-spacing:.12em}
+.badge-level{margin:0;font-size:clamp(3.6rem,min(18vw,86.4px),6.5rem);line-height:.95;font-weight:900;letter-spacing:-.04em}
+/* 窄螢幕或放大字級時先單欄；媒體查詢用 em，會隨使用者預設字級調整斷點。 */
+.badge-stats,.recap-stats,.recap-times{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0 0}
+.badge-stats div,.recap-stats div{min-width:0;padding:12px;background:#f8f8f5;border:2px solid #111}
+.badge-stats dt,.recap-stats dt,.recap-times dt{font-size:.7rem;font-weight:900;letter-spacing:.08em}
+.badge-stats dd,.recap-stats dd{margin:4px 0 0;min-width:0;font-size:clamp(1.2rem,.95rem + min(1.6vw,7.68px),1.6rem);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(min-width:22.5em){
+  .badge-stats,.recap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.badge-note{margin:10px 0 0;font-size:.78rem;line-height:1.7;color:#444}
+
+.badge-panel{margin-top:18px;padding:18px;background:#eee;border:3px solid #111;box-shadow:4px 4px 0 #111}
+.badge-panel h2{margin:0 0 8px;font-size:1.3rem}
+.badge-panel h2:focus{outline:none}
+.badge-panel>p:not(.eyebrow):not(.badge-status){margin:0;line-height:1.8}
+.badge-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.badge-actions:not(:has(> :not([hidden]))){display:none}
+.badge-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;padding:10px 16px;border:2px solid #111;background:#111;color:#fff;font-weight:800;text-decoration:none}
+.badge-actions .badge-action{margin-top:0}
+.badge-action:hover{background:#444}
+.badge-action.is-secondary{background:transparent;color:#111}
+.badge-action.is-secondary:hover{background:#111;color:#fff}
+.badge-action[hidden]{display:none}
+.badge-action:disabled{opacity:.55;cursor:progress}
+button.badge-action:focus-visible{outline:3px solid #111;outline-offset:4px}
+
+.badge-recap .eyebrow{margin:0 0 8px}
+.recap-identity{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+.recap-avatar{width:64px;height:64px;flex:none;border:2px solid #111;border-radius:50%;object-fit:cover;background:#d9ded0}
+.recap-identity p{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.recap-caption{font-size:.7rem;font-weight:900;letter-spacing:.08em}
+.recap-identity strong{font-size:1.25rem;overflow-wrap:anywhere}
+.recap-times{grid-template-columns:1fr;gap:0;border-top:2px solid #111;margin-top:14px}
+.recap-times div{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #999;font-size:.86rem}
+.recap-times dd{margin:0}
+
+.avatar-theme-quantum-scout{background:#d9ded0}
+.avatar-theme-starlight-guide{background:#d9d9eb}
+.avatar-theme-orbit-explorer{background:#d6e2e8}
+.avatar-theme-compass-keeper{background:#e8dfc8}
+.avatar-theme-island-guardian{background:#cfe2d6}
+.avatar-theme-nebula-observer{background:#e5d5e6}
+
+.badge-home{margin:26px 4px 0;font-size:.85rem}
+.badge-home a{color:#111;font-weight:850;text-underline-offset:3px}
+
+
+
+/* 四欄只在夠寬時啟用，避免 700px 左右每欄過窄而擠壓長數字。 */
+
+
+@media(prefers-reduced-motion:no-preference){
+  .badge-card:not([hidden]),.badge-panel:not([hidden]){animation:badge-enter .2s ease-out}
+  .badge-action{transition:background-color .16s ease,color .16s ease}
+  @keyframes badge-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
+
+.reflection{margin-top:18px;padding-top:14px;border-top:2px solid #111}
+.reflection h2{margin:0 0 6px;font-size:1.15rem}
+.reflection-hint{margin:0 0 10px;font-size:.8rem;line-height:1.7;color:#444}
+.reflection textarea{box-sizing:border-box;width:100%;min-height:12em;padding:10px;border:2px solid #111;background:#fff;font:inherit;line-height:1.7;resize:vertical}
+.reflection textarea:focus-visible{outline:3px solid #111;outline-offset:2px}
+.reflection-meta{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:.82rem;font-weight:800}
+.reflection-message{min-height:1.4em;margin:6px 0 0;font-size:.85rem}
+.quiz-list{list-style:none;margin:0 0 10px;padding:0;text-align:left;display:grid;gap:14px}
+.quiz-list li{margin:0;padding:12px;border:2px solid #111;border-radius:10px;background:#fbfaf6}
+.quiz-list fieldset{margin:0;padding:0;border:0;min-width:0}
+.quiz-list legend{display:grid;gap:4px;padding:0;margin-bottom:10px;line-height:1.6;width:100%}
+.quiz-number{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:#555}
+.quiz-prompt{font-weight:800}
+.quiz-option{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin-bottom:6px;border:1.5px solid #111;border-radius:8px;line-height:1.5}
+.quiz-option.is-answer{background:#e4f3e4}
+.quiz-option.is-wrong{background:#f6e0e0;text-decoration:line-through}
+.quiz-verdict{margin:4px 0;font-weight:700;font-size:.85rem}
+.quiz-verdict.is-wrong{color:#a11}
+.quiz-explanation{margin:4px 0;padding:8px 10px;background:#f4f1e8;border-radius:8px;font-size:.85rem;line-height:1.7}
+
+.quiz-list .quiz-option{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;min-height:44px;box-sizing:border-box}
+.quiz-list .quiz-option input{margin:0;width:18px;height:18px}
+.quiz-list li > .badge-action{margin-top:6px}
+.quiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.quiz-actions .badge-action{margin:0;width:100%;justify-content:center;text-align:center;box-sizing:border-box}
+.quiz-actions [data-quiz-submit][hidden]+.badge-action{grid-column:1/-1}
+[data-checkin-panel]:has([data-quiz]:not([hidden])) > a.badge-action{display:none}
+.quiz-summary{font-weight:800;margin:6px 0 12px}

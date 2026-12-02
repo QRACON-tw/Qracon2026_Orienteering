@@ -1,0 +1,30 @@
+<section class="badge-panel" data-checkin-panel hidden>
+  <p class="eyebrow">QRACON / 議程簽到</p>
+  <h1 data-checkin-title>議程簽到</h1>
+  <p class="badge-status" data-checkin-status role="status"></p>
+  <p data-checkin-info hidden></p>
+  <form data-checkin-login hidden>
+    <p><label>票號 <input name="ticketNumber" autocomplete="username" required /></label></p>
+    <p><label>訂單末八碼 <input name="password" type="password" autocomplete="current-password" required /></label></p>
+    <button class="badge-action" type="submit">登入並簽到</button>
+  </form>
+  <section class="reflection" data-notes hidden>
+    <h2>共編筆記</h2>
+    <p class="reflection-hint">與現場所有人即時共同編輯。議程進行中每編輯一分鐘 5 QXP，之後每分鐘 3 QXP。</p>
+    <label class="sr-only" for="notes-body">共編筆記內容</label>
+    <textarea id="notes-body" rows="12" data-notes-body readonly></textarea>
+    <p class="reflection-message" role="status" data-notes-status>載入中…</p>
+  </section>
+  <form class="reflection quiz" data-quiz hidden>
+    <h2>問答遊戲</h2>
+    <p class="reflection-hint">只能作答一次。每題答對 2 QXP；答錯時點開解析可得 1 QXP。</p>
+    <p class="reflection-message quiz-summary" role="status" data-quiz-message></p>
+    <ol class="quiz-list" data-quiz-list></ol>
+    <div class="quiz-actions">
+      <button class="badge-action" type="submit" data-quiz-submit>送出答案</button>
+      <a href={import.meta.env.BASE_URL} class="badge-action is-secondary">回到地圖</a>
+    </div>
+  </form>
+  <p><button class="badge-action is-secondary" type="button" data-checkin-retry hidden>重試</button></p>
+  <a href={import.meta.env.BASE_URL} class="badge-action is-secondary">回到量子冒險地圖</a>
+</section>

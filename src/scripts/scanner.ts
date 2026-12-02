@@ -1,0 +1,103 @@
+// In-page QR scanner for station check-in codes. Uses the native BarcodeDetector where available and falls
+// back to jsQR (iOS Safari has no BarcodeDetector). Only same-site /c/<code> links are followed.
+type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const overlay = document.querySelector<HTMLElement>('[data-scanner]');
+const entry = document.querySelector<HTMLButtonElement>('[data-scan-entry]');
+
+if (overlay && entry) {
+  const video = overlay.querySelector<HTMLVideoElement>('[data-scanner-video]')!;
+  const status = overlay.querySelector<HTMLElement>('[data-scanner-status]')!;
+  const close = overlay.querySelector<HTMLButtonElement>('[data-scanner-close]')!;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  let stream: MediaStream | null = null;
+  let session = 0;
+
+  const checkinTarget = (text: string) => {
+    try {
+      const url = new URL(text.trim());
+      const prefix = `${base}c/`;
+      return url.origin === location.origin && url.pathname.startsWith(prefix) && url.pathname.length > prefix.length ? url : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function stop() {
+    session += 1;
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    video.srcObject = null;
+    overlay!.hidden = true;
+    entry!.focus();
+  }
+
+  async function makeDecoder(): Promise<(frame: HTMLVideoElement) => Promise<string[]>> {
+    const Native = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
+    if (Native) {
+      try {
+        const detector = new Native({ formats: ['qr_code'] });
+        return async (frame) => (await detector.detect(frame)).map((hit) => hit.rawValue);
+      } catch { /* fall through to jsQR */ }
+    }
+    const { default: jsQR } = await import('jsqr');
+    return async (frame) => {
+      const width = frame.videoWidth;
+      const height = frame.videoHeight;
+      if (!width || !height) return [];
+      const scale = Math.min(1, 720 / Math.max(width, height));
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      context.drawImage(frame, 0, 0, canvas.width, canvas.height);
+      const image = context.getImageData(0, 0, canvas.width, canvas.height);
+      const hit = jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' });
+      return hit ? [hit.data] : [];
+    };
+  }
+
+  async function start() {
+    const current = ++session;
+    overlay!.hidden = false;
+    close.focus();
+    status.textContent = '正在開啟相機…';
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      status.textContent = '此連線無法使用相機（需 HTTPS）。請改用手機相機掃描。';
+      return;
+    }
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      if (current !== session) { media.getTracks().forEach((track) => track.stop()); return; }
+      stream = media;
+      video.srcObject = media;
+      await video.play();
+    } catch {
+      if (current === session) status.textContent = '無法開啟相機，請確認已允許相機權限。';
+      return;
+    }
+    const decode = await makeDecoder();
+    status.textContent = '請將簽到 QR Code 對準框內';
+    let warned = false;
+    while (current === session) {
+      try {
+        for (const text of await decode(video)) {
+          const target = checkinTarget(text);
+          if (target) {
+            status.textContent = '已讀取，前往簽到…';
+            stop();
+            location.assign(target.href);
+            return;
+          }
+          if (!warned) { status.textContent = '這不是 QRACON 簽到 QR Code。'; warned = true; }
+        }
+      } catch { /* a single bad frame is not fatal */ }
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+
+  entry.addEventListener('click', () => void start());
+  close.addEventListener('click', stop);
+  overlay.addEventListener('keydown', (event) => { if (event.key === 'Escape') stop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !overlay.hidden) stop(); });
+}

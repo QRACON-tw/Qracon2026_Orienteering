@@ -1,0 +1,46 @@
+/* Explore menu: a compass in the corner; items fly out along an arc (positions from dock.ts).
+   Loaded after global.css; overrides the older stacked-list dock styles. */
+.dock{width:68px;height:68px}
+/* Keep the compass inside the map frame with breathing room, never touching its border. */
+.mobile-app .dock{right:max(30px,calc((100vw - 480px) / 2 + 30px));bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px))}
+
+/* Compass button */
+.dock .dock-toggle{position:relative;z-index:2;display:grid;grid-template-columns:100%;place-items:center;gap:0;width:68px;height:68px;min-height:0;padding:0;border:2px solid #111;border-radius:50%;background:#f8f8f6;color:#111;box-shadow:3px 3px 0 #111}
+.dock .dock-toggle::before{display:none}
+.dock .dock-toggle:hover{background:#fff;color:#111}
+.dock .dock-toggle[aria-expanded=true]{background:#111;color:#f8f8f6;box-shadow:3px 3px 0 #555}
+.dock .dock-toggle-compass{display:grid;place-items:center;width:54px;height:54px;margin:0;background:transparent;color:inherit}
+.dock .dock-toggle[aria-expanded=true] .dock-toggle-compass{background:transparent;color:inherit}
+.dock .dock-toggle-compass svg{display:block;width:54px;height:54px;stroke-width:1.4}
+.dock .dock-toggle-compass .compass-needle{fill:none}
+
+/* Items: a rotatable dial; dock.ts sets --dx/--dy/--o and turns it on drag or scroll. */
+.dock .dock-items{position:absolute;right:0;bottom:0;z-index:1;display:block;width:68px;height:68px;max-height:none;margin:0;overflow:visible;pointer-events:none}
+.dock .dock-items[hidden]{display:none}
+.dock .dock-items>button{position:absolute;top:50%;left:50%;display:grid;grid-template-columns:100%;place-items:center;gap:0;width:52px;height:52px;min-height:0;margin:-26px 0 0 -26px;padding:0;border:2px solid #111;border-radius:50%;background:#f8f8f6;color:#111;box-shadow:2px 2px 0 #111;transform:translate(var(--dx,0),var(--dy,0));opacity:var(--o,1);pointer-events:auto;transition:transform .16s ease,opacity .16s ease}
+.dock .dock-items>button.is-offarc{pointer-events:none}
+.dock .dock-items>button[hidden]{display:none}
+.dock .dock-items>button .dock-icon{display:block;width:22px;height:22px;flex-basis:22px;margin:0}
+.dock .dock-items>button>span{position:absolute;top:calc(100% + 4px);left:50%;padding:1px 6px;border:1.5px solid #111;background:#f8f8f6;color:#111;font-size:.66rem;font-weight:900;line-height:1.4;white-space:nowrap;transform:translateX(-50%)}
+.dock .dock-items>button:hover,.dock .dock-items>button[aria-pressed=true]{background:#111;color:#f8f8f6}
+.dock .dock-items>.dock-staff{border-style:dashed;background:#e2e0db}
+.dock .dock-items>.dock-login{background:#fff}
+
+/* Soft paper glow behind the arc so labels stay readable over the map. */
+.dock-backdrop:not([hidden]){background:radial-gradient(circle at calc(100% - 50px) calc(100% - 52px),rgb(236 235 230 / .92) 0,rgb(236 235 230 / .75) 240px,rgb(236 235 230 / 0) 400px)}
+
+@media(prefers-reduced-motion:no-preference){
+  .dock .dock-toggle-compass svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  .dock .dock-toggle[aria-expanded=true] .dock-toggle-compass svg{transform:rotate(225deg)}
+  .dock .dock-items>button{animation:dock-fly-out .34s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+  .dock .dock-items.is-closing{opacity:.99;transition:opacity .2s linear}
+  .dock .dock-items.is-closing>button{animation:dock-fly-in .2s ease-in both;animation-delay:0s}
+  @keyframes dock-fly-out{from{opacity:0;transform:translate(0,0) scale(.35) rotate(-90deg)}to{opacity:var(--o,1);transform:translate(var(--dx,0),var(--dy,0)) scale(1) rotate(0)}}
+  @keyframes dock-fly-in{from{opacity:1;transform:translate(var(--dx,0),var(--dy,0)) scale(1)}to{opacity:0;transform:translate(0,0) scale(.35)}}
+}
+.dock .dock-items>button{touch-action:none}
+/* No mobile tap-highlight square on the compass or dial items; keyboard focus keeps a round ring instead. */
+.dock .dock-toggle,.dock .dock-items>button{-webkit-tap-highlight-color:transparent;outline:none}
+.dock .dock-toggle:focus-visible,.dock .dock-items>button:focus-visible{box-shadow:0 0 0 3px #f8f8f6,0 0 0 6px #111}
+/* Labels centred under their circle with a small gap. */
+.dock .dock-items>button>span{top:calc(100% + 9px);left:50%;right:auto;margin:0;text-align:center;transform:translateX(-50%)}

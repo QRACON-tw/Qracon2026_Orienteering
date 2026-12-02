@@ -1,0 +1,68 @@
+---
+import '../../styles/lottery.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>抽獎｜QRACON 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" />
+  </head>
+  <body class="lottery-page">
+    <div class="lottery-field" aria-hidden="true"></div>
+    <main class="lottery" data-lottery>
+      <header class="lottery-head">
+        <img class="lottery-wordmark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
+        <div class="lottery-head-meta">
+          <p class="lottery-eyebrow">QRACON 2026 / LUCKY DRAW</p>
+          <nav class="lottery-tabs" data-tabs aria-label="獎品"></nav>
+        </div>
+      </header>
+      <article class="lottery-prize-card">
+        <p class="lottery-card-head"><span data-prize-rank>PRIZE</span><span>大獎</span></p>
+        <h1 data-prize-name>尚未設定獎品</h1>
+        <figure class="lottery-photo" data-prize-photo></figure>
+      </article>
+      <section class="lottery-side">
+        <article class="lottery-stage-card">
+          <p class="lottery-card-head"><span data-stage-label>抽獎券排行</span><span data-stage-meta></span></p>
+          <div class="lottery-board" data-board></div>
+          <div class="lottery-window" data-window hidden><ol class="lottery-strip" data-strip></ol><div class="lottery-pointer" aria-hidden="true"></div></div>
+          <div class="winner-card" data-result hidden>
+            <div class="winner-id">
+              <img class="winner-avatar" data-w-avatar alt="" width="200" height="200" />
+              <div>
+                <p class="winner-name" data-w-name></p>
+                <p class="winner-tags"><span class="winner-level" data-w-level></span><span data-w-type></span></p>
+              </div>
+            </div>
+            <dl class="winner-stats">
+              <div><dt>QXP</dt><dd data-w-qxp></dd></div>
+              <div><dt>抽獎券</dt><dd data-w-tickets></dd></div>
+              <div><dt>海報收集</dt><dd data-w-posters></dd></div>
+              <div><dt>問答</dt><dd data-w-quizzes></dd></div>
+            </dl>
+            <div class="winner-log">
+              <section><p>參與議程</p><ul data-w-sessions></ul></section>
+              <section><p>參與遊戲</p><ul data-w-games></ul></section>
+            </div>
+            <p class="winner-claim" data-w-claim></p>
+          </div>
+        </article>
+        <div class="lottery-actions" data-actions>
+          <button class="lottery-draw" type="button" data-draw>抽獎</button>
+          <button class="lottery-secondary" type="button" data-forfeit hidden>放棄，重抽</button>
+          <button class="lottery-primary" type="button" data-next hidden>下一項 →</button>
+        </div>
+        <p class="lottery-status" data-status role="status"></p>
+      </section>
+      <img class="lottery-cat" src={`${base}brand/schrodinger-cat-leaping.webp`} alt="" width="839" height="900" />
+    </main>
+    <script src="../../scripts/lottery.ts"></script>
+  </body>
+</html>

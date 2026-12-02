@@ -1,0 +1,4 @@
+/* Phone text fixes: short labels must stay on one line. */
+.guide-steps section>span{flex:none;white-space:nowrap}
+.tabs button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;padding:9px 8px;white-space:nowrap;font-size:.88rem}
+.catalog-card-copy strong{font-size:clamp(.82rem,3.9vw,1.02rem);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}

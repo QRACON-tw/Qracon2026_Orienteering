@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dededb">
+  <title>QRACON 2026｜地圖介面疊稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #171717;
+      background: #dededb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    main { width: min(100% - 32px, 1120px); margin: 0 auto; padding: 28px 0 64px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #171717; padding: 0 0 14px; }
+    .brand { font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+    .version { border: 1px solid #171717; padding: 6px 9px; font-size: 11px; font-weight: 800; }
+    nav { margin: 18px 0 0; font-size: 13px; }
+    nav a { color: inherit; text-underline-offset: 3px; }
+    h1 { margin: 40px 0 8px; font-size: clamp(32px, 6vw, 58px); line-height: 1.12; letter-spacing: -.04em; }
+    .intro { max-width: 760px; margin: 0 0 28px; color: #484848; font-size: 14px; line-height: 1.8; }
+    .desktop-link { display: none; }
+    .stack { display: grid; grid-template-columns: 1fr; gap: 28px; }
+    figure { margin: 0; padding: clamp(12px, 2.4vw, 24px); border: 2px solid #171717; background: #f1f1ef; box-shadow: 6px 6px 0 #171717; }
+    figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 13px; line-height: 1.6; }
+    figcaption strong { font-size: 15px; }
+    .map { position: relative; overflow: hidden; border: 1px solid #9a9995; background: #e6e6e3; isolation: isolate; }
+    .desktop-map { width: 100%; aspect-ratio: 16 / 9; }
+    .mobile-map { width: min(100%, 410px); aspect-ratio: 1 / 2; margin-inline: auto; }
+    .map-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+    .profile { position: absolute; display: flex; align-items: center; gap: 9px; padding: 8px 11px; border: 1.5px solid #171717; background: rgba(247, 247, 245, .96); box-shadow: 3px 3px 0 rgba(23, 23, 23, .72); font-size: 12px; font-weight: 850; line-height: 1.35; }
+    .desktop-map .profile { top: 3%; right: 2.5%; }
+    .mobile-map .profile { top: 3%; left: 3.5%; }
+    .avatar { position: relative; display: inline-block; flex: 0 0 30px; width: 30px; height: 30px; overflow: hidden; border-radius: 50%; background: #171717; }
+    .avatar::before { position: absolute; top: 6px; left: 11px; width: 8px; height: 8px; border-radius: 50%; background: #f1f1ef; content: ""; }
+    .avatar::after { position: absolute; bottom: 5px; left: 6px; width: 18px; height: 9px; border-radius: 10px 10px 6px 6px; background: #f1f1ef; content: ""; }
+    .profile small { display: block; margin-top: 2px; color: #555; font-size: 10px; font-weight: 700; }
+    .realm { position: absolute; width: 220px; padding: 9px 10px 8px; border: 1.5px solid #171717; background: rgba(247, 247, 245, .96); box-shadow: 3px 3px 0 rgba(23, 23, 23, .72); }
+    .realm strong { display: block; font-size: 14px; font-weight: 950; line-height: 1.35; }
+    .realm small { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; color: #383838; font-size: 10px; font-weight: 800; }
+    .progress { height: 4px; margin-top: 6px; background: #d0d0cd; }
+    .progress span { display: block; height: 100%; background: #171717; }
+    .desktop-map .realm-a { left: 9%; top: 36%; }
+    .desktop-map .realm-b { left: 62%; top: 31%; }
+    .desktop-map .realm-c { left: 27%; top: 75%; }
+    .menu { position: absolute; right: 2.5%; bottom: 2.5%; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 120px; }
+    .menu-item, .menu-trigger { display: flex; min-height: 31px; align-items: center; justify-content: center; border: 1.5px solid #171717; background: rgba(247, 247, 245, .97); font-size: 12px; font-weight: 900; line-height: 1.15; text-align: center; }
+    .menu-trigger { min-height: 40px; background: #171717; color: #f7f7f5; letter-spacing: .06em; }
+    .mobile-map .realm { width: 41%; padding: 7px 7px 6px; }
+    .mobile-map .realm strong { font-size: 12px; }
+    .mobile-map .realm small { flex-direction: column; gap: 1px; margin-top: 3px; font-size: 11px; }
+    .mobile-map .realm-a { left: 5%; top: 16%; }
+    .mobile-map .realm-b { right: 4%; top: 38%; }
+    .mobile-map .realm-c { left: 5%; top: 62%; }
+    .mobile-map .menu { right: 2.5%; bottom: 2%; width: 96px; gap: 3px; }
+    .mobile-map .menu-item { min-height: 40px; font-size: 11px; }
+    .mobile-map .menu-trigger { min-height: 40px; font-size: 11px; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border-left: 4px solid #171717; background: #f1f1ef; color: #484848; font-size: 13px; line-height: 1.8; }
+    .category-candidates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; color: #484848; font-size: 11px; line-height: 1.5; }
+    .category-candidates strong { flex-basis: 100%; color: #171717; font-size: 12px; }
+    .category-candidates span { padding: 4px 7px; border: 1px solid #777; background: #f1f1ef; }
+    @media (max-width: 620px) {
+      main { width: min(100% - 24px, 1120px); padding-top: 18px; }
+      header { align-items: flex-start; }
+      h1 { margin-top: 28px; }
+      figure { box-shadow: 4px 4px 0 #171717; }
+      .desktop-map .realm { width: 18%; padding: 4px; }
+      .desktop-map .realm strong { font-size: 9px; }
+      .desktop-map .realm small { flex-direction: column; font-size: 7px; }
+      .desktop-map .menu { width: 12%; gap: 2px; }
+      .desktop-map .menu-item { min-height: 20px; font-size: 8px; }
+      .desktop-map .menu-trigger { min-height: 26px; font-size: 8px; }
+      .desktop-map .profile { transform: scale(.78); transform-origin: top right; }
+    }
+    @media (min-width: 621px) and (max-width: 900px) {
+      .desktop-map .realm { width: 21%; padding: 6px; }
+      .desktop-map .realm strong { font-size: 11px; }
+      .desktop-map .realm small { flex-direction: column; font-size: 9px; }
+      .desktop-map .realm-b { left: 56%; }
+      .desktop-map .menu { width: 12%; gap: 2px; }
+      .desktop-map .menu-item { min-height: 24px; font-size: 9px; }
+      .desktop-map .menu-trigger { min-height: 30px; font-size: 9px; }
+    }
+    @media (max-width: 360px) {
+      .mobile-map .realm-b { top: 30%; }
+    }
+    @media (max-width: 700px) {
+      .desktop-figure { display: none; }
+      .desktop-link { display: inline; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">QRACON 2026　／　ORIENTEERING</div>
+      <div class="version">靜態地圖疊稿　·　V0.2</div>
+    </header>
+    <nav><a href="preview.html">← 返回地圖概念圖</a></nav>
+    <h1>把三大 realm 與分類小島放進直版。</h1>
+    <p class="intro">這頁把候選底圖與 realm 名稱、議程數、示意進度、個人摘要及五項直向選單疊在一起，先看畫面空間與文字可讀性。採用桌機 v0.3 與手機 v0.6 地圖，檢視新插畫與介面的空間配置。這是純靜態版面草稿，沒有互動或真實使用者資料。<span class="desktop-link">手機窄版先呈現直版疊稿；<a href="preview.html#desktop-concept">寬版底圖可在概念圖頁完整檢視</a>。</span></p>
+    <section class="stack" aria-label="地圖介面疊稿">
+      <figure class="desktop-figure">
+        <figcaption><strong>01　寬版｜底圖 v0.3</strong><span>realm 名稱／進度卡與窄版直向選單</span></figcaption>
+        <div class="map desktop-map" aria-label="寬版三島地圖與介面資訊示意">
+          <img class="map-art" src="desktop-wide-v0.3.png" alt="三座無文字的手繪島嶼底圖">
+          <div class="profile"><span class="avatar" aria-hidden="true"></span><span>等級 Q · 0 QXP<small>示意進度　0 / 50 QXP</small></span></div>
+          <div class="realm realm-a"><strong>認識量子<br>基礎知識</strong><small><span>議程 9 場</span><span>示意完成 3 / 9</span></small><div class="progress"><span style="width:33%"></span></div></div>
+          <div class="realm realm-b"><strong>解構量子<br>原理與運作</strong><small><span>議程 9 場</span><span>示意完成 5 / 9</span></small><div class="progress"><span style="width:56%"></span></div></div>
+          <div class="realm realm-c"><strong>連結量子<br>應用與未來</strong><small><span>議程 5 場</span><span>示意完成 2 / 5</span></small><div class="progress"><span style="width:40%"></span></div></div>
+          <div class="menu" aria-label="已展開的直向功能選單示意">
+            <div class="menu-item">公告</div>
+            <div class="menu-item">量子圖鑑</div>
+            <div class="menu-item">說明</div>
+            <div class="menu-item">任務</div>
+            <div class="menu-item">議程</div>
+            <div class="menu-trigger">選單</div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption><strong>02　直版｜底圖 v0.6</strong><span>三大 realm 分布全高；右下保留窄身直向選單</span></figcaption>
+        <div class="map mobile-map" aria-label="手機版三大 realm、分類小島與介面資訊示意">
+          <img class="map-art" src="mobile-portrait-v0.6.png" alt="三座大型無文字手繪島與數座小島，垂直分布於手機底圖">
+          <div class="profile"><span class="avatar" aria-hidden="true"></span><span>等級 Q · 0 QXP<small>示意進度　0 / 50 QXP</small></span></div>
+          <div class="realm realm-a"><strong>認識量子<br>基礎知識</strong><small><span>議程 9 場</span><span>示意完成 3 / 9</span></small><div class="progress"><span style="width:33%"></span></div></div>
+          <div class="realm realm-b"><strong>解構量子<br>原理與運作</strong><small><span>議程 9 場</span><span>示意完成 5 / 9</span></small><div class="progress"><span style="width:56%"></span></div></div>
+          <div class="realm realm-c"><strong>連結量子<br>應用與未來</strong><small><span>議程 5 場</span><span>示意完成 2 / 5</span></small><div class="progress"><span style="width:40%"></span></div></div>
+          <div class="menu" aria-label="已展開的直向功能選單示意">
+            <div class="menu-item">公告</div>
+            <div class="menu-item">量子圖鑑</div>
+            <div class="menu-item">說明</div>
+            <div class="menu-item">任務</div>
+            <div class="menu-item">議程</div>
+            <div class="menu-trigger">選單</div>
+          </div>
+        </div>
+        <div class="category-candidates" aria-label="小島分類候選">
+          <strong>小島分類候選（暫定）</strong>
+          <span>運算模型與電路</span><span>硬體、控制與系統</span><span>雜訊、糾錯與效能</span><span>產業應用與生態</span>
+        </div>
+      </figure>
+    </section>
+    <p class="note">版面示意值：三區場次數依現有議程 9／9／5；完成數與個人 QXP 是虛構數值，只用來檢查文字長度。四個小島分類只是討論候選，且與底圖小島數不同，未決定逐島對應或是否在地圖上顯示名稱；D-57 目前仍不要求地圖顯示類別／關鍵字。選單由下往上依「議程、任務、說明、量子圖鑑、公告」展開。320px 以下已將中島卡上移以避免碰到選單；卡片位置、字級與觸控仍待確認。</p>
+  </main>
+</body>
+</html>

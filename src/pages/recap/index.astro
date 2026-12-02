@@ -1,0 +1,50 @@
+---
+import '../../styles/recap.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>我的年會紀錄｜QRACON 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" />
+  </head>
+  <body class="rc-page">
+    <div class="rc-field" aria-hidden="true"></div>
+    <main class="rc" data-base={base}>
+      <header class="rc-head">
+        <img src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
+        <p>QUANTUM ADVENTURE RECORD / 年會成果回顧</p>
+      </header>
+      <p class="rc-status" data-status role="status">讀取中…</p>
+      <div data-recap hidden>
+        <section class="rc-card rc-id">
+          <img data-avatar alt="" width="120" height="120" />
+          <div><h1 data-nickname></h1><p class="rc-level"><span data-level></span><span data-crew hidden>工作人員</span></p></div>
+        </section>
+        <section class="rc-stats">
+          <div><dt>QXP</dt><dd data-qxp></dd></div>
+          <div><dt>抽獎券</dt><dd data-tickets></dd></div>
+          <div><dt>參與議程</dt><dd data-session-count></dd></div>
+          <div><dt>海報圖鑑</dt><dd data-poster-count></dd></div>
+        </section>
+        <section class="rc-card"><h2>參與的議程</h2><ul class="rc-list" data-sessions></ul></section>
+        <section class="rc-card"><h2>遊戲與活動</h2><ul class="rc-tags" data-games></ul></section>
+        <section class="rc-card"><h2>收集的海報</h2><ul class="rc-tags" data-posters></ul></section>
+        <section class="rc-card rc-report">
+          <h2>學習報告</h2>
+          <p data-reflection-summary></p>
+          <button type="button" data-export>下載學習報告（PDF）</button>
+          <p class="rc-export-status" data-export-status role="status"></p>
+        </section>
+        <a class="rc-map" href={base}>回到量子冒險地圖 →</a>
+      </div>
+    </main>
+    <script src="../../scripts/recap.ts"></script>
+  </body>
+</html>

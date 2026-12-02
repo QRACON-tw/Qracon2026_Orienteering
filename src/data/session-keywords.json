@@ -1,0 +1,211 @@
+{
+  "source": "議程表 + 議程簡介 + 關鍵字 - 講座關鍵字分類.pdf（D-55：不收錄「量子優勢不等於『現在就比較快』」）；keynote-dialogue 取自官網 QRACON_2026/Website main src/data/sessions.ts（依既有六大知識類別歸類）",
+  "sessions": {
+    "keynote-dialogue": [
+      {
+        "keyword": "量子計算",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子資訊",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子演算法",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "量子位元",
+        "category": "量子基礎與資訊"
+      }
+    ],
+    "quantum-annealing": [
+      {
+        "keyword": "組合最佳化",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "量子退火",
+        "category": "運算模型與電路"
+      },
+      {
+        "keyword": "問題建模",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "目標與限制條件",
+        "category": "演算法與軟體"
+      }
+    ],
+    "talk-ke-zhong-ting": [
+      {
+        "keyword": "超導量子位元",
+        "category": "硬體、控制與系統"
+      },
+      {
+        "keyword": "約瑟夫森結",
+        "category": "硬體、控制與系統"
+      },
+      {
+        "keyword": "高同調位元",
+        "category": "硬體、控制與系統"
+      },
+      {
+        "keyword": "AI-量測",
+        "category": "硬體、控制與系統"
+      }
+    ],
+    "quantum-basics": [
+      {
+        "keyword": "量子疊加",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子糾纏",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "相干時間",
+        "category": "量子基礎與資訊"
+      }
+    ],
+    "high-speed-computing": [
+      {
+        "keyword": "高效能運算",
+        "category": "硬體、控制與系統"
+      },
+      {
+        "keyword": "量子計算",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子與高效能運算整合",
+        "category": "硬體、控制與系統"
+      },
+      {
+        "keyword": "量子電路模擬",
+        "category": "演算法與軟體"
+      }
+    ],
+    "error-correction": [
+      {
+        "keyword": "量子錯誤更正",
+        "category": "雜訊、糾錯與效能"
+      },
+      {
+        "keyword": "症候群量測",
+        "category": "雜訊、糾錯與效能"
+      },
+      {
+        "keyword": "穩定碼與表面碼",
+        "category": "雜訊、糾錯與效能"
+      },
+      {
+        "keyword": "信念傳播解碼",
+        "category": "雜訊、糾錯與效能"
+      },
+      {
+        "keyword": "線性時間解碼",
+        "category": "雜訊、糾錯與效能"
+      }
+    ],
+    "quantum-games": [
+      {
+        "keyword": "可逆運算",
+        "category": "運算模型與電路"
+      },
+      {
+        "keyword": "電路合成與最佳化",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "量子通訊安全",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "量子啟發式最佳化",
+        "category": "演算法與軟體"
+      }
+    ],
+    "talk-huang-yi-de": [
+      {
+        "keyword": "量子電腦",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子電路",
+        "category": "運算模型與電路"
+      },
+      {
+        "keyword": "量子模擬",
+        "category": "演算法與軟體"
+      }
+    ],
+    "quantum-compilers": [
+      {
+        "keyword": "量子軟體",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "程式編譯",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "量子電路合成",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "量子電路模擬",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "量子電路驗證",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "電子設計自動化",
+        "category": "演算法與軟體"
+      }
+    ],
+    "quantum-biology": [
+      {
+        "keyword": "生物系統中的量子效應",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "參數化量子電路",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "資料編碼",
+        "category": "演算法與軟體"
+      },
+      {
+        "keyword": "蛋白質異構調控（allostery）",
+        "category": "產業應用與生態"
+      }
+    ],
+    "quantum-radar": [
+      {
+        "keyword": "量子雷達與傳統雷達的差異",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "量子糾纏",
+        "category": "量子基礎與資訊"
+      },
+      {
+        "keyword": "量子照明",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "訊號光源與閒置光源",
+        "category": "產業應用與生態"
+      },
+      {
+        "keyword": "可以偵測匿蹤戰機嗎？",
+        "category": "產業應用與生態"
+      }
+    ]
+  }
+}

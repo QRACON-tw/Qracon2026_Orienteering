@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dededb">
+  <title>QRACON 2026｜地圖概念 v0.5</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #171717;
+      background: #dededb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    main { width: min(100% - 32px, 1120px); margin: 0 auto; padding: 28px 0 64px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #171717; padding: 0 0 14px; }
+    .brand { font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+    .version { border: 1px solid #171717; padding: 6px 9px; font-size: 11px; font-weight: 800; }
+    nav { margin: 18px 0 0; font-size: 13px; }
+    nav a { color: inherit; text-underline-offset: 3px; }
+    h1 { margin: 40px 0 8px; font-size: clamp(32px, 6vw, 58px); line-height: 1.12; letter-spacing: -.04em; }
+    .intro { max-width: 740px; margin: 0 0 28px; color: #484848; font-size: 14px; line-height: 1.8; }
+    .stack { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    figure { margin: 0; padding: clamp(12px, 2.4vw, 24px); border: 2px solid #171717; background: #f1f1ef; box-shadow: 6px 6px 0 #171717; }
+    figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 13px; line-height: 1.6; }
+    figcaption strong { font-size: 15px; }
+    .frame { border: 1px solid #9a9995; background: #e7e5e0; }
+    img { display: block; width: 100%; height: auto; }
+    .portrait { width: min(100%, 470px); margin-inline: auto; }
+    .note { margin: 18px 0 0; padding: 14px 16px; border-left: 4px solid #171717; background: #f1f1ef; color: #484848; font-size: 13px; line-height: 1.8; }
+    .category-proposal { margin: 14px 0 0; color: #484848; font-size: 12px; line-height: 1.7; }
+    .category-proposal strong { display: block; margin-bottom: 7px; color: #171717; }
+    .category-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .category-list li { padding: 4px 8px; border: 1px solid #777; background: #f1f1ef; }
+    details { margin-top: 32px; border-top: 1px solid #777; padding-top: 18px; }
+    summary { cursor: pointer; font-size: 14px; font-weight: 900; }
+    .archive { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 620px) {
+      main { width: min(100% - 24px, 1120px); padding-top: 18px; }
+      header { align-items: flex-start; }
+      h1 { margin-top: 28px; }
+      figure { box-shadow: 4px 4px 0 #171717; }
+      #mobile-concept { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">QRACON 2026　／　ORIENTEERING</div>
+      <div class="version">地圖概念　·　V0.5</div>
+    </header>
+    <nav><a href="../preview.html">← 返回版面總覽</a>　·　<a href="map-layout-preview.html">檢視地圖介面疊稿</a></nav>
+    <h1>三大 realm，<br>加上分類小島。</h1>
+    <p class="intro">目前候選是寬版 v0.2 與直版 v0.5。手機版保留三個大 realm，加入數座小島填補下半部留白，讓島群在直幅畫面裡更均衡。名稱、進度及互動元件由介面另行疊加；小島分類仍是討論提案。</p>
+    <section class="stack" aria-label="地圖概念草圖">
+      <figure id="desktop-concept">
+        <figcaption><strong>01　寬版｜群島總覽</strong><span>1672 × 941 · 三角錯位 · 保留右下海域</span></figcaption>
+        <div class="frame"><img src="desktop-wide-v0.2.png" alt="中性灰紙墨線風格的三座獨立島嶼，呈寬幅三角錯位排列，沒有文字、路徑或操作標記"></div>
+      </figure>
+      <figure id="mobile-concept">
+        <figcaption><strong>02　直版｜三大 realm 與分類小島</strong><span>887 × 1774 · 垂直分散 · 補足下半部留白</span></figcaption>
+        <div class="frame portrait"><img src="mobile-portrait-v0.5.png" alt="中性灰紙墨線風格的三座大型 realm 島，搭配數座較小島嶼，均衡分布於直幅畫面，沒有文字、路徑或操作標記"></div>
+        <div class="category-proposal"><strong>小島分類候選（暫定）</strong><ul class="category-list"><li>運算模型與電路</li><li>硬體、控制與系統</li><li>雜訊、糾錯與效能</li><li>產業應用與生態</li></ul></div>
+      </figure>
+    </section>
+    <p class="note">分類候選只是這輪的構圖命名提案；圖上小島數與候選分類數不相等，尚未逐島對應，也未決定是否在地圖上顯示分類名稱。D-57 目前仍不要求地圖顯示分類或關鍵字。名稱／進度卡、個人摘要及五項直向選單另有靜態疊稿。</p>
+    <details>
+      <summary>查看先前版本比較</summary>
+      <div class="archive">
+        <figure>
+          <figcaption><strong>初稿｜寬版</strong><span>第一輪生成結果</span></figcaption>
+          <div class="frame"><img src="desktop-wide-v0.1.png" alt="初稿寬版三島地圖概念"></div>
+        </figure>
+        <figure>
+          <figcaption><strong>初稿｜直版</strong><span>第一輪生成結果</span></figcaption>
+          <div class="frame portrait"><img src="mobile-portrait-v0.1.png" alt="初稿直版三島地圖概念"></div>
+        </figure>
+        <figure>
+          <figcaption><strong>修訂｜直版 v0.2</strong><span>上排兩島並列、下島置中</span></figcaption>
+          <div class="frame portrait"><img src="mobile-portrait-v0.2.png" alt="直版 v0.2 三島地圖概念"></div>
+        </figure>
+        <figure>
+          <figcaption><strong>修訂｜直版 v0.3</strong><span>下島縮小並左移</span></figcaption>
+          <div class="frame portrait"><img src="mobile-portrait-v0.3.png" alt="直版 v0.3 三島地圖概念"></div>
+        </figure>
+        <figure>
+          <figcaption><strong>前版｜直版 v0.4</strong><span>三大島群聚，保留右下選單空間</span></figcaption>
+          <div class="frame portrait"><img src="mobile-portrait-v0.4.png" alt="直版 v0.4 三島地圖概念"></div>
+        </figure>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

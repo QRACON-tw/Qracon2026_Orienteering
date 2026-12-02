@@ -1,0 +1,83 @@
+/* Knowledge-category tones: low-saturation washes on the black-ink / grey-paper base. Keep text #111-ish. */
+[data-tone]{--tone-wash:#ecebe6;--tone-ink:#555}
+[data-tone="basics"]{--tone-wash:#e3ebdf;--tone-ink:#5d7a55}
+[data-tone="models"]{--tone-wash:#dfe6ec;--tone-ink:#56708a}
+[data-tone="hardware"]{--tone-wash:#efe9d2;--tone-ink:#8a7a3e}
+[data-tone="noise"]{--tone-wash:#f0e2d6;--tone-ink:#9a6a45}
+[data-tone="algorithms"]{--tone-wash:#efdfe4;--tone-ink:#93606f}
+[data-tone="industry"]{--tone-wash:#e5e0ec;--tone-ink:#6e5f8a}
+
+/* Keyword chips (agenda cards, agenda detail, display wall) */
+.agenda-item-keywords li[data-tone],
+.display-keywords li[data-tone]{background:var(--tone-wash);border-color:var(--tone-ink);color:#222}
+.agenda-detail-keywords li[data-tone]{box-shadow:inset 3px 0 0 var(--tone-ink);padding-left:9px}
+.agenda-detail-keywords li[data-tone] span{background:var(--tone-wash);color:#333}
+
+/* Encyclopedia: the six category pages carry a soft wash behind the art and a coloured rule */
+.catalog-card[data-tone] .catalog-art{background:var(--tone-wash)}
+.catalog-card[data-tone]{border-top-color:var(--tone-ink);border-top-width:5px}
+.catalog-card[data-tone]:hover .catalog-art{background:color-mix(in srgb,var(--tone-wash) 70%,#fff)}
+.catalog-detail-art[data-tone]{background:var(--tone-wash)}
+
+/* Badges: acquired = solid ink frame + white art + filled label; not acquired = dashed, sunken, faded paper */
+.catalog-status.is-pending{background:transparent;border-style:dashed;color:#666}
+.catalog-grid .catalog-card.is-unverified{background:#ebeae5;border-style:dashed;border-color:#8a8a86;box-shadow:none;color:#555}
+.catalog-grid .catalog-card.is-unverified .catalog-art{background:repeating-linear-gradient(135deg,#e4e3de 0 6px,#dddcd6 6px 12px)}
+.catalog-grid .catalog-card.is-unverified .catalog-card-copy strong{color:#555}
+.catalog-grid .catalog-card.is-unverified:hover{box-shadow:3px 3px 0 #8a8a86;background:#f0efea}
+.catalog-grid .catalog-card.is-acquired{border-color:#111;box-shadow:5px 5px 0 #111}
+.catalog-detail-art.is-unverified{border-style:dashed;border-color:#8a8a86;box-shadow:none}
+
+/* Preview-only DEMO-ATTENDEE comparison.
+   Unlocked = whole card flooded with its category tone, solid ink frame + offset shadow, crisp art, solid filled status.
+   Locked   = neutral grey paper, dashed frame, flat (no shadow), greyscale faded art, hollow dashed status; title stays dark.
+   Differences rely on fill/line-style/shadow/contrast, not hue alone. */
+.catalog-grid .catalog-card.is-demo-unlocked{background:color-mix(in srgb,var(--tone-wash) 55%,var(--tone-ink) 25%);border:2px solid #111;border-top:8px solid var(--tone-ink);box-shadow:6px 6px 0 #111;color:#111}
+.catalog-grid .catalog-card.is-demo-unlocked .catalog-art{background:color-mix(in srgb,var(--tone-wash) 60%,var(--tone-ink));border-color:#111}
+.catalog-grid .catalog-card.is-demo-unlocked .field-illustration{opacity:1;filter:contrast(1.15) saturate(1.1)}
+.catalog-grid .catalog-card.is-demo-unlocked .catalog-card-copy strong{color:#111}
+.catalog-grid .catalog-card.is-demo-unlocked:hover{box-shadow:8px 8px 0 #111}
+.catalog-grid .catalog-card.is-demo-unlocked:hover .catalog-art{background:color-mix(in srgb,var(--tone-wash) 70%,var(--tone-ink))}
+
+.catalog-grid .catalog-card.is-demo-locked{background:#e6e5e1;border:2px dashed #8f8e8a;border-top:5px dashed color-mix(in srgb,var(--tone-ink) 35%,#999);box-shadow:none;color:#444}
+.catalog-grid .catalog-card.is-demo-locked .catalog-art{background:repeating-linear-gradient(135deg,#dcdbd6 0 6px,#d3d2cd 6px 12px)}
+.catalog-grid .catalog-card.is-demo-locked .field-illustration{opacity:.3;filter:grayscale(1) blur(.4px)}
+.catalog-grid .catalog-card.is-demo-locked .catalog-card-copy strong{color:#222}
+.catalog-grid .catalog-card.is-demo-locked:hover{background:#ecebe7;box-shadow:3px 3px 0 #8f8e8a}
+
+.catalog-detail-art.is-demo-unlocked{background:color-mix(in srgb,var(--tone-wash) 60%,var(--tone-ink));border:2px solid #111;border-top:8px solid var(--tone-ink);box-shadow:6px 6px 0 #111}
+.catalog-detail-art.is-demo-unlocked .field-illustration{opacity:1;filter:contrast(1.15) saturate(1.1)}
+.catalog-detail-art.is-demo-locked{background:repeating-linear-gradient(135deg,#dcdbd6 0 6px,#d3d2cd 6px 12px);border:2px dashed #8f8e8a;border-top:5px dashed color-mix(in srgb,var(--tone-ink) 35%,#999);box-shadow:none}
+.catalog-detail-art.is-demo-locked .field-illustration{opacity:.3;filter:grayscale(1) blur(.4px)}
+
+.demo-unlock-status.is-earned{background:#111;border:2px solid #111;color:#fff;font-weight:700;letter-spacing:.04em}
+.demo-unlock-status.is-pending{background:transparent;border:2px dashed #777;color:#444;font-weight:600}
+.demo-unlock-status.is-pending::before{content:"🔒 "}
+
+/* 2026-12-01 revision: only the six category pages carry colour. Locked = pale tint of the category with a
+   dashed frame and faded art; unlocked = the category's solid (but light) tone with an ink frame. No "未解鎖" tag. */
+.catalog-grid .catalog-card.is-demo-locked{background:color-mix(in srgb,var(--tone-wash) 55%,#fff);border:2px dashed color-mix(in srgb,var(--tone-ink) 45%,#bbb);border-top:5px solid color-mix(in srgb,var(--tone-ink) 30%,#ddd);box-shadow:none;color:#444}
+.catalog-grid .catalog-card.is-demo-locked .catalog-art{background:color-mix(in srgb,var(--tone-wash) 70%,#fff)}
+.catalog-grid .catalog-card.is-demo-locked .field-illustration{opacity:.4;filter:grayscale(.4)}
+.catalog-grid .catalog-card.is-demo-locked:hover{background:color-mix(in srgb,var(--tone-wash) 75%,#fff);box-shadow:3px 3px 0 color-mix(in srgb,var(--tone-ink) 40%,#bbb)}
+.catalog-grid .catalog-card.is-demo-unlocked{background:var(--tone-wash);border:2px solid #111;border-top:6px solid var(--tone-ink);box-shadow:4px 4px 0 #111}
+.catalog-grid .catalog-card.is-demo-unlocked .catalog-art{background:color-mix(in srgb,var(--tone-wash) 78%,var(--tone-ink))}
+.catalog-grid .catalog-card.is-demo-unlocked .field-illustration{opacity:1;filter:none}
+.catalog-grid .catalog-card.is-demo-unlocked:hover{box-shadow:6px 6px 0 #111}
+.catalog-grid .catalog-card.is-demo-unlocked:hover .catalog-art{background:color-mix(in srgb,var(--tone-wash) 88%,var(--tone-ink))}
+.catalog-detail-art.is-demo-locked{background:color-mix(in srgb,var(--tone-wash) 70%,#fff);border:2px dashed color-mix(in srgb,var(--tone-ink) 45%,#bbb);border-top:5px solid color-mix(in srgb,var(--tone-ink) 30%,#ddd)}
+.catalog-detail-art.is-demo-locked .field-illustration{opacity:.4;filter:grayscale(.4)}
+.catalog-detail-art.is-demo-unlocked{background:color-mix(in srgb,var(--tone-wash) 78%,var(--tone-ink));border:2px solid #111;border-top:6px solid var(--tone-ink);box-shadow:4px 4px 0 #111}
+.catalog-detail-art.is-demo-unlocked .field-illustration{filter:none}
+/* Session pages and the NFC page have no category: locked = grey dashed paper + faded art, unlocked = solid ink. */
+.catalog-grid .catalog-card.is-demo-locked:not([data-tone]){background:#ebeae5;border:2px dashed #9a9994;box-shadow:none;color:#444}
+.catalog-grid .catalog-card.is-demo-locked:not([data-tone]) .catalog-art{background:#e4e3de}
+.catalog-grid .catalog-card.is-demo-locked:not([data-tone]):hover{background:#f0efea;box-shadow:3px 3px 0 #9a9994}
+.catalog-grid .catalog-card.is-demo-unlocked:not([data-tone]){background:#f8f8f6;border-top-width:2px}
+.catalog-grid .catalog-card.is-demo-unlocked:not([data-tone]) .catalog-art{background:#ecebe6}
+.catalog-detail-art.is-demo-locked:not([data-tone]){background:#e4e3de;border:2px dashed #9a9994}
+.catalog-detail-art.is-demo-unlocked:not([data-tone]){background:#ecebe6;border-top-width:2px}
+/* Long one-line titles must not widen the card's inner column (which pushed the art right and clipped the frame). */
+.catalog-grid .catalog-card{grid-template-columns:minmax(0,1fr)}
+.catalog-grid .catalog-card-copy{min-width:0}
+.catalog-grid .catalog-card-copy strong{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}

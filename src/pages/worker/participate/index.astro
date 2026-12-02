@@ -1,0 +1,65 @@
+---
+import '../../../styles/global.css';
+import '../../../styles/worker.css';
+import '../../../styles/participate.css';
+import agenda from '../../../data/agenda.json';
+import { testAgendaEntries } from '../../../data/test-agenda';
+const base = import.meta.env.BASE_URL;
+const sessions = [...agenda.entries, ...testAgendaEntries].filter((entry) => ['演講', '主題演講'].includes(entry.type));
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>登錄參與｜QRACON 2026</title>
+  </head>
+  <body class="mobile-app">
+    <header class="masthead">
+      <a class="brand" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026 / ORIENTEERING</span></a>
+      <a class="worker-home-link" href={base}>返回地圖</a>
+    </header>
+    <main class="participate">
+      <p class="participate-status" data-status role="status" aria-live="polite"></p>
+      <section data-step="target">
+        <h1>登錄參與</h1>
+        <p class="participate-hint">選擇要登錄的項目。</p>
+        <h2>午餐</h2>
+        <div class="participate-targets"><button type="button" data-target="lunch" data-label="午餐領取">午餐領取</button></div>
+        <h2>抽獎</h2>
+        <div class="participate-targets"><button type="button" data-target="prize" data-label="抽獎領獎"><small>感應得獎者吊牌，確認後抽獎畫面同步顯示已領獎</small>抽獎領獎</button></div>
+        <h2>遊戲</h2>
+        <div class="participate-targets">
+          <button type="button" data-target="game-tic-tac-toe" data-label="量子圈圈叉叉">量子圈圈叉叉</button>
+          <button type="button" data-target="game-playground" data-label="Quantum Cat's Playground">Quantum Cat's Playground</button>
+        </div>
+        <h2>講座提問</h2>
+        <div class="participate-targets">
+          {sessions.map((entry) => <button type="button" data-target={entry.id} data-label={entry.title}><small>{entry.from}・{entry.place}</small>{entry.title}</button>)}
+        </div>
+      </section>
+      <section data-step="read" hidden>
+        <button class="agenda-back" type="button" data-change-target>← 更換項目</button>
+        <h1 data-target-label></h1>
+        <div class="participate-reader">
+          <video data-video playsinline muted hidden></video>
+          <p class="participate-reader-hint" data-reader-hint></p>
+          <button class="auth-submit" type="button" data-start-reader hidden></button>
+          <button class="participate-switch" type="button" data-switch-reader hidden></button>
+        </div>
+        <p class="participate-result participate-claim" data-claim-result role="status"></p>
+      </section>
+      <section data-step="person" hidden>
+        <p class="eyebrow">參加者</p>
+        <h1 data-person-name></h1>
+        <p class="participate-ticket" data-person-ticket></p>
+        <div class="participate-actions" data-actions></div>
+        <p class="participate-result" data-result role="status"></p>
+        <button class="auth-submit" type="button" data-next>下一位</button>
+      </section>
+    </main>
+    <script src="../../../scripts/participate.ts"></script>
+  </body>
+</html>

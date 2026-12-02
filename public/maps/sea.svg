@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="887" height="1774" viewBox="0 0 887 1774" fill="none">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="887" y2="1774" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dbe8e3"/>
+      <stop offset=".52" stop-color="#cbded9"/>
+      <stop offset="1" stop-color="#d6e5df"/>
+    </linearGradient>
+    <pattern id="grain" width="58" height="58" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="12" r="1" fill="#799891" fill-opacity=".12"/>
+      <circle cx="39" cy="37" r="1.2" fill="#799891" fill-opacity=".1"/>
+      <path d="M17 53c5-2 10-2 15 0" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+    </pattern>
+    <g id="current" stroke="#6d928a" stroke-opacity=".24" stroke-width="2">
+      <path d="M-130 0c30-20 60-20 90 0s60 20 90 0 60-20 90 0 60 20 90 0"/>
+      <path d="M-130 16c30-20 60-20 90 0s60 20 90 0 60-20 90 0 60 20 90 0" stroke-opacity=".16"/>
+      <path d="M-130 32c30-20 60-20 90 0s60 20 90 0 60-20 90 0 60 20 90 0" stroke-opacity=".1"/>
+    </g>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h887v1774H0z"/>
+  <path fill="url(#grain)" d="M0 0h887v1774H0z"/>
+  <g opacity=".8">
+    <use href="#current" x="246" y="172"/>
+    <use href="#current" x="655" y="372" transform="rotate(17 655 372)"/>
+    <use href="#current" x="254" y="603" transform="rotate(-13 254 603)"/>
+    <use href="#current" x="658" y="830" transform="rotate(8 658 830)"/>
+    <use href="#current" x="247" y="1080" transform="rotate(12 247 1080)"/>
+    <use href="#current" x="644" y="1332" transform="rotate(-12 644 1332)"/>
+    <use href="#current" x="264" y="1580" transform="rotate(7 264 1580)"/>
+  </g>
+  <g stroke="#fff" stroke-opacity=".38" stroke-width="2">
+    <path d="M39 224c64-28 127-28 191 0s127 28 191 0"/>
+    <path d="M434 486c74-32 148-32 222 0s148 32 222 0"/>
+    <path d="M-28 906c74-32 148-32 222 0s148 32 222 0"/>
+    <path d="M430 1191c74-32 148-32 222 0s148 32 222 0"/>
+    <path d="M18 1497c64-28 127-28 191 0s127 28 191 0"/>
+  </g>
+  <g fill="#537b75" fill-opacity=".52">
+    <circle cx="82" cy="468" r="3"/><circle cx="783" cy="681" r="2.5"/>
+    <circle cx="102" cy="1266" r="2.5"/><circle cx="755" cy="1513" r="3"/>
+    <circle cx="463" cy="1031" r="2"/>
+  </g>
+</svg>

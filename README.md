@@ -1,68 +1,54 @@
-# Qracon Orienteering｜QRACON 2026 量子冒險者
+# QRACON Orienteering｜QRACON 2026 大地遊戲
 
-把 QRACON 2026 大會變成一場個人探索遊戲：參加者登入後成為「量子冒險者」，在知識地圖上參與議程、完成任務、累積 QXP、升級，最後帶走一枚可感應回顧成果的 NFC 徽章。
+QRACON 2026 量子冒險者大地遊戲網站。參加者登入後可查看任務與活動資訊、累積現場任務紀錄，並在活動結算後查看個人成果。正式題目內容會另行上傳；本期依 G3 降級決策不提供網站答題。
 
-| | |
+| 項目 | 狀態 |
 | --- | --- |
-| 活動 | 2026-12-13（日）· 中央研究院南部院區（臺南）· 預估 500 人 |
-| 距活動 | **D-33**（2026-11-10 起算） |
-| 文件狀態 | 需求已整理、計畫已排、19 項待決（其中 8 項阻擋開發） |
-| 程式狀態 | 尚未開工（本 repo 目前只有文件） |
+| 活動 | 2026-12-13（日），中央研究院南部院區（臺南） |
+| 前端 | Astro 靜態網站；登入、任務總覽、個人檔案、量子圖鑑原型與部分管理介面已在工作樹 |
+| 後端 | Go API 已有登入與工作階段、計分、結算、公告、名單匯入及管理端點切片 |
+| 活動可用狀態 | 尚未完成。正式 QR 憑證解析、權威名單／任務資料、資料庫與 Redis、正式環境及裝置驗收仍待確認 |
 
----
+## 本期遊戲規則
 
-## 文件索引
+- 保留登入、工作人員掃描 QR 計分、任務總覽、地圖及結算；本期不交付網站答題。
+- 等級依已完成的現場實體任務與有效提問紀錄合計判定：S／SS／SSS 門檻為 3／5／7 次。
+- 17:00 停止計分與發券；抽獎開始前可依佐證補登或更正已發生事件，抽獎開始時鎖定結算版本與名單。
+- 正式題目可於後續上傳；正式 QR 格式、名單、任務與計分資料須以權威來源確認，不以假資料代替。
 
-| 文件 | 內容 | 讀者 |
-| --- | --- | --- |
-| [`docs/00-requirements.md`](docs/00-requirements.md) | 整理後的需求：體驗流程、等級、地圖、計分、交流版、獎勵、營運、驗收條件 | 所有人 |
-| [`docs/01-open-questions.md`](docs/01-open-questions.md) | 19 個待決問題 + 建議 + 決策者 + 期限；決策日誌 | 總召、組長 |
-| [`docs/02-development-plan.md`](docs/02-development-plan.md) | 範圍（MoSCoW）、5 個 Sprint、關鍵路徑、風險表、崩潰計畫、本週待辦 | 工程、活動 |
-| [`docs/03-architecture-and-data-model.md`](docs/03-architecture-and-data-model.md) | 架構、完整 DDL、計分引擎規格、API、AI 審核、徽章 token、壓測 | 工程 |
-| [`docs/04-figma-board-review.md`](docs/04-figma-board-review.md) | Figma 設計板（2026-11-03 精簡版）頁面清單與規格落差、5 項待確認矛盾 | 設計、工程、總召 |
-| [`docs/source-hackmd.md`](docs/source-hackmd.md) | 原始 HackMD 快照（未編輯，僅供追溯） | 所有人 |
+## 目前主要缺口
 
----
+- 尚無正式參加者 QR resolver；工作人員掃碼路徑尚不能用於活動。
+- M4 三島地圖、M7 工人操作介面與 B-9 管理更正介面尚未完成；管理端另有部分結算、匯出、會後開關與 NFC 徽章表單。
+- NFC token 換發及卡片寫入／交付狀態 API 已有切片，但沒有 NFC 實體卡片寫入功能，也未做現場驗收。
+- KKTIX 匯出樣本、QR 簽發／撤銷規格、權威任務與計分資料、議程分區核對及 NFC 碎片名冊仍待取得。
+- 尚未連接正式 PostgreSQL／Redis，未做 iOS Safari／Android Chrome、300 人負載、彩排或正式部署驗收。
+- 前端工作依中央 workflow 須先經 Astra 諮詢與覆核。2026-11-28 因 Astra 額度限制無法取得諮詢，受影響的前端工作暫停；不重試該呼叫。
 
-## 三個最重要的判斷
+## 文件入口
 
-**1. 真正的瓶頸是採購與審核，不是寫程式。**
-NFC 徽章必須在 **11/20 下單**（設計稿 11/18 定稿），否則 12/13 拿不到。重點彙整的人工審核若照 500 人 × 30% 投稿 × 15 分鐘計算，需要 37.5 人時，現場只有約 16 人時 → 必須改成「AI 判分為主、人工只審邊界」。
-
-**2. SSS 的 400 分幾乎等於「每場都寫心得」。**
-以 11/10 議程草案（16 場可計分）估算，認真型參加者約 270 分、全力型約 410 分。建議把門檻做成設定值，12/01 議程凍結後用實際場次重算，必要時下修至 350。
-
-**3. 地圖不能用「手畫 SVG + 硬連線」。**
-原文自陳「議程一多版面會亂」。改成資料驅動：三區域 → 標籤群 → 議程節點，預設只展開一層。這樣議程異動不用重畫。
-
----
-
-## 需要你現在決定的三件事
-
-| 決策 | 為什麼卡 |
+| 文件 | 說明 |
 | --- | --- |
-| **登入方式**（建議：報到代碼 + Google 備援） | 決定帳號模型與報到動線，最高風險項 |
-| **彙整審核量能**（建議：AI 為主、人工只審邊界） | 決定 SSS 能不能在現場結算、配件怎麼發 |
-| **網域**（建議：`quest.2026-qracon.entangletech.tw`） | 決定部署、Cookie、徽章 URL 長度 |
+| [`PROJECT-MAP.md`](PROJECT-MAP.md) | 專案地圖、目前程式能力、已知缺口與工作樹切片 |
+| [`docs/00-requirements.md`](docs/00-requirements.md) | 需求與體驗流程 |
+| [`docs/01-open-questions.md`](docs/01-open-questions.md) | 待決事項與決策紀錄 |
+| [`docs/02-development-plan.md`](docs/02-development-plan.md) | 範圍、里程碑、風險與驗收計畫 |
+| [`docs/03-architecture-and-data-model.md`](docs/03-architecture-and-data-model.md) | 系統架構、資料模型與 API 契約 |
+| [`docs/04-figma-board-review.md`](docs/04-figma-board-review.md) | Figma 設計板歷史檢視 |
+| [`docs/05-layout-design.md`](docs/05-layout-design.md) | 版面設計討論稿 |
+| [`server/README.md`](server/README.md) | Go API、資料庫、Redis 及本機操作說明 |
 
-完整清單見 [`docs/01-open-questions.md`](docs/01-open-questions.md)。
+## 本機前端
 
----
+```sh
+npm install
+npm run dev
+```
 
-## 本週（11/10–11/16）七件事
+`npm run check` 與 `npm run build` 是現有 Astro 指令。最近一次已知 `npm run check` 通過 7 個 Astro 檔；NFC token 換發表單加入後尚未重新建置或做瀏覽器驗收。依中央 workflow，前端額度條件解除並完成 Astra 諮詢前，不進行前端修改或驗收。
 
-- [ ] 回覆 Q-1（網域）、Q-5（登入）、Q-6（審核）
-- [ ] 建 repo、CI、部署可連 DB 的空站
-- [ ] 從主站 `src/data/sessions.ts` 匯出 `agenda.json`，補每場 1–3 個標籤
-- [ ] 徽章需求單送設計組，壓 11/18 定稿、11/20 下單
-- [ ] 地圖 v0（Figma／紙上）：三區域 → 標籤 → 議程，驗證可讀性
-- [ ] 定義 KKTIX 名單匯出欄位與報到代碼規則
-- [ ] 建立活動日事故聯絡表與決策權限
+Go API 的環境需求、migration 限制及服務端點見 [`server/README.md`](server/README.md)。目前 migration 僅適用空白資料庫；沒有正式環境連線資訊，不可視為已部署。
 
----
+## 工作與發布狀態
 
-## 技術基線（建議）
-
-Astro 7 SSR + 原生 CSS/TS islands，部署 Cloudflare Workers + D1 + KV，AI 審用 Workers AI（備援 Gemini）。與主站 `qracon_web_2026` 共用設計 token 與 `agenda.json`，不共用程式碼、不動主站。
-
-理由與替代方案見 [`docs/03-architecture-and-data-model.md`](docs/03-architecture-and-data-model.md) §1。
+目前分支為 `main`。工作目錄包含多項本機修改與未追蹤檔案；請先檢視 `git status` 再操作。尚未 commit、push 或部署。本文件依現存規格、程式地圖與 2026-11-28 專案 checkpoint 重建；原本含本機修改的 README 快照未能找回。

@@ -1,0 +1,74 @@
+/* Session display page (16:9 screen beside the stage), dressed in the official site's language:
+   grey paper, black ink, circuit wordmark, Schrodinger's cat and double-slit interference rings. */
+html:has(body.display-page){background:#d9d9d9}
+body.display-page{position:relative;min-height:100dvh;margin:0;overflow:hidden;background:#d9d9d9;color:#000}
+
+/* Two-source interference rings (same construction as the official hero fallback). */
+.display-field{--ring:rgb(0 0 0 / .16);--pitch:1.05rem;position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-radial-gradient(circle at 80% 112%,var(--ring) 0 .12rem,transparent .12rem var(--pitch)),repeating-radial-gradient(circle at 92% 112%,var(--ring) 0 .12rem,transparent .12rem var(--pitch));-webkit-mask:radial-gradient(ellipse 60% 75% at 86% 100%,#000 30%,transparent 72%);mask:radial-gradient(ellipse 60% 75% at 86% 100%,#000 30%,transparent 72%)}
+.display-fringe{position:fixed;left:0;right:0;bottom:0;z-index:0;width:100%;height:12vh;pointer-events:none}
+.display-fringe path{fill:none;stroke:#000;stroke-width:2.2;vector-effect:non-scaling-stroke}
+
+.display{position:relative;z-index:1;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,3vw,64px);min-height:100dvh;padding:clamp(28px,4vh,56px) clamp(32px,4vw,80px) clamp(64px,13vh,140px)}
+
+/* Left: session information in the official agenda structure. */
+.display-info{display:flex;flex-direction:column;min-width:0}
+.display-wordmark{display:block;width:clamp(260px,24vw,440px);height:auto;margin-bottom:clamp(22px,4vh,48px)}
+.display-type{display:flex;align-items:center;gap:14px;margin:0 0 clamp(8px,1.4vh,16px);font-size:clamp(.95rem,1.15vw,1.35rem);font-weight:800;color:#4d4d4d}
+.display-stamp{padding:.1em .6em;border:2px solid currentColor;border-radius:4px;color:#000;font-weight:900;letter-spacing:.06em}
+.display.is-ended .display-stamp{background:#000;border-color:#000;color:#fff}
+.display-info h1{margin:0;font-size:clamp(2.1rem,3.7vw,4.6rem);font-weight:900;line-height:1.3;letter-spacing:-.01em}
+.display-facts{display:grid;grid-template-columns:auto auto 1fr;gap:clamp(18px,2.4vw,48px);margin:clamp(18px,2.8vh,34px) 0 0;padding:clamp(14px,2.2vh,24px) 0;border-block:1px solid #000}
+.display-facts dt{margin-bottom:4px;font-size:clamp(.8rem,.85vw,1rem);color:#4d4d4d}
+.display-facts dd{margin:0;font-size:clamp(1.1rem,1.45vw,1.75rem);font-weight:800;font-variant-numeric:tabular-nums}
+.display-facts small{display:block;font-size:.62em;font-weight:400;color:#4d4d4d}
+.display-body{display:grid;gap:clamp(14px,2.2vh,26px);padding-top:clamp(16px,2.6vh,30px)}
+.display-body h2{margin:0 0 8px;font-size:clamp(.9rem,1vw,1.15rem);font-weight:900}
+.display-body p{margin:0}
+.display-speakers{font-size:clamp(1.3rem,1.8vw,2.1rem);font-weight:900}
+.display-abstract{display:-webkit-box;overflow:hidden;max-width:46em;font-size:clamp(.95rem,1.1vw,1.35rem);line-height:1.8;-webkit-box-orient:vertical;-webkit-line-clamp:6}
+.display-keywords{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.display-keywords li{padding:.3rem .7rem;border:1px solid #000;border-radius:4px;background:rgb(255 255 255 / .55);font-size:clamp(.85rem,.95vw,1.15rem);line-height:1.35;white-space:nowrap}
+.display-end-note{margin:auto 0 0;padding:10px 16px;background:#000;color:#fff;font-size:clamp(.95rem,1.1vw,1.3rem);font-weight:800}
+
+/* Right: only the QR code, with the leaping cat passing behind it. */
+.display-scan{position:relative;display:grid;place-items:center;min-width:0}
+.display-qr-wrap{position:relative;width:min(100%,54vh);margin-top:12vh}
+.display-qr{position:relative;z-index:1;width:100%;aspect-ratio:1;padding:clamp(14px,1.4vw,26px);border:3px solid #000;border-radius:4px;background:#fff;box-shadow:10px 10px 0 #000}
+.display-qr svg{display:block;width:100%;height:100%}
+/* The cat leaps down onto the card's top edge from the upper right; its paws land on the white margin, never on the code. */
+.display-cat{position:absolute;z-index:2;right:-4%;bottom:calc(100% - 7%);width:40%;height:auto;pointer-events:none}
+.display.is-ended .display-qr-wrap{width:min(100%,44vh);margin-top:16vh}
+/* Staff console: all main sessions by time slot and hall. */
+body.display-page.is-console{overflow:auto}
+.console{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:clamp(24px,3vw,48px) clamp(16px,3vw,48px) 48px}
+.console-head{display:flex;align-items:flex-end;gap:clamp(18px,3vw,48px);padding-bottom:20px;border-bottom:3px solid #000}
+.console-wordmark{width:clamp(180px,18vw,300px);height:auto}
+.console-eyebrow{margin:0 0 4px;font-size:.78rem;font-weight:900;letter-spacing:.16em}
+.console-head h1{margin:0;font-size:clamp(1.6rem,2.6vw,2.4rem);font-weight:900}
+.console-note{margin:6px 0 0;font-size:.9rem;color:#4d4d4d}
+.console-grid{display:grid;gap:10px;margin-top:22px}
+.console-row{display:grid;grid-template-columns:72px repeat(var(--halls,2),minmax(0,1fr));gap:10px;align-items:stretch}
+.console-row-head span{padding:6px 10px;background:#000;color:#fff;font-size:.85rem;font-weight:900}
+.console-row-head span:first-child{background:transparent}
+.console-time{padding-top:12px;font-size:1.05rem;font-weight:900;font-variant-numeric:tabular-nums}
+.console-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:2px solid #000;border-radius:4px;background:#fff}
+.console-card-type{margin:0;font-size:.74rem;font-weight:800;color:#4d4d4d}
+.console-card h2{margin:0;font-size:1rem;font-weight:900;line-height:1.4}
+.console-card-speaker{margin:0;font-size:.82rem}
+.console-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.console-actions a{flex:1;padding:8px 0;border:2px solid #000;border-radius:4px;color:#000;font-weight:900;text-align:center;text-decoration:none}
+.console-actions a:first-child{background:#000;color:#fff}
+.console-actions a:hover{background:#4d4d4d;border-color:#4d4d4d;color:#fff}
+.console-empty{border:1px dashed #a6a6a6;border-radius:4px}
+.console-preview{margin:18px 0 0;font-size:.8rem;color:#4d4d4d}
+@media(max-width:700px){.console-head{flex-direction:column;align-items:flex-start}.console-row{grid-template-columns:1fr}.console-row-head{display:none}.console-empty{display:none}}
+
+@media(max-aspect-ratio:1/1){.display{grid-template-columns:1fr}.display-qr{width:min(100%,60vw)}}
+.display[hidden],.console[hidden]{display:none}
+
+.display-service{position:relative;z-index:2;padding-inline:clamp(16px,4vw,48px)}
+.display-service p:empty{display:none}
+.console-actions button{font:inherit;cursor:pointer}
+.display-qr:not(:has(svg)){display:grid;place-items:center;text-align:center}
+.display-feature{margin:8vh 0 0;font-size:3.4vh;font-weight:800;letter-spacing:.08em;text-align:center}
+.display-feature + .display-qr-wrap,.display.is-ended .display-feature + .display-qr-wrap{margin-top:3vh}

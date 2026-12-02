@@ -1,0 +1,94 @@
+// Public sign-up site: verify a conference registration with the KKTIX e-mail + order number, then book the
+// workshop (first come first served). Lab tours are only described here; they are booked in the game on the day.
+const origin = (() => { const c = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim(); return c === 'same-origin' || !c ? location.origin : new URL(c).origin; })();
+const api = (path: string, body?: unknown) => fetch(new URL(path, origin), {
+  method: body ? 'POST' : 'GET', credentials: 'omit', cache: 'no-store',
+  headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+  body: body ? JSON.stringify(body) : undefined,
+});
+type Event = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; place: string; capacity: number; taken: number; note: string; open: boolean; closesAt?: string };
+type Ticket = { index: number; label: string; signups: string[] };
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+const time = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
+const day = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
+const ERRORS: Record<string, string> = {
+  registration_not_found: '找不到報名資料。請確認填的是「報名 KKTIX 時使用的 Email」，以及訂單編號是否正確。',
+  rate_limited: '嘗試次數太多，請 10 分鐘後再試。',
+  event_full: '名額已滿。', signup_closed: '目前不在報名時間內。', already_in_group: '這張票已經報名過了。', event_unavailable: '找不到這個活動。',
+};
+let workshop: Event | null = null;
+let creds: { email: string; order: string } | null = null;
+
+function renderWorkshop() {
+  if (!workshop) return;
+  $('[data-ws-title]').textContent = workshop.title;
+  const when = workshop.startsAt ? `${day.format(new Date(workshop.startsAt))}${workshop.endsAt ? `–${time.format(new Date(workshop.endsAt))}` : ''}` : '待公布';
+  const facts: [string, string][] = [['時間', when], ['地點', workshop.place || '待公布'], ['名額', `${workshop.capacity} 人（已報名 ${workshop.taken}，剩 ${Math.max(0, workshop.capacity - workshop.taken)}）`], ['報名截止', workshop.closesAt ? day.format(new Date(workshop.closesAt)) : '額滿為止']];
+  $('[data-ws-facts]').replaceChildren(...facts.map(([k, v]) => { const d = document.createElement('div'); d.innerHTML = '<dt></dt><dd></dd>'; d.children[0].textContent = k; d.children[1].textContent = v; return d; }));
+  $('[data-ws-note]').textContent = workshop.note;
+}
+
+function renderTickets(tickets: Ticket[]) {
+  const box = $('[data-tickets]');
+  box.replaceChildren(...tickets.map((t) => {
+    const row = document.createElement('div');
+    row.className = 'su-ticket';
+    const signed = workshop ? t.signups.includes(workshop.id) : false;
+    row.innerHTML = '<div><b></b><p class="su-ticket-state"></p></div><button type="button"></button>';
+    row.querySelector('b')!.textContent = tickets.length > 1 ? `${t.label}` : `你的票券：${t.label}`;
+    const state = row.querySelector('.su-ticket-state')!;
+    state.textContent = signed ? '✓ 已報名工作坊' : '尚未報名';
+    if (signed) state.classList.add('is-in');
+    const btn = row.querySelector('button')!;
+    btn.textContent = signed ? '取消報名' : '報名工作坊';
+    if (signed) btn.className = 'is-secondary';
+    btn.disabled = !workshop?.open || (!signed && workshop.taken >= workshop.capacity);
+    btn.addEventListener('click', () => void book(t.index, signed));
+    return row;
+  }));
+}
+
+async function loadEvents() {
+  try {
+    const events = await (await api('/api/signup/events')).json() as Event[];
+    workshop = events.find((e) => e.kind === 'workshop') ?? null;
+    renderWorkshop();
+    $('[data-lab-sessions]').replaceChildren(...events.filter((e) => e.kind === 'lab').map((e) => {
+      const li = document.createElement('li');
+      li.textContent = `${e.startsAt ? time.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${time.format(new Date(e.endsAt))}` : ''}`;
+      const small = document.createElement('small');
+      small.textContent = `${e.title}・${e.capacity} 人`;
+      li.append(small);
+      return li;
+    }));
+  } catch { $('[data-ws-status]').textContent = '暫時無法讀取活動資訊，請稍後重新整理。'; }
+}
+
+async function book(ticket: number, cancel: boolean) {
+  if (!creds || !workshop) return;
+  if (cancel && !confirm('確定取消工作坊報名？名額會釋出給其他人。')) return;
+  const out = $('[data-ws-status]');
+  out.textContent = '處理中…';
+  const r = await api('/api/signup/workshop', { ...creds, ticket, event: workshop.id, cancel }).catch(() => null);
+  const body = await r?.json().catch(() => ({})) ?? {};
+  if (!r?.ok) { out.textContent = ERRORS[body.error] ?? '報名失敗，請重試。'; await loadEvents(); return; }
+  out.textContent = cancel ? '已取消報名。' : '✓ 報名成功！當天地圖上會出現工作坊小島。';
+  await loadEvents();
+  renderTickets(body.tickets);
+}
+
+$<HTMLFormElement>('[data-verify]').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget as HTMLFormElement);
+  const next = { email: String(data.get('email') ?? '').trim(), order: String(data.get('order') ?? '').trim() };
+  const out = $('[data-verify-status]');
+  out.textContent = '查詢中…';
+  const r = await api('/api/signup/verify', next).catch(() => null);
+  const body = await r?.json().catch(() => ({})) ?? {};
+  if (!r?.ok) { out.textContent = ERRORS[body.error] ?? '查詢失敗，請重試。'; return; }
+  creds = next;
+  const tickets = body.tickets as Ticket[];
+  out.textContent = tickets.length > 1 ? `✓ 找到這筆訂單的 ${tickets.length} 張票，請在下方分別報名。` : '✓ 已確認你的年會報名。';
+  renderTickets(tickets);
+});
+void loadEvents();

@@ -1,0 +1,62 @@
+---
+import '../../styles/global.css';
+import '../../styles/display.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>議程展示頁｜QRACON 2026</title>
+  </head>
+  <body class="display-page">
+    <div class="display-field" aria-hidden="true"></div>
+    <svg class="display-fringe" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path data-display-fringe></path></svg>
+
+    <aside class="display-service" aria-label="議程展示狀態">
+      <p data-display-status role="status"></p>
+      <a data-display-login href={base} hidden>返回地圖</a>
+    </aside>
+    <main class="display" data-display hidden>
+      <section class="display-info" aria-labelledby="display-title">
+        <img class="display-wordmark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
+        <p class="display-type"><span data-display-type></span><span class="display-stamp" data-display-stamp></span></p>
+        <h1 id="display-title" data-display-title></h1>
+        <dl class="display-facts">
+          <div><dt>日期</dt><dd><time datetime="2026-12-13">2026.12.13</time>（日）</dd></div>
+          <div><dt>時間</dt><dd><span data-display-time></span><small data-display-duration></small></dd></div>
+          <div><dt>場地</dt><dd data-display-place></dd></div>
+        </dl>
+        <div class="display-body">
+          <section data-display-speaker-section><h2>講者</h2><p class="display-speakers" data-display-speaker></p></section>
+          <section><h2>摘要</h2><p class="display-abstract" data-display-abstract></p></section>
+          <section data-display-keywords hidden><h2>關鍵字</h2><ul class="display-keywords"></ul></section>
+        </div>
+        <p class="display-end-note" data-display-end-note hidden></p>
+      </section>
+
+      <section class="display-scan" aria-label="簽到 QR Code">
+        <div class="display-qr-wrap">
+          <div class="display-qr" data-display-qr></div>
+          <img class="display-cat" src={`${base}brand/schrodinger-cat-leaping.webp`} alt="" width="839" height="900" />
+        </div>
+      </section>
+    </main>
+
+    <main class="console" data-console hidden>
+      <header class="console-head">
+        <img class="console-wordmark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
+        <div>
+          <p class="console-eyebrow">STAFF CONSOLE / 工作人員總控台</p>
+          <h1>議程展示頁</h1>
+          <p class="console-note">在各會場螢幕開啟對應的展示頁。開幕：簽到＋共編筆記；閉幕：簽到＋問答遊戲。</p>
+        </div>
+      </header>
+      <div class="console-grid" data-console-grid></div>
+    </main>
+    <script src="../../scripts/display.ts"></script>
+  </body>
+</html>

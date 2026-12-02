@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+
+# Secrets and local config never go to GitHub: the real backend config lives only on the NAS.
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.pem
+*.key
+# Local data exports (KKTIX lists contain personal data)
+*.xlsx
+*.csv
+# Build outputs / binaries
+server/qracon
+server/bin/
+*.exe

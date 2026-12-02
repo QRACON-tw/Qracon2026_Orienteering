@@ -1,0 +1,371 @@
+---
+import agenda from '../data/agenda.json';
+import { testAgendaEntries } from '../data/test-agenda';
+import '../styles/global.css';
+import '../styles/admin.css';
+const base = import.meta.env.BASE_URL;
+const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講', '主題演講'].includes(e.type));
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="QRACON 2026 管理員入口、結算快照與名冊匯出。" />
+    <title>活動管理｜QRACON 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" />
+  </head>
+  <body class="admin-page">
+    <div class="admin-field" aria-hidden="true"></div>
+    <a class="skip" href="#admin-main">跳至管理功能</a>
+    <header class="masthead">
+      <a class="brand admin-brand" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026</span></a>
+      <p class="header-note admin-header-note">ADMIN CONSOLE</p>
+      <a class="admin-home-link" href={`${base}?map=1`}>返回地圖 <span aria-hidden="true">→</span></a>
+    </header>
+    <main id="admin-main">
+      <section class="heading" aria-labelledby="page-title">
+        <div><p class="eyebrow">QRACON / ADMIN</p><h1 id="page-title">活動管理<span>。</span></h1><p>使用活動帳號登入；伺服器會確認管理員權限後提供管理功能。</p></div>
+        <div class="map-stamp" aria-hidden="true">STAFF<br /><b>Q</b><br />PORTAL</div>
+      </section>
+      <section class="admin-panel" aria-label="管理員登入、結算與名冊下載">
+        <p class="admin-note is-retired">名冊包含參加者姓名與 NFC token，僅限活動作業使用。下載檔案請妥善保管。</p>
+        <p class="admin-status" data-admin-status role="status" aria-live="polite" hidden></p>
+        <div class="admin-actions">
+          <button class="admin-action is-retired" type="button" data-download disabled>下載參加者名冊 CSV</button>
+        </div>
+        <nav class="admin-nav" data-admin-nav aria-label="後台功能" hidden>
+          <div class="nav-brand">
+            <img src={`${base}avatars/qracon-cat-mark.png`} alt="" width="44" height="44" />
+            <div><p class="admin-nav-title">QRACON 2026</p><p class="nav-sub">ADMIN CONSOLE</p></div>
+          </div>
+          <div class="nav-clock" aria-hidden="true"><b data-nav-clock>--:--</b><span>2026.12.13 SUN</span><em data-nav-countdown></em></div>
+          <button type="button" data-admin-tab="overview">總覽</button>
+          <p class="admin-nav-group"><span>01</span>現場</p>
+          <button type="button" data-admin-tab="console">展示控制台</button>
+          <button type="button" data-admin-tab="notices">大會公告</button>
+          <button type="button" data-admin-tab="participants">參加者總表</button>
+          <button type="button" data-admin-tab="activity">活動紀錄</button>
+          <button type="button" data-admin-tab="signups">工作坊與實驗室</button>
+          <p class="admin-nav-group"><span>02</span>內容</p>
+          <button type="button" data-admin-tab="quiz">問答題目</button>
+          <button type="button" data-admin-tab="notes">共編筆記公開</button>
+          <p class="admin-nav-group"><span>03</span>名單與卡片</p>
+          <button type="button" data-admin-tab="kktix">KKTIX 名單匯入</button>
+          <button type="button" data-admin-tab="cards">吊牌卡號</button>
+          <button type="button" data-admin-tab="accounts">帳號與權限</button>
+          <p class="admin-nav-group"><span>04</span>會後</p>
+          <button type="button" data-admin-tab="lottery">參與紀錄與抽獎</button>
+          <button type="button" data-admin-tab="recap">會後成果回顧</button>
+          <div class="nav-foot">
+            <p class="nav-online"><i></i>管理員已登入</p>
+            <p class="admin-nav-soon">活動日 2026.12.13，計分至 17:00</p>
+            <button class="admin-secondary nav-password" type="button" data-change-password>修改密碼</button>
+            <button class="admin-secondary" type="button" data-logout hidden>登出此瀏覽器</button>
+          </div>
+        </nav>
+        <section class="admin-feature" data-overview-panel data-admin-section="overview" aria-labelledby="overview-title" hidden>
+          <h2 id="overview-title">總覽</h2>
+          <p>互動人數：有簽到、問答、遊戲、提問、午餐、海報、共編或心得任一紀錄的會眾。</p>
+          <div class="overview-stats">
+            <div class="overview-stat"><span>會眾</span><strong data-overview-attendees>—</strong><small>人</small></div>
+            <div class="overview-stat"><span>互動人數</span><strong data-overview-interacted>—</strong><small data-overview-rate>人</small></div>
+          </div>
+          <h3 class="team-title">工作組競賽<small>依組內平均 QXP 排名；同時在多組的人每組都算</small></h3>
+          <table class="console-table team-table">
+            <thead><tr><th>名次</th><th>工作組</th><th>人數</th><th>平均 QXP</th><th>總 QXP</th><th>組內最高</th></tr></thead>
+            <tbody data-team-rows></tbody>
+          </table>
+          <div class="admin-actions"><button class="admin-secondary" type="button" data-overview-refresh>重新整理</button></div>
+          <p class="admin-feature-status" data-overview-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-console-panel data-admin-section="console" aria-labelledby="console-title" hidden>
+          <h2 id="console-title">展示控制台</h2>
+          <p>點「開幕」或「閉幕」會在新分頁打開該場的展示頁並切換狀態。開幕：簽到＋共編筆記；閉幕：簽到＋問答遊戲。每 10 秒自動更新。</p>
+          <table class="console-table">
+            <thead><tr><th>時間</th><th>議程</th><th>目前</th><th>簽到</th><th>作答</th><th>展示頁</th></tr></thead>
+            <tbody data-console-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-console-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-signups-panel data-admin-section="signups" aria-labelledby="signups-title" hidden>
+          <h2 id="signups-title">工作坊與實驗室</h2>
+          <p>工作坊在報名網站（<a data-signup-link target="_blank">/signup/</a>）提前報名、先到先贏；實驗室參訪當天在大地遊戲彈窗報名，每人限一場。後台加人或移除不受名額與時間限制。</p>
+          <div data-signup-events class="signup-events"></div>
+          <p class="admin-feature-status" data-signups-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-accounts-panel data-admin-section="accounts" aria-labelledby="accounts-title" hidden>
+          <h2 id="accounts-title">帳號與權限</h2>
+          <p>工作人員帳號可以玩大地遊戲（不列入抽獎），手機上有報到綁卡與登錄參與（不能幫自己登錄），用電腦或平板打開自己的吊牌連結則進入後台，擁有完整管理權限，第一次需設定後台密碼。所有操作都會記錄在下方「操作紀錄」。沒有實體吊牌的工作人員，直接把「登入連結」私下傳給他；連結外流就重新產生（舊連結會失效）。</p>
+          <form class="account-create" data-account-create>
+            <label>暱稱<input name="nickname" maxlength="20" required placeholder="工作人員暱稱" /></label>
+            <fieldset><legend>工作組（可多選）</legend><div data-team-chips></div></fieldset>
+            <button class="admin-action" type="submit">建立工作人員並產生登入連結</button>
+          </form>
+          <div class="account-link" data-account-link hidden><p data-account-link-label></p><code data-account-link-url></code><button class="admin-secondary" type="button" data-account-link-copy>複製連結</button></div>
+          <table class="console-table accounts-table">
+            <thead><tr><th>暱稱</th><th>身分</th><th>工作組</th><th>吊牌／連結</th><th>後台密碼</th><th>QXP</th><th>狀態</th><th></th></tr></thead>
+            <tbody data-account-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-accounts-status role="status" aria-live="polite"></p>
+          <h3 class="team-title">操作紀錄<small>管理員與工作人員的所有寫入操作（最新 300 筆，密碼不會記錄）</small></h3>
+          <div class="admin-actions"><button class="admin-secondary" type="button" data-actions-refresh>重新整理</button></div>
+          <table class="console-table actions-table">
+            <thead><tr><th>時間</th><th>操作者</th><th>操作</th><th>結果</th><th>內容</th></tr></thead>
+            <tbody data-action-rows></tbody>
+          </table>
+        </section>
+        <section class="admin-feature" data-notices-panel data-admin-section="notices" aria-labelledby="notices-title" hidden>
+          <h2 id="notices-title">大會公告</h2>
+          <p>發布後，所有登入的參加者會在大地遊戲的「公告」看到；置頂的公告排在最前面。下架後參加者就看不到。</p>
+          <form class="notice-form" data-notice-form>
+            <label>標題<input name="title" required maxlength="80" placeholder="例如：午餐領取地點更改" /></label>
+            <label>內容<textarea name="body" required maxlength="2000" rows="4" placeholder="公告內容"></textarea></label>
+            <label class="notice-pin"><input type="checkbox" name="pin" /> 發布後置頂</label>
+            <button class="admin-action" type="submit">發布公告</button>
+          </form>
+          <div class="notice-admin-list" data-notice-list></div>
+          <p class="admin-feature-status" data-notices-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-activity-panel data-admin-section="activity" aria-labelledby="activity-title" hidden>
+          <h2 id="activity-title">活動紀錄</h2>
+          <p>所有參加者的簽到、問答、遊戲／提問／午餐登錄、海報收集與分數調整。有疑慮的紀錄可以直接刪除，會連同那筆紀錄得到的 QXP 一起移除；只想改分數請到「參加者總表」調整。</p>
+          <div class="participants-tools activity-tools">
+            <input type="search" placeholder="搜尋姓名、暱稱或帳號" data-activity-search aria-label="搜尋活動紀錄" />
+            <select data-activity-kind aria-label="紀錄類型">
+              <option value="">全部類型</option><option value="checkin">簽到</option><option value="quiz">問答</option>
+              <option value="participation">遊戲／提問／午餐</option><option value="poster">海報</option><option value="adjust">分數調整</option>
+            </select>
+            <button class="admin-secondary" type="button" data-activity-refresh>重新整理</button>
+          </div>
+          <table class="console-table activity-table">
+            <thead><tr><th>時間</th><th>參加者</th><th>類型</th><th>內容</th><th>QXP</th><th></th></tr></thead>
+            <tbody data-activity-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-activity-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-participants-panel data-admin-section="participants" aria-labelledby="participants-title" hidden>
+          <h2 id="participants-title">參加者總表</h2>
+          <div class="admin-actions participants-tools">
+            <input type="search" placeholder="搜尋姓名、帳號或卡片編號" data-participants-search aria-label="搜尋參加者" />
+            <button class="admin-secondary" type="button" data-participants-refresh>重新整理</button>
+          </div>
+          <table class="console-table participants-table">
+            <thead><tr><th>姓名</th><th>暱稱</th><th>票種</th><th>卡片編號</th><th>午餐</th><th>活動參與（遊戲／議程）</th><th>海報參與</th><th>QXP</th><th>等級</th></tr></thead>
+            <tbody data-participants-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-participants-status role="status" aria-live="polite"></p>
+          <dialog class="p-edit" data-p-edit aria-labelledby="p-edit-title">
+            <form method="dialog" data-p-form>
+              <header><p class="eyebrow">EDIT PARTICIPANT</p><h3 id="p-edit-title" data-p-title></h3><p class="p-edit-account" data-p-account></p></header>
+              <div class="p-edit-row">
+                <label>姓名<input name="name" required maxlength="40" /></label>
+                <label>暱稱（公開顯示用）<input name="nickname" maxlength="20" placeholder="沒有就顯示姓名" /></label>
+              </div>
+              <div class="p-edit-row">
+                <label>票種<input name="ticketType" maxlength="60" /></label>
+                <label>Email<input name="email" type="email" maxlength="120" /></label>
+              </div>
+              <p class="p-edit-hint" data-p-kktix-hint>這位不是 KKTIX 匯入的帳號，沒有票種與 Email。</p>
+              <label>午餐<select name="lunch"><option value="pending">未領取</option><option value="received">已領取</option><option value="none">無餐券</option></select></label>
+              <fieldset>
+                <legend>QXP 調整<span data-p-qxp></span></legend>
+                <div class="p-edit-row">
+                  <label>加減數值<input name="qxpDelta" type="number" step="1" min="-5000" max="5000" placeholder="例如 20 或 -15" /></label>
+                  <label>原因（必填）<input name="reason" maxlength="80" placeholder="例如：補登遊戲分數" /></label>
+                </div>
+              </fieldset>
+              <p class="p-edit-status" data-p-status role="status"></p>
+              <footer><button class="p-edit-remove" type="button" data-p-remove>移除此參加者</button><button class="admin-secondary" type="button" data-p-cancel>取消</button><button class="admin-action" type="submit" value="save">儲存變更</button></footer>
+            </form>
+          </dialog>
+        </section>
+        <section class="admin-feature" data-lottery-panel data-admin-section="lottery" aria-labelledby="lottery-title" hidden>
+          <h2 id="lottery-title">參與紀錄與抽獎</h2>
+          <p>抽獎券＝每 150 QXP 一張＋等級獎勵（Q 1、S 3、SS 5、SSS 7）。中過獎的人每張券權重調降：中 1 次 75%、2 次 50%、3 次以上 25%。不在場重抽不算中獎。</p>
+          <div class="lottery-head">
+            <h3>獎品</h3>
+            <div class="admin-actions"><button class="admin-secondary" type="button" data-prize-add>新增獎品</button><a class="admin-action" href={`${base}lottery/`} target="_blank">開啟抽獎畫面 →</a></div>
+          </div>
+          <div class="prize-grid" data-prize-list></div>
+          <h3>參與紀錄</h3>
+          <div class="admin-actions participants-tools"><input type="search" placeholder="搜尋姓名、帳號或卡號" data-entrants-search aria-label="搜尋參與紀錄" /></div>
+          <table class="console-table entrants-table">
+            <thead><tr><th>姓名</th><th>卡號</th><th>QXP</th><th>等級</th><th>抽獎券</th><th>已中獎</th><th>目前權重</th></tr></thead>
+            <tbody data-entrants-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-lottery-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-feature-panel data-admin-section="recap" aria-labelledby="feature-title" hidden>
+          <h2 id="feature-title">會後成果回顧</h2>
+          <p>開放後，感應吊牌會打開該卡主的年會成果回顧（暱稱、等級、QXP、參與紀錄、學習報告下載），不會顯示本名與聯絡資料。請在活動完全結束後再開放；開放期間工作人員手機感應吊牌也會進入回顧頁。狀態變更立即生效並記錄操作者。</p>
+          <div class="admin-feature-state"><span>目前狀態</span><strong data-feature-state>尚未載入</strong></div>
+          <p class="admin-feature-updated" data-feature-updated></p>
+          <p class="admin-feature-actor" data-feature-actor></p>
+          <div class="admin-actions">
+            <button class="admin-secondary" type="button" data-feature-refresh>重新讀取狀態</button>
+            <button class="admin-action" type="button" data-feature-enable disabled>開放會後成果</button>
+            <button class="admin-secondary" type="button" data-feature-disable disabled>關閉會後成果</button>
+          </div>
+          <p class="admin-feature-status" data-feature-status role="status" aria-live="polite" hidden></p>
+        </section>
+        <section class="admin-feature" data-quiz-panel data-admin-section="quiz" aria-labelledby="quiz-title" hidden>
+          <h2 id="quiz-title">問答題目</h2>
+          <p>每場議程最多 20 題，每題 2～4 個選項。已經有人作答時仍可更正，儲存前會確認，並重置該場已作答者的作答紀錄與答題 QXP。</p>
+          <div class="admin-form-row"><label>議程<select data-quiz-station>{talks.map((t) => <option value={t.id}>{t.from} {t.title}</option>)}</select></label></div>
+          <ol class="quiz-editor" data-quiz-list></ol>
+          <div class="admin-actions">
+            <button class="admin-secondary" type="button" data-quiz-add>新增題目</button>
+            <button class="admin-action" type="button" data-quiz-save>儲存並發布</button>
+          </div>
+          <p class="admin-feature-status" data-quiz-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-kktix-panel data-admin-section="kktix" aria-labelledby="kktix-title" hidden>
+          <h2 id="kktix-title">KKTIX 名單匯入</h2>
+          <p>上傳 KKTIX 匯出的報名資料（.xlsx）；只保存票種、姓名、Email 與 QR Code 序號，不保存身分證與手機。每次上傳都會<strong>完全取代</strong>舊名單：不在新檔案裡的人會被移除（帳號停用、吊牌失效、紀錄保留）；手動新增的參加者不受影響。暱稱由參加者自己設定，不會被覆寫。</p>
+          <div class="file-picker">
+            <label class="file-drop"><input type="file" accept=".xlsx" data-kktix-file /><strong>選擇 KKTIX 匯出檔</strong><span data-kktix-filename>尚未選擇檔案（.xlsx）</span></label>
+            <button class="admin-action" type="button" data-kktix-upload>匯入名單</button>
+          </div>
+          <p class="admin-feature-status" data-kktix-status role="status" aria-live="polite"></p>
+          <div class="roster-head">
+            <h3>名單管理</h3>
+            <button class="admin-action" type="button" data-roster-add>＋ 新增參加者</button>
+          </div>
+          <form class="roster-add" data-roster-form hidden>
+            <label>姓名<input name="name" required maxlength="40" /></label>
+            <label>票種<input name="ticketType" maxlength="60" placeholder="預設：現場加入" /></label>
+            <label>Email<input name="email" type="email" maxlength="120" placeholder="選填" /></label>
+            <button class="admin-action" type="submit">加入名單</button>
+          </form>
+          <input class="roster-search" type="search" placeholder="搜尋 ID、姓名、票種或 Email" data-roster-search aria-label="搜尋名單" />
+          <table class="console-table roster-table">
+            <thead><tr><th>KKTIX ID</th><th>姓名</th><th>票種</th><th>Email</th><th></th></tr></thead>
+            <tbody data-roster-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-roster-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-cards-panel data-admin-section="cards" aria-labelledby="cards-title" hidden>
+          <h2 id="cards-title">吊牌卡號</h2>
+          <p>管理已產生的吊牌：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。開新卡與寫卡請用手機的「報到綁卡」；海報標籤請用手機的「海報標籤」。</p>
+          <div class="admin-actions participants-tools">
+            <input type="search" placeholder="搜尋卡號、姓名或帳號" data-cards-search aria-label="搜尋卡號" />
+          </div>
+          <table class="console-table cards-table">
+            <thead><tr><th>卡號</th><th>狀態</th><th>綁定對象</th><th>帳號</th><th>綁定時間</th><th>操作</th></tr></thead>
+            <tbody data-cards-rows></tbody>
+          </table>
+          <p class="admin-feature-status" data-cards-status role="status" aria-live="polite"></p>
+        </section>
+        
+        <section class="admin-feature" data-notes-panel data-admin-section="notes" aria-labelledby="notes-title" hidden>
+          <h2 id="notes-title">共編筆記公開</h2>
+          <p>預設只有登入者可閱讀；開啟後未登入的訪客也能閱讀（仍只有已簽到的參加者可編輯）。</p>
+          <div class="admin-feature-state"><span>目前狀態</span><strong data-notes-state>尚未載入</strong></div>
+          <div class="admin-actions">
+            <button class="admin-action" type="button" data-notes-set="true">公開閱讀</button>
+            <button class="admin-secondary" type="button" data-notes-set="false">僅限登入者</button>
+          </div>
+          <p class="admin-feature-status" data-notes-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-settlement" data-settlement-panel data-admin-section="settlement" aria-labelledby="settlement-title" hidden>
+          <h2 id="settlement-title">結算快照與抽獎鎖定</h2>
+          <p>資料庫時間到達計分截止後可建立或更新快照。請先完成紙本佐證更正，再建立最新版本。鎖定會固定該版本及抽獎券名單，且無法再更正計分。</p>
+          <div class="admin-actions">
+            <button class="admin-secondary" type="button" data-settlement-refresh>重新讀取快照</button>
+            <button class="admin-action" type="button" data-settlement-create disabled>建立／更新結算快照</button>
+          </div>
+          <p class="admin-settlement-status" data-settlement-status role="status" aria-live="polite" hidden></p>
+          <div class="admin-snapshot-list" data-snapshot-list aria-live="polite"></div>
+        </section>
+        <section class="admin-badge is-retired" data-badge-panel data-admin-section="badge" aria-labelledby="badge-title" hidden>
+          <h2 id="badge-title">NFC 徽章寫入與交付</h2>
+          <p>請先在實體卡片完成寫入與驗證；此表單只記錄名冊 CSV 中 10 碼 token 的寫入／交付狀態，不會寫入 NFC。token 只送至管理 API，不會顯示在結果訊息中。</p>
+          <form data-badge-status-form>
+            <label for="badge-token">NFC token
+              <input id="badge-token" name="token" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" pattern="[0-9A-HJKMNP-TV-Z]{10}" required aria-describedby="badge-token-help" />
+            </label>
+            <p id="badge-token-help">請核對名冊上的 token；交付前須先標記已寫入。</p>
+            <label for="badge-action">要記錄的狀態
+              <select id="badge-action" name="action">
+                <option value="written">已寫入 NFC 卡</option>
+                <option value="handed">已交付參加者</option>
+              </select>
+            </label>
+            <button class="admin-action" type="submit" data-badge-submit disabled>更新徽章狀態</button>
+          </form>
+          <p class="admin-badge-status" data-badge-status role="status" aria-live="polite" hidden></p>
+          <details class="admin-badge-rotate">
+            <summary>卡片遺失或 token 需要更換</summary>
+            <p>撤銷後舊 token 立即失效。新 token 只會在此顯示一次；請先寫入並驗證實體卡片，再使用上方表單標記已寫入。</p>
+            <form data-badge-rotate-form>
+              <label for="badge-old-token">目前 NFC token
+                <input id="badge-old-token" name="token" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" pattern="[0-9A-HJKMNP-TV-Z]{10}" required />
+              </label>
+              <button class="admin-secondary" type="submit" data-badge-rotate disabled>撤銷舊 token 並更換</button>
+            </form>
+            <p class="admin-badge-rotate-status" data-badge-rotate-status role="status" aria-live="polite" hidden></p>
+            <div class="admin-badge-replacement" data-badge-replacement-panel hidden>
+              <p>新 token：<code data-badge-replacement></code></p>
+              <button class="admin-secondary" type="button" data-badge-copy disabled>複製新 token</button>
+            </div>
+          </details>
+        </section>
+        <form class="admin-login card-login" data-card-login hidden>
+          <p class="admin-login-eyebrow">QRACON 2026 / STAFF SIGN-IN</p>
+          <h2 data-card-title>工作人員登入</h2>
+          <p data-card-hint></p>
+          <label data-card-pw>密碼<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="64" /></label>
+          <label data-card-new hidden>設定密碼（8–64 字元）<input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" /></label>
+          <label data-card-new2 hidden>再輸入一次<input name="newPassword2" type="password" autocomplete="new-password" minlength="8" maxlength="64" /></label>
+          <button class="admin-action" type="submit" data-card-submit>登入後台</button>
+          <p class="card-login-status" data-card-status role="status"></p>
+        </form>
+        <form class="admin-login" data-admin-login>
+          <p class="admin-login-eyebrow">QRACON 2026 / ADMIN CONSOLE</p>
+          <h2>後台登入</h2>
+          <p>請使用管理員帳號登入；伺服器會確認權限後才開放管理功能。</p>
+          <label for="ticket-number">帳號
+            <input id="ticket-number" name="ticketNumber" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="128" required />
+          </label>
+          <label for="order-suffix">密碼
+            <input id="order-suffix" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="64" required />
+          </label>
+          <button class="admin-action" type="submit">登入</button>
+        </form>
+      </section>
+    </main>
+    <script src="../scripts/admin.ts"></script>
+    <script src="../scripts/admin-notes.ts"></script>
+    <script src="../scripts/admin-kktix.ts"></script>
+    <script src="../scripts/admin-quiz.ts"></script>
+    <script src="../scripts/admin-shell.ts"></script>
+    <dialog class="p-edit pw-dialog" data-pw-dialog aria-labelledby="pw-title">
+      <form data-pw-form>
+        <header><p class="eyebrow">CHANGE PASSWORD</p><h3 id="pw-title">修改後台密碼</h3></header>
+        <label>目前密碼<input name="currentPassword" type="password" autocomplete="current-password" required maxlength="64" /></label>
+        <label>新密碼（8–64 字元）<input name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="64" /></label>
+        <label>再輸入一次<input name="newPassword2" type="password" autocomplete="new-password" required minlength="8" maxlength="64" /></label>
+        <p class="p-edit-status" data-pw-status role="status"></p>
+        <footer><button class="admin-secondary" type="button" data-pw-cancel>取消</button><button class="admin-action" type="submit">更新密碼</button></footer>
+      </form>
+    </dialog>
+    <script src="../scripts/admin-card.ts"></script>
+    <script>
+      const clock = document.querySelector('[data-nav-clock]');
+      const left = document.querySelector('[data-nav-countdown]');
+      const fmt = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
+      const tick = () => {
+        if (clock) clock.textContent = fmt.format(new Date());
+        const days = Math.ceil((Date.parse('2026-12-13T00:00:00+08:00') - Date.now()) / 864e5);
+        if (left) left.textContent = days > 0 ? `D-${days}` : days === 0 ? 'TODAY' : 'DONE';
+      };
+      tick(); setInterval(tick, 20000);
+    </script>
+    <script src="../scripts/admin-lottery.ts"></script>
+  </body>
+</html>

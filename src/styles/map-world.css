@@ -1,0 +1,25 @@
+/* Large 3D island map: islands are billboards sized by perspective, so they must not be inflated to a minimum
+   box; small (distant) islands keep an invisible finger-sized hit area instead. */
+.map-stage.is-world-map{touch-action:none;background:#d4d4d4}
+.map-page .map-stage.is-world-map .map-image{object-fit:cover}
+.map-stage.is-world-map .map-island{min-width:0;min-height:0;will-change:left,top,width,height}
+.map-stage.is-world-map .map-island::after{content:"";position:absolute;inset:-12px}
+.map-stage.is-world-map .map-island.is-tiny::after{inset:auto;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
+.map-stage.is-world-map .map-island.is-tiny .map-island-status,
+.map-stage.is-world-map .map-island.is-tiny .map-island-number{display:none}
+.map-stage.is-world-map.is-dragging .map-island{pointer-events:none}
+
+/* Progress by colour (map-color.ts): islands start in grey ink and turn to colour once attended; realm islands
+   regain colour gradually with --realm-progress (0..1). The status badge is replaced by colour; the accessible
+   name of each island still states its participation. */
+.map-island .map-island-art{filter:grayscale(1) brightness(.5) contrast(1.25) drop-shadow(0 0 1px rgb(17 17 17 / .48)) drop-shadow(3px 3px 0 rgb(17 17 17 / .28));opacity:.55;transition:filter .8s ease,opacity .8s ease}
+.map-island[data-participation="participated"] .map-island-art{filter:grayscale(0) saturate(.72) brightness(1) contrast(1.04) drop-shadow(0 0 1px rgb(17 17 17 / .48)) drop-shadow(3px 3px 0 rgb(17 17 17 / .28));opacity:1}
+.map-island[data-kind="realm"] .map-island-art{filter:grayscale(calc(1 - var(--realm-progress, 0))) saturate(calc(.1 + .62 * var(--realm-progress, 0))) brightness(calc(.5 + .5 * var(--realm-progress, 0))) contrast(calc(1.25 - .21 * var(--realm-progress, 0))) drop-shadow(0 0 1px rgb(17 17 17 / .48)) drop-shadow(3px 3px 0 rgb(17 17 17 / .28));opacity:calc(.55 + .45 * var(--realm-progress, 0))}
+.map-island .map-island-status{display:none}
+@media(prefers-reduced-motion:reduce){.map-island .map-island-art{transition:none}}
+
+/* Legend for the colour scheme. */
+.map-status-legend .legend-swatch{display:inline-block;width:26px;height:12px;border:1.5px solid #111;border-radius:2px}
+.map-status-legend .legend-swatch.is-grey{background:#5d5d5a;opacity:.55}
+.map-status-legend .legend-swatch.is-colour{background:linear-gradient(90deg,#f1efe9,#e2ded5 55%,#5f9f91)}
+.map-status-legend .legend-swatch.is-gradual{background:linear-gradient(90deg,rgb(93 93 90 / .55),#e2ded5 70%,#5f9f91)}
