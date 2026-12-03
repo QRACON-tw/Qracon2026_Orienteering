@@ -23,39 +23,39 @@ const base = import.meta.env.BASE_URL;
         <p>限已報名 QRACON 2026 年會的會眾。2026.12.13（日）中央研究院南部院區。</p>
       </header>
 
-      <section class="su-card" aria-labelledby="su-verify-title">
-        <p class="su-step">STEP 1</p>
-        <h2 id="su-verify-title">確認年會報名資料</h2>
-        <p class="su-warn"><strong>請填寫報名 KKTIX 時使用的 Email</strong>，不是你平常的信箱或其他帳號的信箱，填錯會找不到報名資料。訂單編號可以在 KKTIX 的訂單確認信或「我的票券」中找到。</p>
-        <form class="su-form" data-verify>
-          <label><span>KKTIX 報名 Email</span><input name="email" type="email" required autocomplete="email" placeholder="報名年會時填的 Email" /></label>
-          <label><span>KKTIX 訂單編號</span><input name="order" required autocomplete="off" inputmode="text" placeholder="訂單確認信上的編號" /></label>
-          <button type="submit">查詢報名資料</button>
-        </form>
-        <p class="su-status" data-verify-status role="status" aria-live="polite"></p>
-      </section>
-
       <section class="su-card" data-workshop aria-labelledby="su-ws-title">
-        <p class="su-step">STEP 2</p>
+        <p class="su-step">WORKSHOP</p>
         <h2 id="su-ws-title" data-ws-title>量子電腦工作坊（NVIDIA）</h2>
         <dl class="su-facts" data-ws-facts></dl>
         <p class="su-note" data-ws-note></p>
         <p class="su-rule">提前報名，<strong>先到先贏</strong>，額滿為止。報名成功後，活動當天大地遊戲地圖上會出現工作坊小島。</p>
-        <div class="su-tickets" data-tickets><p class="su-muted">請先完成上方的報名資料確認。</p></div>
+        <button type="button" class="su-open" data-open-verify>報名工作坊</button>
+
+        <div class="su-verify" data-verify-box hidden>
+          <h3>確認年會報名資料</h3>
+          <p class="su-warn">工作坊限已報名 QRACON 2026 年會的會眾。<strong>請填寫報名 KKTIX 時使用的 Email</strong>，不是你平常的信箱或其他帳號的信箱，填錯會找不到報名資料。訂單編號可以在 KKTIX 的訂單確認信或「我的票券」中找到。</p>
+          <form class="su-form" data-verify>
+            <label><span>KKTIX 報名 Email</span><input name="email" type="email" required autocomplete="email" placeholder="報名年會時填的 Email" /></label>
+            <label><span>KKTIX 訂單編號</span><input name="order" required autocomplete="off" inputmode="text" placeholder="訂單確認信上的編號" /></label>
+            <button type="submit">查詢報名資料</button>
+          </form>
+          <p class="su-status" data-verify-status role="status" aria-live="polite"></p>
+          <div class="su-tickets" data-tickets></div>
+        </div>
         <p class="su-status" data-ws-status role="status" aria-live="polite"></p>
       </section>
 
       <section class="su-card su-lab" aria-labelledby="su-lab-title">
-        <p class="su-step">INFO</p>
+        <p class="su-step">LAB TOUR</p>
         <h2 id="su-lab-title">量子實驗室參訪</h2>
         <p class="su-rule">與中央研究院合作，實地參訪國內首座量子晶片製程研發平台（QC-Fab）與量子計算測試平台（QC-Test），近距離見證超導量子元件的製造及整合運作。</p>
-        <p class="su-rule">實驗室參訪<strong>不在這裡報名</strong>。活動當天大地遊戲開放後會跳出報名視窗，直接在遊戲裡選場次；每人限一場，每場 20 人，額滿為止。</p>
         <ul class="su-sessions" data-lab-sessions></ul>
         <dl class="su-facts">
-          <div><dt>開放時段</dt><dd>依議程表：14:00、14:30、15:00、15:30 四梯，每梯 20 分鐘</dd></div>
+          <div><dt>參訪時段</dt><dd>14:00、14:30、15:00、15:30，共四個場次，每場 20 分鐘</dd></div>
           <div><dt>每場人數</dt><dd>20 人</dd></div>
           <div><dt>地點</dt><dd>QC-Fab 和 QC-Test</dd></div>
-          <div><dt>行前須知</dt><dd>全程<strong>不拍照</strong>，參訪前需簽署保密同意書</dd></div>
+          <div><dt>報名方式</dt><dd>活動當天於大地遊戲內報名，每人限一場</dd></div>
+          <div><dt>行前須知</dt><dd>全程<strong>不可攝影</strong>，參訪前需簽署保密同意書</dd></div>
         </dl>
       </section>
     </main>

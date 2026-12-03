@@ -53,11 +53,11 @@ async function loadEvents() {
     const events = await (await api('/api/signup/events')).json() as Event[];
     workshop = events.find((e) => e.kind === 'workshop') ?? null;
     renderWorkshop();
-    $('[data-lab-sessions]').replaceChildren(...events.filter((e) => e.kind === 'lab').map((e) => {
+    $('[data-lab-sessions]').replaceChildren(...events.filter((e) => e.kind === 'lab').map((e, i) => {
       const li = document.createElement('li');
       li.textContent = `${e.startsAt ? time.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${time.format(new Date(e.endsAt))}` : ''}`;
       const small = document.createElement('small');
-      small.textContent = `${e.title}・${e.capacity} 人`;
+      small.textContent = `場次 ${i + 1}・${e.capacity} 人`;
       li.append(small);
       return li;
     }));
@@ -90,5 +90,11 @@ $<HTMLFormElement>('[data-verify]').addEventListener('submit', async (event) => 
   const tickets = body.tickets as Ticket[];
   out.textContent = tickets.length > 1 ? `✓ 找到這筆訂單的 ${tickets.length} 張票，請在下方分別報名。` : '✓ 已確認你的年會報名。';
   renderTickets(tickets);
+});
+// The KKTIX check belongs to the workshop only: it opens when someone chooses to sign up.
+$('[data-open-verify]').addEventListener('click', (event) => {
+  (event.currentTarget as HTMLElement).hidden = true;
+  $('[data-verify-box]').hidden = false;
+  $<HTMLInputElement>('[data-verify] [name=email]').focus();
 });
 void loadEvents();

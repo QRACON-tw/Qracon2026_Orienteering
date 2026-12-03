@@ -35,3 +35,8 @@ body.su-page{margin:0;min-height:100vh;background:#d9d9d9;color:#000;font-family
 @media (max-width:620px){.su-form{grid-template-columns:1fr}}
 .su-ticket-state{margin:2px 0 0;color:#555}
 .su-note{white-space:pre-line}
+.su-sessions small{white-space:nowrap}
+.su [hidden]{display:none!important}
+.su-open{justify-self:start;min-width:200px}
+.su-verify{display:grid;gap:12px;margin-top:4px;padding-top:16px;border-top:2px solid #000}
+.su-verify h3{margin:0;font-size:1.15rem;font-weight:900}
