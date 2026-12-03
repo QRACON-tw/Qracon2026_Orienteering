@@ -72,7 +72,8 @@ async function book(ticket: number, cancel: boolean) {
   const r = await api('/api/signup/workshop', { ...creds, ticket, event: workshop.id, cancel }).catch(() => null);
   const body = await r?.json().catch(() => ({})) ?? {};
   if (!r?.ok) { out.textContent = ERRORS[body.error] ?? '報名失敗，請重試。'; await loadEvents(); return; }
-  out.textContent = cancel ? '已取消報名。' : '✓ 報名成功！當天地圖上會出現工作坊小島。';
+  // The ticket row itself shows ✓ 已報名工作坊, so success needs no extra message.
+  out.textContent = cancel ? '已取消報名。' : '';
   await loadEvents();
   renderTickets(body.tickets);
 }
@@ -89,6 +90,8 @@ $<HTMLFormElement>('[data-verify]').addEventListener('submit', async (event) => 
   creds = next;
   const tickets = body.tickets as Ticket[];
   out.textContent = tickets.length > 1 ? `✓ 找到這筆訂單的 ${tickets.length} 張票，請在下方分別報名。` : '✓ 已確認你的年會報名。';
+  const shown = out.textContent;
+  window.setTimeout(() => { if (out.textContent === shown) out.textContent = ''; }, 3000);
   renderTickets(tickets);
 });
 // The KKTIX check belongs to the workshop only: it opens when someone chooses to sign up.
