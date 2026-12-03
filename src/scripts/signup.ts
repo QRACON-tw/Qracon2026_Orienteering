@@ -53,11 +53,11 @@ async function loadEvents() {
     const events = await (await api('/api/signup/events')).json() as Event[];
     workshop = events.find((e) => e.kind === 'workshop') ?? null;
     renderWorkshop();
-    $('[data-lab-sessions]').replaceChildren(...events.filter((e) => e.kind === 'lab').map((e) => {
+    $('[data-lab-sessions]').replaceChildren(...events.filter((e) => e.kind === 'lab').map((e, i) => {
       const li = document.createElement('li');
       li.textContent = `${e.startsAt ? time.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${time.format(new Date(e.endsAt))}` : ''}`;
       const small = document.createElement('small');
-      small.textContent = `${e.title}・${e.capacity} 人`;
+      small.textContent = `場次 ${i + 1}・${e.capacity} 人`;
       li.append(small);
       return li;
     }));
