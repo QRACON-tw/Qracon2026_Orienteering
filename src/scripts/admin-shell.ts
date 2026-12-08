@@ -498,7 +498,11 @@ if (feature && nav && consolePanel) {
   async function loadAccounts() {
     acStatus.textContent = '讀取中…';
     try {
-      const r = await request('/api/admin/accounts', readToken());
+      const [r, session] = await Promise.all([
+        request('/api/admin/accounts', readToken()),
+        request('/api/auth/session', readToken()),
+      ]);
+      const canEditTeams = session.ok && (await session.json()).super === true;
       if (!r.ok) throw new Error('accounts');
       const list: Account[] = await r.json();
       acRows.replaceChildren(...list.map((a) => {
@@ -511,7 +515,7 @@ if (feature && nav && consolePanel) {
         cell(role);
         // 工作組: dropdown with checkboxes, saved on change.
         const teamTd = document.createElement('td');
-        if (a.teams.length && !a.super) {
+        if (canEditTeams && a.teams.length && !a.super) {
           const dd = document.createElement('details');
           dd.className = 'team-dropdown';
           dd.innerHTML = `<summary></summary><div>${TEAMS.map((t) => `<label><input type="checkbox" value="${t}"${a.teams.includes(t) ? ' checked' : ''} /> ${t}</label>`).join('')}</div>`;

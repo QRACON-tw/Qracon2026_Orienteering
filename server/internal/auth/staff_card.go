@@ -139,14 +139,13 @@ func NewStaffCardHandler(service *Service) http.Handler {
 			}
 		}
 		if !hasPassword(st.hash) {
-			// The older static login form omits nickname while the frontend release rolls out.
-			nick := st.nickname
+			nick := ""
 			if body.Nickname != nil {
 				nick = strings.TrimSpace(*body.Nickname)
-				if n := utf8.RuneCountInString(nick); n == 0 || n > 20 || strings.ContainsAny(nick, "<>@") {
-					writeHandlerError(w, http.StatusBadRequest, "invalid_nickname")
-					return
-				}
+			}
+			if n := utf8.RuneCountInString(nick); n == 0 || n > 20 || strings.ContainsAny(nick, "<>@") {
+				writeHandlerError(w, http.StatusBadRequest, "invalid_nickname")
+				return
 			}
 			if len(body.NewPassword) < 8 || len(body.NewPassword) > 64 {
 				writeHandlerError(w, http.StatusBadRequest, "weak_password")
@@ -158,7 +157,7 @@ func NewStaffCardHandler(service *Service) http.Handler {
 				return
 			}
 			// Only set it if still unset (two tabs racing cannot overwrite each other).
-			res, err := service.db.ExecContext(ctx, `UPDATE users SET password_hash=$2, nickname=CASE WHEN $3 THEN $4 ELSE nickname END WHERE id=$1 AND password_hash NOT LIKE '$%'`, st.userID, hash, body.Nickname != nil, nick)
+			res, err := service.db.ExecContext(ctx, `UPDATE users SET password_hash=$2, nickname=$3 WHERE id=$1 AND password_hash NOT LIKE '$%'`, st.userID, hash, nick)
 			if err != nil {
 				var dbErr *pgconn.PgError
 				if errors.As(err, &dbErr) && dbErr.ConstraintName == "uniq_users_nickname" {

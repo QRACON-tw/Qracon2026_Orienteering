@@ -81,6 +81,9 @@ func (h *handler) updateAccount(w http.ResponseWriter, r *http.Request) {
 	if !decodeLimit(w, r, &in, 2048) {
 		return
 	}
+	if (in.NewLink || in.ResetPassword || in.Teams != nil) && !requireSuper(w, r) {
+		return
+	}
 	id := r.PathValue("id")
 	me, _ := auth.SessionIdentity(r)
 	if id == "me" { // the signed-in account itself (e.g. the super admin re-baking their own card)
@@ -101,9 +104,7 @@ func (h *handler) updateAccount(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusForbidden, "super_admin_protected")
 		return
 	}
-	if (in.NewLink || in.ResetPassword) && !requireSuper(w, r) {
-		return
-	}
+
 	if in.ResetPassword {
 		if _, err := tx.ExecContext(r.Context(), `UPDATE users SET password_hash='!' WHERE id=$1`, id); err != nil {
 			internal(w)
