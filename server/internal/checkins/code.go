@@ -26,7 +26,7 @@ func (h *handler) verify(kind, code string, now time.Time) (string, bool) {
 		return "", false
 	}
 	minimum, maximum := now.Unix()/30-1, now.Unix()/30
-	if kind == "receipt" {
+	if kind == "receipt" || strings.HasPrefix(kind, "replacement:") {
 		minimum, maximum = now.Unix()-300, now.Unix()
 	}
 	return parts[0], period >= minimum && period <= maximum &&

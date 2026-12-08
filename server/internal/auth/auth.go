@@ -22,7 +22,9 @@ import (
 )
 
 const (
-	sessionTTL       = 12 * time.Hour
+	sessionTTL = 12 * time.Hour
+	// staffSessionTTL: a staff device stays signed in for 5 days after the password sign-in (2026-12-09).
+	staffSessionTTL  = 5 * 24 * time.Hour
 	argonMemoryKiB   = uint32(64 * 1024)
 	argonIterations  = uint32(3)
 	argonParallelism = uint8(1)
@@ -33,8 +35,10 @@ const (
 var (
 	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrUnavailable        = errors.New("authentication unavailable")
-	ErrInvalidClientIP    = errors.New("client IP unavailable")
-	dummySalt             = [16]byte{0x71, 0x72, 0x61, 0x63, 0x6f, 0x6e, 0x2d, 0x6c, 0x6f, 0x67, 0x69, 0x6e, 0x2d, 0x76, 0x31, 0x00}
+	// ErrStaffCard: a crew/admin card was used on the password-free attendee path.
+	ErrStaffCard       = errors.New("staff card requires password")
+	ErrInvalidClientIP = errors.New("client IP unavailable")
+	dummySalt          = [16]byte{0x71, 0x72, 0x61, 0x63, 0x6f, 0x6e, 0x2d, 0x6c, 0x6f, 0x67, 0x69, 0x6e, 0x2d, 0x76, 0x31, 0x00}
 )
 
 // Principal is reloaded from PostgreSQL for each authenticated request.
@@ -42,12 +46,21 @@ type Principal struct {
 	ID   string
 	Role string
 	// Crew: an attendee account with team(s); it also passes "worker" checks. Super: card-writing super admin.
-	Crew  bool
-	Super bool
+	Crew      bool
+	Super     bool
+	Agenda    bool
+	Logistics bool
 }
 
 // allows reports whether the principal satisfies one of the allowed roles (crew counts as worker).
 func (p Principal) allows(allowed map[string]struct{}) bool {
+	if _, ok := allowed["agenda"]; ok && (p.Super || p.Role == "admin" || p.Agenda) {
+		return true
+	}
+	if _, ok := allowed["replacement"]; ok && p.CanReplaceCard() {
+		return true
+	}
+
 	if _, ok := allowed[p.Role]; ok {
 		return true
 	}
@@ -59,6 +72,8 @@ func (p Principal) allows(allowed map[string]struct{}) bool {
 	_, admin := allowed["admin"]
 	return worker || admin
 }
+
+func (p Principal) CanReplaceCard() bool { return p.Super || p.Logistics }
 
 // Service owns authentication, rate limiting and session persistence.
 type Service struct {
@@ -207,10 +222,10 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Principal, bo
 	var principal Principal
 	var status string
 	err = s.db.QueryRowContext(ctx, `
-		SELECT id, role, status, cardinality(teams) > 0, is_super
+		SELECT id, role, status, cardinality(teams) > 0, is_super, '議程組'=ANY(teams), '機動組'=ANY(teams)
 		FROM users
 		WHERE id = $1`, userID,
-	).Scan(&principal.ID, &principal.Role, &status, &principal.Crew, &principal.Super)
+	).Scan(&principal.ID, &principal.Role, &status, &principal.Crew, &principal.Super, &principal.Agenda, &principal.Logistics)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && (status != "active" || !validRole(principal.Role))) {
 		_ = s.revoke(ctx, token)
 		return Principal{}, false, nil

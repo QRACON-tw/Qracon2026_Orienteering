@@ -17,6 +17,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // Staff on a computer or tablet: the same card link opens the admin page, which asks for the account password.
@@ -31,7 +34,7 @@ func (s *Service) staffCard(ctx context.Context, card string) (staffCardState, e
 	if !badgeTokenPattern.MatchString(card) {
 		return st, ErrInvalidCredentials
 	}
-	err := s.db.QueryRowContext(ctx, `SELECT u.id, u.password_hash, COALESCE(NULLIF(u.nickname,''), u.display_name)
+	err := s.db.QueryRowContext(ctx, `SELECT u.id, u.password_hash, COALESCE(u.nickname,'')
 		FROM users u JOIN nfc_cards c ON c.user_id=u.id
 		WHERE c.serial=$1 AND c.status='active' AND u.status='active' AND (u.role='admin' OR cardinality(u.teams) > 0)`, card).Scan(&st.userID, &st.hash, &st.nickname)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -51,8 +54,8 @@ func (s *Service) issueSession(ctx context.Context, userID string) (string, time
 		return "", time.Time{}, ErrUnavailable
 	}
 	token := base64.RawURLEncoding.EncodeToString(tokenBytes)
-	expiresAt := time.Now().UTC().Add(sessionTTL)
-	if err := s.redis.Set(ctx, sessionRedisKey(token), userID, sessionTTL).Err(); err != nil {
+	expiresAt := time.Now().UTC().Add(staffSessionTTL)
+	if err := s.redis.Set(ctx, sessionRedisKey(token), userID, staffSessionTTL).Err(); err != nil {
 		return "", time.Time{}, ErrUnavailable
 	}
 	return token, expiresAt, nil
@@ -71,10 +74,11 @@ func NewStaffCardHandler(service *Service) http.Handler {
 			return
 		}
 		var body struct {
-			Card        string `json:"card"`
-			Password    string `json:"password"`
-			NewPassword string `json:"newPassword"`
-			Probe       bool   `json:"probe"`
+			Card        string  `json:"card"`
+			Password    string  `json:"password"`
+			NewPassword string  `json:"newPassword"`
+			Nickname    *string `json:"nickname"`
+			Probe       bool    `json:"probe"`
 		}
 		if err := decodeLoginJSON(w, r, &body); err != nil || service == nil {
 			writeHandlerError(w, http.StatusBadRequest, "invalid_request")
@@ -135,6 +139,15 @@ func NewStaffCardHandler(service *Service) http.Handler {
 			}
 		}
 		if !hasPassword(st.hash) {
+			// The older static login form omits nickname while the frontend release rolls out.
+			nick := st.nickname
+			if body.Nickname != nil {
+				nick = strings.TrimSpace(*body.Nickname)
+				if n := utf8.RuneCountInString(nick); n == 0 || n > 20 || strings.ContainsAny(nick, "<>@") {
+					writeHandlerError(w, http.StatusBadRequest, "invalid_nickname")
+					return
+				}
+			}
 			if len(body.NewPassword) < 8 || len(body.NewPassword) > 64 {
 				writeHandlerError(w, http.StatusBadRequest, "weak_password")
 				return
@@ -145,8 +158,14 @@ func NewStaffCardHandler(service *Service) http.Handler {
 				return
 			}
 			// Only set it if still unset (two tabs racing cannot overwrite each other).
-			res, err := service.db.ExecContext(ctx, `UPDATE users SET password_hash=$2 WHERE id=$1 AND password_hash NOT LIKE '$%'`, st.userID, hash)
+			res, err := service.db.ExecContext(ctx, `UPDATE users SET password_hash=$2, nickname=CASE WHEN $3 THEN $4 ELSE nickname END WHERE id=$1 AND password_hash NOT LIKE '$%'`, st.userID, hash, body.Nickname != nil, nick)
 			if err != nil {
+				var dbErr *pgconn.PgError
+				if errors.As(err, &dbErr) && dbErr.ConstraintName == "uniq_users_nickname" {
+					writeHandlerError(w, http.StatusConflict, "nickname_taken")
+					return
+				}
+
 				writeHandlerError(w, http.StatusServiceUnavailable, "authentication_unavailable")
 				return
 			}
@@ -182,7 +201,7 @@ type statusRecorder struct {
 
 func (s *statusRecorder) WriteHeader(code int) { s.status = code; s.ResponseWriter.WriteHeader(code) }
 
-var sensitiveKey = regexp.MustCompile(`(?i)^(password|newpassword|currentpassword|newpassword2|token)$`)
+var sensitiveKey = regexp.MustCompile(`(?i)^(password|newpassword|currentpassword|newpassword2|token|scan|replacement)$`)
 
 func redactAuditJSON(raw []byte) string {
 	var value any

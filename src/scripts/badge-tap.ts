@@ -1,6 +1,6 @@
 // Tapping an NFC lanyard opens /b/<token>. Decided 2026-11-30:
 // - nobody signed in, or an attendee signed in → sign in as the card's owner and go to the map;
-// - staff signed in → keep the staff session and open 登錄參與 with this card already read.
+// - staff signed in → keep the staff session and show a notice (2026-12-07: registering only inside 登錄參與).
 // If the card cannot sign anyone in (not an attendee card), fall back to the public badge page.
 import { STAFF_SESSION_KEY, base, isStaffDevice, readToken, request } from './checkin-api';
 
@@ -43,10 +43,12 @@ export async function handleBadgeTap(): Promise<boolean> {
     if (staffToken) {
       const session = await request('/api/auth/session', staffToken);
       if (session.ok) {
-        const { role } = await session.json();
-        if (role === 'worker' || role === 'admin') {
+        const { role, crew } = await session.json();
+        // Decided 2026-12-07 (option B): a staff phone never registers participation from a system NFC tap and
+        // never silently signs in as the card owner. Registering only happens inside 登錄參與 (Web NFC in-page).
+        if (role === 'worker' || role === 'admin' || crew === true) {
           sessionStorage.setItem('qracon.worker.session', staffToken);
-          location.replace(`${base}worker/participate/?scan=${encodeURIComponent(location.href)}`);
+          showStaffDeviceNotice();
           return true;
         }
       }
@@ -54,11 +56,16 @@ export async function handleBadgeTap(): Promise<boolean> {
     // A staff phone whose session expired must never silently become the card owner.
     if (isStaffDevice()) {
       try { localStorage.removeItem(STAFF_SESSION_KEY); sessionStorage.removeItem('qracon.session'); } catch { /* ignore */ }
+      // Expired after 5 days: the holder's own staff card goes back to the password page.
+      const own = await request('/api/auth/staff-card', '', { card: badge, probe: true }).catch(() => null);
+      if (own?.ok) { location.replace(`${base}admin/?card=${badge}`); return true; }
       location.replace(`${base}?staff-expired=1`);
       return true;
     }
     const response = await request('/api/auth/badge-login', '', { token: badge });
     if (response.status === 401) { showUnboundCard(); return true; }
+    // Crew/admin card (2026-12-09): the first sign-in on each device needs the password; the session then lasts 5 days.
+    if (response.status === 409) { location.replace(`${base}admin/?card=${badge}`); return true; }
     if (!response.ok) return false;
     const { token } = await response.json();
     sessionStorage.setItem('qracon.session', token);
@@ -67,6 +74,13 @@ export async function handleBadgeTap(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// A staff phone tapped someone's card outside 登錄參與: keep the staff session and point to the right place.
+function showStaffDeviceNotice() {
+  document.title = '工作人員手機｜QRACON 2026';
+  const main = document.querySelector('main') ?? document.body;
+  main.innerHTML = `<section class="unbound-card"><p class="eyebrow">QRACON 2026 / NFC</p><h1>這支手機已登入工作人員</h1><p>感應卡片不會切換帳號，也不會登錄參與。要幫參加者登錄，請先進入「登錄參與」選擇項目，再於頁面內感應吊牌。</p><a class="auth-submit" href="${base}worker/participate/">前往登錄參與</a><p><a href="${base}">回到量子冒險地圖</a></p></section>`;
 }
 
 // A card that is not (or no longer) bound to anyone: tell the holder where to go instead of the old recap page.

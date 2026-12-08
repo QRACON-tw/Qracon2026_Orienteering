@@ -1,12 +1,14 @@
 // Reception (報到綁卡): scan the attendee's KKTIX ticket QR, show ticket type / name / email, then bind a
 // pre-written NFC card (…/b/<serial>). Android binds in-page with Web NFC; on iPhone staff tap the card with the
 // phone's own NFC, which opens /b/<serial>; badge-tap.ts sends it back here as ?card=… while a bind is pending.
-import { readToken, request } from './checkin-api';
+import { base, readToken, request } from './checkin-api';
 
-type GroupTicket = { userId: string; ticketType: string; card?: string };
-type View = { userId: string; name: string; email: string; ticketType: string; card?: string; boundAt?: string; group?: GroupTicket[] };
+type GroupTicket = { replacement?: string; nickname?: string; userId: string; ticketType: string; card?: string };
+type View = { replacement?: string; userId: string; name: string; email: string; ticketType: string; card?: string; boundAt?: string; group?: GroupTicket[] };
 const PENDING_KEY = 'qracon.reception.pending';
 const ERRORS: Record<string, string> = {
+  code_expired: '個人 QR Code 已過期，請重新掃描。',
+  replacement_proof_required: '補卡驗證已過期，請重新掃描票券或個人 QR Code。',
   ticket_unavailable: '找不到這張票或帳號，請確認名單已匯入。',
   card_unknown: '這張卡不是本活動產生的卡片。',
   card_taken: '這張卡已綁定給其他人。',
@@ -31,7 +33,7 @@ const prompt = $('[data-prompt]');
 // localStorage for 2 minutes, then cleared on bind, 「下一位」 or expiry.
 const PENDING_TTL_MS = 2 * 60_000;
 // queue: the tickets still waiting for a card (one KKTIX order can hold several), bound in order.
-type Pending = { userId: string; token: string; exp: number; queue?: string[]; total?: number; name?: string };
+type Pending = { replacement?: string; userId: string; token: string; exp: number; queue?: string[]; total?: number; name?: string };
 function readPending(): Pending | null {
   try {
     const value = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as Pending | null;
@@ -46,6 +48,24 @@ const hasNfc = 'NDEFReader' in window;
 let current: View | null = null;
 let queue: string[] = [];
 let total = 1;
+let replacing = false;
+let replacement = '';
+let binding = false;
+let scanGeneration = 0;
+const mode = $<HTMLButtonElement>('[data-replace]');
+const next = $<HTMLButtonElement>('[data-next]');
+const heading = $('[data-reception-title]');
+const manual = $('[data-manual]');
+
+function setMode(value: boolean) {
+  replacing = value;
+  mode.textContent = value ? '返回報到綁卡' : '切換補發卡片';
+  heading.textContent = value ? '補發卡片' : '報到綁卡';
+  manual.hidden = value;
+}
+if (token) void request('/api/auth/session', token)
+  .then(async (response) => { if (response.ok) mode.hidden = !(await response.json()).replaceCard; })
+  .catch(() => undefined);
 let stopCamera: (() => void) | null = null;
 let stopNfc: (() => void) | null = null;
 
@@ -62,6 +82,19 @@ function render(view: View) {
   groupList.replaceChildren(...group.map((g, i) => {
     const li = document.createElement('li');
     li.textContent = `#${String(i + 1).padStart(2, '0')} ${g.ticketType}　${g.card ? `✓ ${g.card}` : '尚未綁卡'}`;
+    if (replacing && !replacement && group.length > 1 && g.replacement) {
+      const choose = document.createElement('button');
+      choose.type = 'button';
+      choose.className = 'participate-next';
+      choose.textContent = `#${String(i + 1).padStart(2, '0')} ${g.nickname || '尚未設定暱稱'}`;
+      choose.addEventListener('click', () => {
+        replacement = g.replacement!;
+        queue = [g.userId];
+        render({ ...view, name: g.nickname || choose.textContent || '', card: g.card, group: [] });
+        waitForCard();
+      });
+      li.replaceChildren(choose);
+    }
     if (g.card) li.className = 'is-bound';
     return li;
   }));
@@ -73,7 +106,7 @@ function startQueue(view: View) {
   const group = view.group && view.group.length > 1 ? view.group : [{ userId: view.userId, ticketType: view.ticketType, card: view.card }];
   total = group.length;
   queue = group.filter((g) => !g.card).map((g) => g.userId);
-  if (!queue.length) queue = [view.userId]; // everyone already has a card: tapping a new one re-issues this ticket's card
+
 }
 
 function promptText() {
@@ -82,7 +115,7 @@ function promptText() {
 }
 
 function savePending() {
-  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ userId: queue[0], token, exp: Date.now() + PENDING_TTL_MS, queue, total, name: current?.name ?? '' })); } catch { /* iPhone flow needs this */ }
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ userId: queue[0], token, exp: Date.now() + PENDING_TTL_MS, queue, total, replacement, name: current?.name ?? '' })); } catch { /* iPhone flow needs this */ }
 }
 
 function waitForCard() {
@@ -90,10 +123,12 @@ function waitForCard() {
   savePending();
   prompt.textContent = promptText();
   if (hasNfc) {
-    bindHint.textContent = current.card && total === 1 ? '感應新卡片即可補發，舊卡會失效。' : '請將卡片靠近手機背面。';
+    bindHint.textContent = replacing ? '請感應空白卡或已開卡的卡片。綁定成功後，原卡會停用。' : '請將卡片靠近手機背面。';
     void readNfc();
   } else {
-    bindHint.textContent = '請用手機背面感應卡片，點開通知後會回到這一頁完成綁定。';
+    bindHint.textContent = replacing
+      ? '請用手機感應已開卡的卡片，點開通知完成綁定。空白卡請用支援 Web NFC 的 Android 手機。'
+      : '請用手機背面感應卡片，點開通知後會回到這一頁完成綁定。';
   }
 }
 
@@ -101,16 +136,23 @@ async function readNfc() {
   stopNfc?.();
   startNfc.hidden = true;
   try {
-    const Reader = (window as unknown as { NDEFReader: new () => { scan(o?: { signal?: AbortSignal }): Promise<void>; onreading: ((e: { message: { records: { recordType: string; data?: DataView }[] } }) => void) | null } }).NDEFReader;
+    const Reader = (window as unknown as { NDEFReader: new () => { write(url: string, options: { overwrite: boolean }): Promise<void>; scan(o?: { signal?: AbortSignal }): Promise<void>; onreading: ((e: { message: { records: { recordType: string; data?: DataView }[] } }) => void) | null } }).NDEFReader;
     const reader = new Reader();
     const abort = new AbortController();
     stopNfc = () => abort.abort();
     await reader.scan({ signal: abort.signal });
     reader.onreading = (event) => {
       const record = event.message.records.find((item) => item.data && ['url', 'absolute-url', 'text'].includes(item.recordType));
-      if (!record?.data) { bindHint.textContent = '這張卡片沒有卡號，請換一張。'; return; }
-      abort.abort();
-      void bind(new TextDecoder().decode(record.data));
+      if (binding || abort.signal.aborted) return;
+      if (record?.data) {
+        abort.abort();
+        void bind(new TextDecoder().decode(record.data));
+      } else if (replacement && event.message.records.every((item) => item.recordType === 'empty')) {
+        abort.abort();
+        void bind('', (url) => reader.write(url, { overwrite: false }));
+      } else {
+        bindHint.textContent = '讀不到活動卡號，請使用已開卡或可讀取的空白 NFC 卡。';
+      }
     };
   } catch {
     bindHint.textContent = '點下方按鈕開始感應。';
@@ -118,16 +160,36 @@ async function readNfc() {
   }
 }
 
-async function bind(card: string) {
+async function bind(card: string, writeBlank?: (url: string) => Promise<void>) {
   const userId = queue[0];
-  if (!userId) return;
+  if (!userId || binding) return;
+  binding = true;
+  next.disabled = true;
   result.textContent = '綁定中…';
   try {
-    const response = await request('/api/worker/reception/bind', token, { userId, card });
+    if (writeBlank) {
+      const issued = await request('/api/worker/reception/replacement-card', token, { userId, replacement });
+      if (!issued.ok) {
+        const { error } = await issued.json().catch(() => ({ error: '' }));
+        result.textContent = ERRORS[error] ?? '無法取得卡號，請再試一次。';
+        startNfc.hidden = false;
+        return;
+      }
+      const { serial } = await issued.json();
+      card = new URL(`${base}b/?c=${encodeURIComponent(serial)}`, location.origin).href;
+      try {
+        await writeBlank(card);
+      } catch {
+        result.textContent = ERRORS.write_failed;
+        startNfc.hidden = false;
+        return;
+      }
+    }
+    const response = await request('/api/worker/reception/bind', token, { userId, card, replacement });
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({ error: '' }));
       result.textContent = ERRORS[error] ?? '綁定失敗，請重試。';
-      if (hasNfc) void readNfc();
+      if (hasNfc) startNfc.hidden = false;
       return;
     }
     const view = await response.json() as View;
@@ -146,13 +208,18 @@ async function bind(card: string) {
     bindHint.textContent = '';
   } catch {
     result.textContent = '連線中斷，請重試。';
+    if (hasNfc) startNfc.hidden = false;
+  } finally {
+    binding = false;
+    next.disabled = false;
   }
 }
 
 async function scanTicket() {
   stopCamera?.();
+  const generation = ++scanGeneration;
   restart.hidden = true;
-  ticketHint.textContent = '請掃描參加者的 KKTIX 票券 QR Code。';
+  ticketHint.textContent = replacing ? '掃描參加者的個人 QR Code 或 KKTIX 票券 QR Code。' : '請掃描參加者的 KKTIX 票券 QR Code。';
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { ticketHint.textContent = '此連線無法使用相機（需 HTTPS）。'; return; }
   let stream: MediaStream;
   try {
@@ -160,6 +227,10 @@ async function scanTicket() {
   } catch {
     ticketHint.textContent = '無法開啟相機，請確認已允許相機權限。';
     restart.hidden = false;
+    return;
+  }
+  if (generation !== scanGeneration) {
+    stream.getTracks().forEach((track) => track.stop());
     return;
   }
   let active = true;
@@ -171,7 +242,8 @@ async function scanTicket() {
   while (active) {
     try {
       for (const text of await decode(video)) {
-        if (!/^[0-9a-g]{32}$/.test(text.trim())) { ticketHint.textContent = '這不是 KKTIX 票券 QR Code。'; continue; }
+        if (!active) return;
+        if (!/^[0-9a-g]{32}$/.test(text.trim()) && !(replacing && text.trim().startsWith('QRACON-ID:'))) { ticketHint.textContent = '請掃描此功能支援的 QR Code。'; continue; }
         stopCamera();
         await lookup(text.trim());
         return;
@@ -182,9 +254,11 @@ async function scanTicket() {
 }
 
 async function lookup(scan: string) {
+  const generation = ++scanGeneration;
   ticketHint.textContent = '讀取中…';
   try {
-    const response = await request('/api/worker/reception/lookup', token, { scan });
+    const response = await request('/api/worker/reception/lookup', token, { scan, replace: replacing });
+    if (generation !== scanGeneration) return;
     if (response.status === 401 || response.status === 403) { status.textContent = '請先以工作人員帳號登入。'; return; }
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({ error: '' }));
@@ -194,8 +268,20 @@ async function lookup(scan: string) {
     }
     result.textContent = '';
     const view = await response.json() as View;
+    if (generation !== scanGeneration) return;
     render(view);
-    startQueue(view);
+    if (replacing) {
+      if ((view.group?.length ?? 0) > 1) {
+        prompt.textContent = '請先確認要補卡的暱稱。';
+        return;
+      }
+      replacement = view.replacement ?? '';
+      queue = replacement ? [view.userId] : [];
+      total = 1;
+    } else {
+      startQueue(view);
+      if (!queue.length) result.textContent = '此訂單的票券已完成綁卡。';
+    }
     waitForCard();
   } catch {
     ticketHint.textContent = '連線中斷，請重試。';
@@ -235,12 +321,21 @@ $<HTMLFormElement>('[data-manual]').addEventListener('submit', (event) => {
   input.value = '';
   void lookup(account);
 });
+mode.addEventListener('click', () => {
+  clearPending();
+  setMode(!replacing);
+  void scanTicket();
+});
 restart.addEventListener('click', () => void scanTicket());
 startNfc.addEventListener('click', () => void readNfc());
-$('[data-next]').addEventListener('click', () => {
+next.addEventListener('click', () => {
   stopNfc?.();
   current = null;
   queue = [];
+  total = 1;
+  replacement = '';
+  startNfc.hidden = true;
+  bindHint.textContent = '';
   prompt.textContent = '';
   clearPending();
   result.textContent = '';
@@ -257,10 +352,12 @@ if (returnedCard && pending) {
   history.replaceState(null, '', location.pathname);
   queue = pending.queue?.length ? pending.queue : [pending.userId];
   total = pending.total ?? queue.length;
+  replacement = pending.replacement ?? '';
+  setMode(Boolean(replacement));
   current = { userId: queue[0], name: pending.name ?? '', email: '', ticketType: '' };
   stepTicket.hidden = true;
   stepBind.hidden = false;
   void bind(returnedCard);
 } else {
-  void scanTicket();
+  if (token) void scanTicket();
 }

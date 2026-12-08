@@ -4,6 +4,8 @@ import { base, readToken, request } from './checkin-api';
 const feature = document.querySelector<HTMLElement>('[data-feature-panel]');
 const nav = document.querySelector<HTMLElement>('[data-admin-nav]');
 const consolePanel = document.querySelector<HTMLElement>('[data-console-panel]');
+const agendaView = new URLSearchParams(location.search).get('view') === 'agenda';
+const agendaTabs = ['console', 'quiz', 'notes', 'lottery'];
 const TAB_KEY = 'qracon.admin.tab';
 
 if (feature && nav && consolePanel) {
@@ -12,9 +14,15 @@ if (feature && nav && consolePanel) {
   let active = 'overview';
   try { active = localStorage.getItem(TAB_KEY) || 'overview'; } catch { /* ignore */ }
 
+  if (agendaView) {
+    document.body.classList.add('admin-agenda-view');
+    for (const tab of tabs) tab.hidden = !agendaTabs.includes(tab.dataset.adminTab ?? '');
+  }
+
   const select = (key: string) => {
+    if (agendaView && !agendaTabs.includes(key)) key = 'console';
     active = key;
-    try { localStorage.setItem(TAB_KEY, key); } catch { /* ignore */ }
+    try { if (!agendaView) localStorage.setItem(TAB_KEY, key); } catch { /* ignore */ }
     for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.adminTab === key));
     for (const section of sections) section.classList.toggle('is-off', section.dataset.adminSection !== key);
     if (key === 'console') void loadConsole();
@@ -610,7 +618,7 @@ if (feature && nav && consolePanel) {
     document.body.classList.toggle('admin-signed-in', signedIn);
     nav.hidden = !signedIn;
     consolePanel.hidden = !signedIn;
-    if (signedIn) select(matchMedia('(min-width: 1024px)').matches ? active : 'console');
+    if (signedIn) select(agendaView || matchMedia('(min-width: 1024px)').matches ? active : 'console');
   };
   new MutationObserver(sync).observe(feature, { attributes: true, attributeFilter: ['hidden'] });
   sync();

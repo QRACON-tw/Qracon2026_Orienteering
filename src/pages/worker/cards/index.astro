@@ -3,7 +3,6 @@ import '../../../styles/global.css';
 import '../../../styles/worker.css';
 import '../../../styles/card-writer.css';
 const base = import.meta.env.BASE_URL;
-const teams = ['召組', '議程組', '機動組', '設計組', '行銷組', '財務組', '攝影組'];
 ---
 <!doctype html>
 <html lang="zh-Hant">
@@ -25,17 +24,14 @@ const teams = ['召組', '議程組', '機動組', '設計組', '行銷組', '�
 
       <div class="cw-switch" role="tablist" aria-label="卡片類型">
         <button type="button" role="tab" aria-selected="true" data-mode="attendee"><strong>會眾卡</strong><span>空白卡號，報到時綁定</span></button>
-        <button type="button" role="tab" aria-selected="false" data-mode="crew"><strong>工作人員卡</strong><span>寫卡當下建立帳號</span></button>
-        <button type="button" role="tab" aria-selected="false" data-mode="self" class="cw-self"><strong>我的卡</strong><span>重新烤自己的吊牌，舊卡失效</span></button>
+        <button type="button" role="tab" aria-selected="false" data-mode="crew"><strong>工作人員卡</strong><span>選擇既有工作人員</span></button>
       </div>
 
-      <form class="cw-crew" data-crew hidden>
-        <label class="cw-field"><span>暱稱</span><input name="nickname" maxlength="20" placeholder="例如：量子小貓" autocomplete="off" /></label>
-        <fieldset class="cw-teams">
-          <legend>工作組（可多選）</legend>
-          <div>{teams.map((t) => <label><input type="checkbox" name="team" value={t} /><span>{t}</span></label>)}</div>
-        </fieldset>
-      </form>
+      <div class="cw-crew" data-crew hidden>
+        <label class="cw-field"><span>工作人員</span><select data-crew-person disabled>
+          <option value="">載入工作人員中…</option>
+        </select></label>
+      </div>
 
       <section class="cw-stage" data-stage>
         <div class="cw-ring" aria-hidden="true"><i></i><i></i><i></i><b>NFC</b></div>

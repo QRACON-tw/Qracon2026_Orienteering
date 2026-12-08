@@ -320,6 +320,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <h2 data-card-title>工作人員登入</h2>
           <p data-card-hint></p>
           <label data-card-pw>密碼<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="64" /></label>
+          <label data-card-nickname hidden>暱稱<input name="nickname" maxlength="20" autocomplete="nickname" /></label>
           <label data-card-new hidden>設定密碼（8–64 字元）<input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" /></label>
           <label data-card-new2 hidden>再輸入一次<input name="newPassword2" type="password" autocomplete="new-password" minlength="8" maxlength="64" /></label>
           <button class="admin-action" type="submit" data-card-submit>登入後台</button>

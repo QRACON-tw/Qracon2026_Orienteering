@@ -36,3 +36,5 @@
 .reception-prompt:empty{display:none}
 .participate-targets button.is-written{position:relative;background:#1f7a3f;border-color:#1f7a3f;color:#fff}
 .participate-targets button.is-written::after{content:attr(data-count);display:block;margin-top:4px;font-size:.78rem;font-weight:700;opacity:.9}
+
+.reception-manual[hidden]{display:none}

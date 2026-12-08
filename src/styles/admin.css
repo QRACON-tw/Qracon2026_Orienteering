@@ -438,3 +438,11 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .notice-admin-ops{display:flex;gap:8px;flex-wrap:wrap}
 .notice-admin-ops button{min-height:32px;padding:0 12px;white-space:nowrap}
 .notice-admin-empty{color:#666}
+
+.admin-agenda-view .admin-nav-group,
+.admin-agenda-view .admin-nav-soon,
+.admin-agenda-view .admin-nav button[hidden]{display:none}
+@media (max-width:1023px){
+  body.admin-signed-in.admin-agenda-view .admin-nav button:not([hidden]){display:inline-block;min-height:44px;font:inherit}
+  body.admin-signed-in.admin-agenda-view .admin-nav-title::after{content:none}
+}

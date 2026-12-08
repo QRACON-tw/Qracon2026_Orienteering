@@ -110,6 +110,8 @@ type sessionResponse struct {
 	DemoAttendee bool   `json:"demoAttendee,omitempty"`
 	Crew         bool   `json:"crew,omitempty"`
 	Super        bool   `json:"super,omitempty"`
+	Agenda       bool   `json:"agenda,omitempty"`
+	ReplaceCard  bool   `json:"replaceCard,omitempty"`
 }
 
 // NewSessionHandler creates GET /api/auth/session. It is intended to be
@@ -139,6 +141,8 @@ func NewSessionHandler(demoAttendeeID string) http.Handler {
 			DemoAttendee: demoAttendeeID != "" && principal.ID == demoAttendeeID && principal.Role == "attendee",
 			Crew:         principal.Crew,
 			Super:        principal.Super,
+			Agenda:       principal.Super || principal.Role == "admin" || principal.Agenda,
+			ReplaceCard:  principal.CanReplaceCard(),
 		})
 	})
 }

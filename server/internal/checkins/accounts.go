@@ -124,7 +124,7 @@ func (h *handler) updateAccount(w http.ResponseWriter, r *http.Request) {
 			}
 			return
 		}
-		if _, err := tx.ExecContext(r.Context(), `UPDATE users SET nickname=$2, display_name=CASE WHEN cardinality(teams)>0 THEN $2 ELSE display_name END WHERE id=$1`, id, nick); err != nil {
+		if _, err := tx.ExecContext(r.Context(), `UPDATE users SET nickname=$2 WHERE id=$1`, id, nick); err != nil {
 			internal(w)
 			return
 		}

@@ -341,6 +341,11 @@ func (h *handler) listCards(w http.ResponseWriter, r *http.Request) {
 // manageCard: action "revoke" disables a card; "assign" binds it to the attendee with the given account
 // (their previous card is revoked); "release" clears the owner so the card can be bound again at reception.
 func (h *handler) manageCard(w http.ResponseWriter, r *http.Request) {
+	principal, _ := auth.PrincipalFromRequest(r)
+	if principal.Role != "admin" && !principal.Super {
+		failure(w, http.StatusForbidden, "forbidden")
+		return
+	}
 	var in struct {
 		Action  string `json:"action"`
 		Account string `json:"account"`
@@ -449,13 +454,16 @@ type receptionView struct {
 	BoundAt    *time.Time `json:"boundAt,omitempty"`
 	// Group lists every ticket of the same KKTIX order (ordered by KKTIX id), so reception binds one card per
 	// ticket in turn: 「請感應卡片 1/3」.
-	Group []groupTicket `json:"group"`
+	Group       []groupTicket `json:"group"`
+	Replacement string        `json:"replacement,omitempty"`
 }
 
 type groupTicket struct {
-	UserID     string `json:"userId"`
-	TicketType string `json:"ticketType"`
-	Card       string `json:"card,omitempty"`
+	Nickname    string `json:"nickname"`
+	Replacement string `json:"replacement,omitempty"`
+	UserID      string `json:"userId"`
+	TicketType  string `json:"ticketType"`
+	Card        string `json:"card,omitempty"`
 }
 
 func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, error) {
@@ -465,7 +473,7 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 	err := h.db.QueryRowContext(r.Context(), `SELECT u.display_name, COALESCE(k.email,''), COALESCE(k.ticket_type,'帳號 '||u.ticket_number), c.serial, c.bound_at
 		FROM users u LEFT JOIN kktix_tickets k ON k.user_id=u.id
 		LEFT JOIN nfc_cards c ON c.user_id=u.id AND c.status='active'
-		WHERE u.id=$1 AND u.role='attendee' AND u.status='active'`, user).Scan(&v.Name, &v.Email, &v.TicketType, &card, &bound)
+		WHERE u.id=$1 AND u.role='attendee' AND u.status='active' AND cardinality(u.teams)=0`, user).Scan(&v.Name, &v.Email, &v.TicketType, &card, &bound)
 	v.Card = card.String
 	if bound.Valid {
 		v.BoundAt = &bound.Time
@@ -474,8 +482,8 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 		return v, err
 	}
 	v.Group = []groupTicket{}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT k.user_id, k.ticket_type, COALESCE(c.serial,'')
-		FROM kktix_tickets k JOIN users u ON u.id=k.user_id AND u.status='active'
+	rows, err := h.db.QueryContext(r.Context(), `SELECT k.user_id, k.ticket_type, COALESCE(c.serial,''), COALESCE(u.nickname,'')
+		FROM kktix_tickets k JOIN users u ON u.id=k.user_id AND u.status='active' AND u.role='attendee' AND cardinality(u.teams)=0
 		LEFT JOIN nfc_cards c ON c.user_id=k.user_id AND c.status='active'
 		WHERE k.order_no<>'' AND k.order_no=(SELECT order_no FROM kktix_tickets WHERE user_id=$1)
 		ORDER BY length(k.kktix_id), k.kktix_id`, user)
@@ -485,7 +493,7 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 	defer rows.Close()
 	for rows.Next() {
 		var g groupTicket
-		if err := rows.Scan(&g.UserID, &g.TicketType, &g.Card); err != nil {
+		if err := rows.Scan(&g.UserID, &g.TicketType, &g.Card, &g.Nickname); err != nil {
 			return v, err
 		}
 		v.Group = append(v.Group, g)
@@ -496,15 +504,39 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 // receptionLookup resolves a scanned KKTIX ticket QR to the attendee and their current card.
 func (h *handler) receptionLookup(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Scan string `json:"scan"`
+		Scan    string `json:"scan"`
+		Replace bool   `json:"replace"`
 	}
 	if !decodeLimit(w, r, &in, 2048) {
 		return
 	}
+	scan := strings.TrimSpace(in.Scan)
+	principal, _ := auth.PrincipalFromRequest(r)
+	if in.Replace && !principal.CanReplaceCard() {
+		failure(w, http.StatusForbidden, "forbidden")
+		return
+	}
 	var user string
-	// A KKTIX ticket QR, or an account's ticket number typed by staff (test accounts and walk-in fixes).
-	err := h.db.QueryRowContext(r.Context(), `SELECT user_id FROM kktix_tickets WHERE qr_serial=$1
-		UNION ALL SELECT id FROM users WHERE ticket_number=$1 AND role='attendee' AND status='active' LIMIT 1`, strings.TrimSpace(in.Scan)).Scan(&user)
+	var err error
+	personal := in.Replace && strings.HasPrefix(scan, identityPrefix)
+	switch {
+	case personal:
+		var ok bool
+		user, ok = h.verify("id", strings.TrimPrefix(scan, identityPrefix), time.Now())
+		if !ok {
+			failure(w, http.StatusGone, "code_expired")
+			return
+		}
+	case in.Replace:
+		if !kktixQRPattern.MatchString(scan) {
+			failure(w, http.StatusBadRequest, "ticket_unavailable")
+			return
+		}
+		err = h.db.QueryRowContext(r.Context(), `SELECT user_id FROM kktix_tickets WHERE qr_serial=$1`, scan).Scan(&user)
+	default:
+		err = h.db.QueryRowContext(r.Context(), `SELECT user_id FROM kktix_tickets WHERE qr_serial=$1
+            UNION ALL SELECT id FROM users WHERE ticket_number=$1 AND role='attendee' AND status='active' LIMIT 1`, scan).Scan(&user)
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		failure(w, http.StatusNotFound, "ticket_unavailable")
 		return
@@ -514,9 +546,24 @@ func (h *handler) receptionLookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v, err := h.receptionByUser(r, user)
+	if errors.Is(err, sql.ErrNoRows) {
+		failure(w, http.StatusNotFound, "ticket_unavailable")
+		return
+	}
 	if err != nil {
 		internal(w)
 		return
+	}
+	if in.Replace {
+		kind := "replacement:" + principal.ID
+		now := time.Now().Unix()
+		v.Replacement = h.sign(kind, user, now)
+		if personal {
+			v.Group = nil
+		}
+		for i := range v.Group {
+			v.Group[i].Replacement = h.sign(kind, v.Group[i].UserID, now)
+		}
 	}
 	respond(w, http.StatusOK, v)
 }
@@ -526,8 +573,9 @@ var cardURL = regexp.MustCompile(`(?:^|/[bp]/|[?&][ct]=)([0-9A-HJKMNP-TV-Z]{10})
 // receptionBind binds a scanned card to the attendee; their previous card (if any) is revoked.
 func (h *handler) receptionBind(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		UserID string `json:"userId"`
-		Card   string `json:"card"`
+		UserID      string `json:"userId"`
+		Card        string `json:"card"`
+		Replacement string `json:"replacement"`
 	}
 	if !decodeLimit(w, r, &in, 2048) {
 		return
@@ -546,6 +594,22 @@ func (h *handler) receptionBind(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
+	principal, _ := auth.PrincipalFromRequest(r)
+	if in.Replacement != "" && !h.validReplacement(principal, in.UserID, in.Replacement) {
+		failure(w, http.StatusForbidden, "replacement_proof_required")
+		return
+	}
+	var user string
+	err = tx.QueryRowContext(ctx, `SELECT id FROM users WHERE id=$1 AND role='attendee' AND status='active'
+        AND cardinality(teams)=0 FOR UPDATE`, in.UserID).Scan(&user)
+	if errors.Is(err, sql.ErrNoRows) {
+		failure(w, http.StatusNotFound, "ticket_unavailable")
+		return
+	}
+	if err != nil {
+		internal(w)
+		return
+	}
 	var owner sql.NullString
 	var status string
 	err = tx.QueryRowContext(ctx, "SELECT user_id, status FROM nfc_cards WHERE serial=$1 FOR UPDATE", serial).Scan(&owner, &status)
@@ -565,16 +629,16 @@ func (h *handler) receptionBind(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusConflict, "card_taken")
 		return
 	}
-	var exists bool
-	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM users WHERE id=$1 AND role='attendee' AND status='active')", in.UserID).Scan(&exists); err != nil {
-		internal(w)
-		return
-	}
-	if !exists {
-		failure(w, http.StatusNotFound, "ticket_unavailable")
-		return
-	}
 	if !owner.Valid {
+		var hasCard bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM nfc_cards WHERE user_id=$1 AND status='active')`, in.UserID).Scan(&hasCard); err != nil {
+			internal(w)
+			return
+		}
+		if hasCard && in.Replacement == "" {
+			failure(w, http.StatusForbidden, "replacement_proof_required")
+			return
+		}
 		if _, err := tx.ExecContext(ctx, "UPDATE nfc_cards SET status='revoked' WHERE user_id=$1 AND status='active'", in.UserID); err != nil {
 			internal(w)
 			return
@@ -599,6 +663,32 @@ func (h *handler) receptionBind(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, http.StatusOK, v)
+}
+
+func (h *handler) validReplacement(principal auth.Principal, user, proof string) bool {
+	target, ok := h.verify("replacement:"+principal.ID, proof, time.Now())
+	return principal.CanReplaceCard() && ok && target == user
+}
+
+func (h *handler) newReplacementCard(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		UserID      string `json:"userId"`
+		Replacement string `json:"replacement"`
+	}
+	if !decodeLimit(w, r, &in, 2048) {
+		return
+	}
+	principal, _ := auth.PrincipalFromRequest(r)
+	if !h.validReplacement(principal, in.UserID, in.Replacement) {
+		failure(w, http.StatusForbidden, "replacement_proof_required")
+		return
+	}
+	serial, err := h.newSerial(r)
+	if err != nil {
+		internal(w)
+		return
+	}
+	respond(w, http.StatusCreated, map[string]string{"serial": serial})
 }
 
 // newCard issues one fresh serial on site, for writing to a blank card (開卡／臨時加卡).
