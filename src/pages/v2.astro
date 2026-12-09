@@ -1,0 +1,35 @@
+---
+import '../styles/global.css';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="description" content="QRACON 2026 量子群島 3D 講座關鍵字地圖。" />
+    <title>量子群島 3D 地圖｜QRACON 2026</title>
+    <style>
+      html, body { height: 100%; margin: 0; overflow: hidden; background: #d9d9d9; }
+      .v2-page { display: flex; flex-direction: column; height: 100dvh; }
+      .v2-page .masthead { flex: none; position: relative; justify-content: center; background: #d9d9d9; }
+      .v2-back { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px;
+        min-height: 40px; padding: 0 12px; border: 2px solid #111; background: #f4f4f1; color: #111; font-weight: 800; font-size: .82rem;
+        text-decoration: none; box-shadow: 3px 3px 0 #111; }
+      .v2-back:hover { background: #111; color: #fff; }
+      .v2-stage { flex: 1; min-height: 0; padding: 0 0 env(safe-area-inset-bottom); }
+      .v2-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body class="mobile-app v2-page">
+    <header class="masthead masthead-centered">
+      <a class="v2-back" href={`${base}?map=1`} aria-label="返回量子冒險地圖">← 地圖</a>
+      <a class="brand brand-stacked" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span aria-hidden="true"><span>2026 /</span><span>ORIENTEERING</span></span></a>
+    </header>
+    <main class="v2-stage" style="max-width:none;margin:0;padding-inline:0">
+      <h1 class="sr-only">量子群島 3D 講座關鍵字地圖</h1>
+      <iframe src={`${base}v2/archipelago-3d.html`} title="量子群島 3D 講座關鍵字地圖" allow="fullscreen"></iframe>
+    </main>
+  </body>
+</html>
