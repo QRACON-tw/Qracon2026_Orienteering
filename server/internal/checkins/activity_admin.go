@@ -34,13 +34,16 @@ func (h *handler) listActivity(w http.ResponseWriter, r *http.Request) {
 				(SELECT COALESCE(sum(points),0) FROM score_events e WHERE e.user_id=qa.user_id AND e.ref_type='quiz_question' AND e.slot_id=qa.station_id AND e.status='posted')
 			FROM quiz_attempts qa JOIN stations s ON s.id=qa.station_id
 			UNION ALL
-			SELECT 'participation', p.id, p.user_id,
+			SELECT CASE WHEN p.target='game-logic-gates' AND p.actor_id=p.user_id THEN 'qgate' ELSE 'participation' END, p.id, p.user_id,
 				CASE WHEN p.target='lunch' THEN '午餐' WHEN p.target LIKE 'game-%' THEN '遊戲' ELSE '講座提問' END,
 				CASE p.target WHEN 'lunch' THEN '領取午餐' WHEN 'game-tic-tac-toe' THEN '量子圈圈叉叉' WHEN 'game-logic-gates' THEN '量子邏輯閘'
 					WHEN 'game-playground' THEN 'Quantum Cat''s Playground' ELSE COALESCE((SELECT name FROM stations WHERE id=p.target), p.target) END
-					|| CASE p.action WHEN 'win' THEN '・戰勝敵人' WHEN 'first' THEN '・首次' WHEN 'complete' THEN '・完成運算' ELSE '' END,
+					|| CASE WHEN p.target='game-logic-gates' AND p.actor_id=p.user_id THEN '・過關'
+						ELSE CASE p.action WHEN 'win' THEN '・戰勝敵人' WHEN 'first' THEN '・首次' WHEN 'complete' THEN '・完成運算' ELSE '' END END,
 				p.created_at,
-				(SELECT COALESCE(sum(points),0) FROM score_events e WHERE e.ref_type='participation' AND e.ref_id=p.id AND e.status='posted')
+				CASE WHEN p.target='game-logic-gates' AND p.actor_id=p.user_id
+					THEN (SELECT COALESCE(sum(points),0) FROM score_events e WHERE e.user_id=p.user_id AND e.rule_id='game_quantum_gate' AND e.occurred_at=p.created_at AND e.status='posted')
+					ELSE (SELECT COALESCE(sum(points),0) FROM score_events e WHERE e.ref_type='participation' AND e.ref_id=p.id AND e.status='posted') END
 			FROM participation_logs p
 			UNION ALL
 			SELECT 'poster', ps.poster_id, ps.user_id, '海報', '海報 ' || ps.poster_id, ps.scanned_at,
@@ -103,6 +106,18 @@ func (h *handler) deleteActivity(w http.ResponseWriter, r *http.Request) {
 		steps = []string{
 			`DELETE FROM score_events WHERE user_id=$1 AND ref_type='participation' AND ref_id=$2`,
 			`DELETE FROM participation_logs WHERE user_id=$1 AND id=$2`,
+		}
+	case "qgate":
+		// A logic-gate clear written by the qgate service: its score events share occurred_at with the log row.
+		// Void (keep) the ledger rows, then remove the clear so the level can be replayed (dedupe keys keep it
+		// from scoring again, as the qgate spec intends).
+		steps = []string{
+			`UPDATE score_events SET status='void', reason='admin removed logic-gate clear'
+			WHERE user_id=$1 AND rule_id='game_quantum_gate' AND status='posted'
+				AND occurred_at=(SELECT created_at FROM participation_logs WHERE id=$2 AND user_id=$1 AND target='game-logic-gates')`,
+			`DELETE FROM qgate.completions WHERE user_id=$1
+				AND created_at=(SELECT created_at FROM participation_logs WHERE id=$2 AND user_id=$1 AND target='game-logic-gates')`,
+			`DELETE FROM participation_logs WHERE user_id=$1 AND id=$2 AND target='game-logic-gates'`,
 		}
 	case "poster":
 		steps = []string{

@@ -1,0 +1,31 @@
+{
+  "repository": "QRACON-tw/Qracon2026_QuantumGate",
+  "commit": "ffa4b6708d2a1323af9cf41ac28088750f50639b",
+  "files": {
+    "assets/brand/apple-touch-icon.png": "5a4411ee57fe1b55a9b205734f5393e1468eac1c6fb41ec88cfde8de1cc335be",
+    "assets/brand/favicon-96x96.png": "729fc7b0c20739b9c15ac0f4abfb419d6e7d394b7c3e58691a82442f57bbddb7",
+    "assets/brand/favicon.ico": "871e73531fd6072c90ffac800deca74d43b35fd1497d8cda1220005a34cc2d5a",
+    "assets/brand/qracon-wordmark.png": "ff8aa60f7227a60a40a093d4c02e086abe3934f5234c3c2975e5828b54f44ba0",
+    "assets/brand/qracon-wordmark.webp": "66340edf0739acbcef34ba851526d3fbea3bee5e017e99660c200c2c24d606a6",
+    "assets/brand/schrodinger-cat-leaping.png": "f1ac2697c2f14610824c26afd835a48d3a77481c192c1a73c667d82d75c46871",
+    "assets/brand/schrodinger-cat.webp": "3f295774892f0882f68ce653d3c18470a34253f7e704a2a451708e9874f487a7",
+    "css/circuit.css": "468fdfa32cf491a78ac7a6ec62f0b8159a6df4320293011b3d45edecf120b768",
+    "css/style.css": "51eed4f8e99535db9e27bfc3c3caaa6954bc66fbacd5110b365686bd61828c26",
+    "js/api.js": "fb4f7c6d3a129199f068930467c0223ea5d50b0897a3ee7af1ac8141377600ab",
+    "js/app.js": "b2663398dad7813a0cb3008a71dafa95b2d9337c6db5359f4e4e181e498ff84c",
+    "js/circuit.js": "aa58c1dd6a4c383d47bfce009ffa8e80ca5215e65756dbc96798926f169d4fce",
+    "js/config.js": "221bee232df0ce878a423d7a36f2308784f2aac6dc847b3e36ffa146728b00d1",
+    "js/field.js": "3cba2848e2130803433d2a58272c2b0f46dd74feb34e41323ade2728ac799af8",
+    "js/gates.js": "073c80ec96bc1f93f6ae7030145a15df2e5cae5039d6c6ee50539ebb37b4fd89",
+    "js/levels.js": "393428f1a6b2078cdd0488cabf1fc873eef56c59dd41e8531848cac3160651ff",
+    "js/quantum.js": "583f984e58f4f7c1a7832e27930535486a0f34f20fcc4421f616d9f3fd2fed15",
+    "js/scanner.js": "ecad8bdcfe0131ddfc33b401d379d7c832f52b191d4c27b6311fec17ba0d0b0b",
+    "js/screens.js": "811d4edebaae4cd7d3ec7fadc31d76006c01d682cff259d8c225d489817404d6",
+    "js/store.js": "1c3febce34a9a882356d093082bb18e886911c30ba7649e72e031484f3150e59",
+    "js/ui.js": "b66d981f6add7df20d0ede45f7fc15effc4a0195e348e87ba32b4f3e65eedc95",
+    "js/vendor/jsQR.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+    "js/vendor/jsQR.LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "js/viz.js": "a35ef713241978ca2d6e6420ef79d5db464bdc055a30bc4817934afe400b30fe",
+    "_qgate.html": "0054f6641d14b04f846efaea4a222d5327154a7650755341a46f6c0d324de438"
+  }
+}

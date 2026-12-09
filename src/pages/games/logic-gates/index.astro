@@ -1,36 +1,12 @@
 ---
-import '../../../styles/global.css';
-import '../../../styles/worker.css';
-import '../../../styles/online-game.css';
-const base = import.meta.env.BASE_URL;
+// 量子邏輯閘島：頁面與靜態檔由 QRACON-tw/Qracon2026_QuantumGate 匯出（tools/export-orienteering.sh），
+// 來源 commit 與檔案雜湊見 public/games/logic-gates/SOURCE.json；不要直接改 _qgate.html 或 public 內的檔案。
+// 這裡只把大地遊戲的 API 位址（PUBLIC_API_BASE_URL）寫進 <meta name="qgate-api">。
+import page from './_qgate.html?raw';
+
+const api = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim();
+const escaped = api.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const html = page.replace('<meta name="qgate-api" content="">', `<meta name="qgate-api" content="${escaped}">`);
+if (html === page) throw new Error('qgate page is missing the qgate-api meta tag');
 ---
-<!doctype html>
-<html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#d9d9d9" />
-    <title>量子邏輯閘｜QRACON 2026</title>
-  </head>
-  <body class="mobile-app">
-    <header class="masthead">
-      <a class="brand" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026 / ORIENTEERING</span></a>
-      <a class="worker-home-link" href={base}>返回地圖</a>
-    </header>
-    <main class="og">
-      <p class="og-eyebrow">ONLINE GAME / 線上遊戲</p>
-      <h1>量子邏輯閘</h1>
-      <p class="og-status" data-status role="status" aria-live="polite">讀取中…</p>
-      <dl class="og-progress" data-progress hidden>
-        <div><dt>首次收集</dt><dd data-first>—</dd></div>
-        <div><dt>完成運算</dt><dd data-complete>—</dd></div>
-      </dl>
-      <!-- The game itself is mounted here once provided. It reports progress with
-           window.qraconGame.report('first' | 'complete'), which returns { points, count, max } or an error code. -->
-      <section class="og-stage" data-stage hidden>
-        <p class="og-placeholder">遊戲內容即將上線。</p>
-      </section>
-    </main>
-    <script src="../../../scripts/online-game.ts"></script>
-  </body>
-</html>
+<Fragment set:html={html} />

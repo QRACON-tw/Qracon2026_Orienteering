@@ -241,8 +241,8 @@ function renderMapIslandDetail(island: MapIsland) {
   const allEntries = [...agendaData.entries, ...testAgendaEntries] as AgendaEntry[];
   const agendaEntry = island.agendaId ? allEntries.find((entry) => entry.id === island.agendaId) : undefined;
   const art = `<img class="map-island-detail-art" src="${esc(imageUrl)}" alt="" />`;
-  // 量子邏輯閘 is played online inside this site (opens with the conference).
-  const playLink = island.id === 'game-logic-gates' ? `<a class="auth-submit online-game-link" href="${import.meta.env.BASE_URL}games/logic-gates/">線上遊玩量子邏輯閘 →</a>` : '';
+  // 量子邏輯閘 is its own game page (qgate service); progress and QXP follow the orienteering account.
+  const playLink = island.id === 'game-logic-gates' ? `<a class="auth-submit online-game-link" href="${import.meta.env.BASE_URL}games/logic-gates/">進入遊戲 →</a>` : '';
   const participation = playLink + participationBlock('參與紀錄', island.participation, island.kind === 'talk' ? 'talk' : 'other', island.agendaId ?? '');
   if (agendaEntry) {
     const related = (islandRelated[island.id] ?? []).map((id) => allEntries.find((entry) => entry.id === id)).filter((entry): entry is AgendaEntry => !!entry);
@@ -1620,7 +1620,7 @@ type ActivityRecord = { checkins: string[]; quizzes: string[]; reflections: stri
 type ActivityItem = { label: string; points: string; done?: boolean; repeatable?: boolean };
 const GAME_ACTIVITIES: { id: string; title: string; items: (ActivityItem & { action: string })[] }[] = [
   { id: 'game-tic-tac-toe', title: '量子圈圈叉叉', items: [{ action: 'first', label: '首次參與', points: '15 QXP' }, { action: 'win', label: '戰勝敵人', points: '15 QXP 起', repeatable: true }] },
-  { id: 'game-logic-gates', title: '量子邏輯閘', items: [{ action: 'first', label: '首次收集', points: '5 QXP' }, { action: 'complete', label: '完成運算（線上）', points: '25 QXP 起', repeatable: true }] },
+  { id: 'game-logic-gates', title: '量子邏輯閘', items: [{ action: 'complete', label: '第一次過關', points: '5 QXP' }, { action: 'complete', label: '五道關卡（每關只算第一次）', points: '最多 50 QXP', repeatable: true }] },
   { id: 'game-playground', title: "Quantum Cat's Playground", items: [{ action: 'play', label: '首次參與', points: '20 QXP' }, { action: 'play', label: '再次挑戰', points: '10 QXP 起', repeatable: true }] },
 ];
 async function renderActivityPanel() {

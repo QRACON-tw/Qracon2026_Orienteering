@@ -25,10 +25,7 @@ var gameRules = map[string]map[string]participationRule{
 		"first": {rule: "game_tic_tac_toe", ladder: []int{15}, max: 1},
 		"win":   {rule: "game_tic_tac_toe", ladder: []int{15, 5, 3}, max: 5},
 	},
-	"game-logic-gates": {
-		"first":    {rule: "game_logic_gates", ladder: []int{5}, max: 1},
-		"complete": {rule: "game_logic_gates", ladder: []int{25, 10, 5}, max: 5},
-	},
+	// game-logic-gates is scored by the qgate service (/api/qgate/*), not by staff registration (2026-12-10).
 	"game-playground": {
 		"play": {rule: "game_playground", ladder: []int{20, 10, 5}, max: 5},
 	},

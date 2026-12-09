@@ -11,10 +11,6 @@ const ACTIONS: Record<string, Action[]> = {
     { action: 'first', label: '首次參與', max: 1, ladder: [15] },
     { action: 'win', label: '戰勝敵人', max: 5, ladder: [15, 5, 3] },
   ],
-  'game-logic-gates': [
-    { action: 'first', label: '首次收集', max: 1, ladder: [5] },
-    { action: 'complete', label: '完成運算', max: 5, ladder: [25, 10, 5] },
-  ],
   'game-playground': [{ action: 'play', label: '參與遊戲', max: 5, ladder: [20, 10, 5] }],
 };
 const QUESTION: Action = { action: 'question', label: '登錄提問', max: 0, ladder: [15, 10] };

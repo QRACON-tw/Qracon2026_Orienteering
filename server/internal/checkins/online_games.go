@@ -12,7 +12,8 @@ import (
 
 // Online games: played inside the adventure site, reported by the game page itself. Same point ladder as
 // staff registration (gameRules). Open from config games.online_open_at until the scoring cutoff.
-var onlineGames = map[string]bool{"game-logic-gates": true}
+// 量子邏輯閘 moved to its own service (/api/qgate/*, 2026-12-10); no game uses this path now.
+var onlineGames = map[string]bool{}
 
 // A completion reported again within this window is ignored, so a page cannot farm the ladder in a loop.
 const onlineGameCooldown = 20 * time.Second
