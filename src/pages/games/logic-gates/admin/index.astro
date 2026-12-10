@@ -1,0 +1,11 @@
+---
+// 量子邏輯閘後台（印 QR Code 卡片、總覽、答案）：頁面由 QRACON-tw/Qracon2026_QuantumGate 匯出，
+// 見 public/games/logic-gates/SOURCE.json；不要直接改 _admin.html。這裡只注入 API 位址。
+import page from '../_admin.html?raw';
+
+const api = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim();
+const escaped = api.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const html = page.replace('<meta name="qgate-api" content="">', `<meta name="qgate-api" content="${escaped}">`);
+if (html === page) throw new Error('qgate admin page is missing the qgate-api meta tag');
+---
+<Fragment set:html={html} />

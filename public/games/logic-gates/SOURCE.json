@@ -1,6 +1,6 @@
 {
   "repository": "QRACON-tw/Qracon2026_QuantumGate",
-  "commit": "ffa4b6708d2a1323af9cf41ac28088750f50639b",
+  "commit": "f1a1820e5550fd5c5f964d44cafb5be057fefb7a",
   "files": {
     "assets/brand/apple-touch-icon.png": "5a4411ee57fe1b55a9b205734f5393e1468eac1c6fb41ec88cfde8de1cc335be",
     "assets/brand/favicon-96x96.png": "729fc7b0c20739b9c15ac0f4abfb419d6e7d394b7c3e58691a82442f57bbddb7",
@@ -9,8 +9,10 @@
     "assets/brand/qracon-wordmark.webp": "66340edf0739acbcef34ba851526d3fbea3bee5e017e99660c200c2c24d606a6",
     "assets/brand/schrodinger-cat-leaping.png": "f1ac2697c2f14610824c26afd835a48d3a77481c192c1a73c667d82d75c46871",
     "assets/brand/schrodinger-cat.webp": "3f295774892f0882f68ce653d3c18470a34253f7e704a2a451708e9874f487a7",
+    "css/admin.css": "72b0ba087485e78323f7b445f7d9fb847531135dfefb0567d01f2c0520fe8378",
     "css/circuit.css": "468fdfa32cf491a78ac7a6ec62f0b8159a6df4320293011b3d45edecf120b768",
     "css/style.css": "51eed4f8e99535db9e27bfc3c3caaa6954bc66fbacd5110b365686bd61828c26",
+    "js/admin.js": "5d8b37b0f450a5d80c2dbcc13d70a486db049e6720bddc63164169b8c69a9107",
     "js/api.js": "fb4f7c6d3a129199f068930467c0223ea5d50b0897a3ee7af1ac8141377600ab",
     "js/app.js": "b2663398dad7813a0cb3008a71dafa95b2d9337c6db5359f4e4e181e498ff84c",
     "js/circuit.js": "aa58c1dd6a4c383d47bfce009ffa8e80ca5215e65756dbc96798926f169d4fce",
@@ -25,7 +27,9 @@
     "js/ui.js": "b66d981f6add7df20d0ede45f7fc15effc4a0195e348e87ba32b4f3e65eedc95",
     "js/vendor/jsQR.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
     "js/vendor/jsQR.LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "js/vendor/qrcode.js": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
     "js/viz.js": "a35ef713241978ca2d6e6420ef79d5db464bdc055a30bc4817934afe400b30fe",
-    "_qgate.html": "0054f6641d14b04f846efaea4a222d5327154a7650755341a46f6c0d324de438"
+    "_qgate.html": "74a0f540964919ae4ff4556e9fe0dc8269f8b99bb56e9a7d1ef2010bee018bc6",
+    "_admin.html": "b7978090953561962b4589c9d8fc4423521f51bc3f0aa078959cb83569603bd4"
   }
 }
