@@ -1837,47 +1837,70 @@ void (async () => {
   }
   for (let i = 0; i < 30 && currentRole() === null; i++) await new Promise((resolve) => setTimeout(resolve, 500));
   if (currentRole() !== 'attendee' || mine.some((m) => m.group === 'quantum-lab-tour')) return;
-  let events: SignupEvent[] = [];
-  try { events = await (await apiRequest('/api/signup/events')).json() as SignupEvent[]; } catch { return; }
-  const labs = events.filter((e) => e.kind === 'lab' && e.open);
-  if (!labs.length) return;
-  const SEEN = 'qracon.labpopup.seen';
-  try { if (localStorage.getItem(SEEN) === new Date().toDateString()) return; } catch { /* ignore */ }
+  // Signed-in attendees without a tour get a menu entry (and a once-a-day popup) while any tour still has seats;
+  // full tours are left out, and the entry disappears once every tour is full or closed (rechecked every minute).
+  const entry = document.querySelector<HTMLButtonElement>('[data-lab-entry]');
+  const loadLabs = async (): Promise<SignupEvent[]> => {
+    try {
+      const events = await (await apiRequest('/api/signup/events')).json() as SignupEvent[];
+      return events.filter((e) => e.kind === 'lab' && e.open && e.capacity - e.taken > 0);
+    } catch { return []; }
+  };
   const hm = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
-  const overlay = document.createElement('div');
-  overlay.className = 'lab-popup';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-labelledby', 'lab-popup-title');
-  overlay.innerHTML = `<div class="lab-popup-card"><p class="eyebrow">LAB TOUR / 限額報名</p><h2 id="lab-popup-title">量子實驗室參訪開放報名！</h2><p>與中研院合作，實地參訪量子晶片製程研發平台（QC-Fab）與量子計算測試平台（QC-Test）。每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-popup-list"></div><p class="lab-popup-status" role="status"></p><button type="button" class="lab-popup-close">先不用，謝謝</button></div>`;
-  const list = overlay.querySelector('.lab-popup-list')!;
-  const status = overlay.querySelector<HTMLElement>('.lab-popup-status')!;
   const ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。' };
-  for (const e of labs) {
-    const left = Math.max(0, e.capacity - e.taken);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.disabled = left === 0;
-    b.innerHTML = '<strong></strong><span></span>';
-    b.children[0].textContent = `${e.startsAt ? hm.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${hm.format(new Date(e.endsAt))}` : ''}`;
-    b.children[1].textContent = left ? `剩 ${left} 位` : '額滿';
-    b.addEventListener('click', async () => {
-      if (!confirm(`報名 ${b.children[0].textContent} 這一梯？每人限一場。`)) return;
-      status.textContent = '報名中…';
-      const r = await apiRequest('/api/me/signups', token, { event: e.id }).catch(() => null);
-      const body = await r?.json().catch(() => ({})) ?? {};
-      if (!r?.ok) { status.textContent = ERR[body.error] ?? '報名失敗，請重試。'; return; }
-      status.textContent = '✓ 報名成功！地圖上會出現實驗室小島。';
-      try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, e.id, 'quantum-lab-tour'])); } catch { /* ignore */ }
-      window.setTimeout(() => location.reload(), 1200);
+  const SEEN = 'qracon.labpopup.seen';
+  let labs = await loadLabs();
+  const syncEntry = () => { if (entry) entry.hidden = labs.length === 0; };
+  const openPopup = () => {
+    if (!labs.length || document.querySelector('.lab-popup')) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'lab-popup';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'lab-popup-title');
+    overlay.innerHTML = `<div class="lab-popup-card"><p class="eyebrow">LAB TOUR / 限額報名</p><h2 id="lab-popup-title">量子實驗室參訪開放報名！</h2><p>與中研院合作，實地參訪量子晶片製程研發平台（QC-Fab）與量子計算測試平台（QC-Test）。每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-popup-list"></div><p class="lab-popup-status" role="status"></p><button type="button" class="lab-popup-close">先不用，謝謝</button></div>`;
+    const list = overlay.querySelector('.lab-popup-list')!;
+    const status = overlay.querySelector<HTMLElement>('.lab-popup-status')!;
+    for (const e of labs) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<strong></strong><span></span>';
+      b.children[0].textContent = `${e.startsAt ? hm.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${hm.format(new Date(e.endsAt))}` : ''}`;
+      b.children[1].textContent = `剩 ${e.capacity - e.taken} 位`;
+      b.addEventListener('click', async () => {
+        if (!confirm(`報名 ${b.children[0].textContent} 這一梯？每人限一場。`)) return;
+        status.textContent = '報名中…';
+        const r = await apiRequest('/api/me/signups', token, { event: e.id }).catch(() => null);
+        const body = await r?.json().catch(() => ({})) ?? {};
+        if (!r?.ok) {
+          status.textContent = ERR[body.error] ?? '報名失敗，請重試。';
+          if (body.error === 'event_full' || body.error === 'signup_closed') { b.remove(); labs = labs.filter((x) => x.id !== e.id); syncEntry(); }
+          return;
+        }
+        status.textContent = '✓ 報名成功！地圖上會出現實驗室小島。';
+        if (entry) entry.hidden = true;
+        try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, e.id, 'quantum-lab-tour'])); } catch { /* ignore */ }
+        window.setTimeout(() => location.reload(), 1200);
+      });
+      list.append(b);
+    }
+    overlay.querySelector('.lab-popup-close')!.addEventListener('click', () => {
+      try { localStorage.setItem(SEEN, new Date().toDateString()); } catch { /* ignore */ }
+      overlay.remove();
     });
-    list.append(b);
-  }
-  overlay.querySelector('.lab-popup-close')!.addEventListener('click', () => {
-    try { localStorage.setItem(SEEN, new Date().toDateString()); } catch { /* ignore */ }
-    overlay.remove();
+    document.body.append(overlay);
+  };
+  entry?.addEventListener('click', async () => {
+    setMenuOpen(false);
+    labs = await loadLabs();
+    syncEntry();
+    if (labs.length) openPopup(); else alert('實驗室參訪各梯次都已額滿或截止報名。');
   });
-  document.body.append(overlay);
+  syncEntry();
+  window.setInterval(async () => { if (!document.hidden) { labs = await loadLabs(); syncEntry(); } }, 60_000);
+  if (!labs.length) return;
+  try { if (localStorage.getItem(SEEN) === new Date().toDateString()) return; } catch { /* ignore */ }
+  openPopup();
 })();
 
 // New announcements pop up on the phone (checked on load and every 30 s); each is shown once per device.
