@@ -1396,12 +1396,15 @@ let labBusy = false;
 let labMessage = '';
 const labRange = (e: LabEvent) => `${e.startsAt ? labTime.format(new Date(e.startsAt)) : '待公布'}${e.endsAt ? `–${labTime.format(new Date(e.endsAt))}` : ''}`;
 const labSeats = (e: LabEvent) => Math.max(0, e.capacity - e.taken);
+// Lab tours have no opening time (the game link only goes out on the day); each tour closes 15 minutes before it starts
+// (the server decides `open`, refreshed every minute).
+const labAvailable = (e: LabEvent) => labSeats(e) > 0 && e.open;
 // The super admin books like an attendee; other staff only watch the numbers.
 const labCanBook = () => isSuperAdmin() || (currentRole() === 'attendee' && !currentStaffRole());
 function labView(): 'none' | 'mine' | 'book' | 'status' {
   if (!labData || currentRole() === null) return 'none';
   if (labData.mine.length) return 'mine';
-  if (labCanBook()) return labData.events.some((e) => e.open && labSeats(e) > 0) ? 'book' : 'none';
+  if (labCanBook() && labData.events.some(labAvailable)) return 'book';
   return currentStaffRole() ? 'status' : 'none';
 }
 function labPanelHtml() {
@@ -1413,11 +1416,11 @@ function labPanelHtml() {
     return `<section class="lab-panel"><h4>你的實驗室場次</h4>${rows}<p class="map-island-detail-note">每人限一場。全程不可攝影，參訪前需簽署保密同意書。</p>${msg}</section>`;
   }
   if (view === 'book') {
-    const rows = events.filter((e) => e.open && labSeats(e) > 0).map((e) => `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
+    const rows = events.filter(labAvailable).map((e) => `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
     return `<section class="lab-panel"><h4>實驗室報名</h4><p class="map-island-detail-note">每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-slots">${rows}</div>${msg}</section>`;
   }
   if (view === 'status') {
-    const rows = events.map((e) => `<div class="lab-slot"><strong>${esc(labRange(e))}</strong><span>已報名 ${e.taken} / ${e.capacity}${labSeats(e) === 0 ? '（額滿）' : !e.open ? '（未開放／已截止）' : ''}</span></div>`).join('');
+    const rows = events.map((e) => `<div class="lab-slot"><strong>${esc(labRange(e))}</strong><span>已報名 ${e.taken} / ${e.capacity}${labSeats(e) === 0 ? '（額滿）' : !e.open ? '（已截止）' : ''}</span></div>`).join('');
     return `<section class="lab-panel"><h4>各梯次報名狀況</h4><div class="lab-slots">${rows}</div></section>`;
   }
   return '<p class="map-island-detail-note">目前沒有可報名的實驗室梯次。</p>';

@@ -33,7 +33,8 @@ type signupEvent struct {
 func (h *handler) loadSignupEvents(ctx context.Context) ([]signupEvent, error) {
 	rows, err := h.db.QueryContext(ctx, `SELECT e.id, e.kind, e.grp, e.title, e.starts_at, e.ends_at, e.place, e.capacity,
 			(SELECT count(*) FROM signups s WHERE s.event_id=e.id), e.opens_at, e.closes_at, e.note,
-			clock_timestamp() >= e.opens_at AND (e.closes_at IS NULL OR clock_timestamp() < e.closes_at)
+			CASE WHEN e.kind='lab' THEN (e.starts_at IS NULL OR clock_timestamp() < e.starts_at - interval '15 minutes')
+				ELSE clock_timestamp() >= e.opens_at AND (e.closes_at IS NULL OR clock_timestamp() < e.closes_at) END
 		FROM signup_events e ORDER BY e.position, e.id`)
 	if err != nil {
 		return nil, err
@@ -91,7 +92,8 @@ func (h *handler) signUp(ctx context.Context, user, eventID, source string, canc
 		return err
 	}
 	err = tx.QueryRowContext(ctx, `SELECT grp, kind, capacity,
-			clock_timestamp() >= opens_at AND (closes_at IS NULL OR clock_timestamp() < closes_at)
+			CASE WHEN kind='lab' THEN (starts_at IS NULL OR clock_timestamp() < starts_at - interval '15 minutes')
+				ELSE clock_timestamp() >= opens_at AND (closes_at IS NULL OR clock_timestamp() < closes_at) END
 		FROM signup_events e WHERE id=$1 FOR UPDATE`, eventID).Scan(&grp, &kind, &capacity, &open)
 	if errors.Is(err, sql.ErrNoRows) {
 		return signupFailure("event_unavailable")
