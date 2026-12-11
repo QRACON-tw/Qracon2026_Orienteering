@@ -333,3 +333,14 @@ body.map-page{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .notice-popup-list h2{margin:0 0 6px;font-size:1.35rem;font-weight:900}
 .notice-popup-list p{margin:0;line-height:1.7}
 .notice-popup-card button{min-height:48px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
+
+.map-island[hidden]{display:none!important}
+.online-game-link{margin:0 0 14px;display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;line-height:1.2}
+.lab-panel{display:grid;gap:10px;margin:12px 0}
+.lab-panel h4{margin:0;font-size:1rem}
+.lab-slots{display:grid;gap:8px}
+.lab-slot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:2px solid #111;background:#f3f3f3;color:#111;font:inherit;text-align:left}
+button.lab-slot{cursor:pointer}
+button.lab-slot:hover:not(:disabled){background:#111;color:#fff}
+button.lab-slot:disabled{cursor:wait;opacity:.6}
+.lab-panel-msg{margin:0;font-weight:700}

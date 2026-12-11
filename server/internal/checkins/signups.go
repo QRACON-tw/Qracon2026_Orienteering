@@ -281,6 +281,10 @@ func (h *handler) siteSignup(w http.ResponseWriter, r *http.Request) {
 func (h *handler) mySignups(w http.ResponseWriter, r *http.Request) {
 	user, _ := auth.SessionIdentity(r)
 	if r.Method == http.MethodPost {
+		if principal, _ := auth.PrincipalFromRequest(r); principal.Role == "admin" && !principal.Super {
+			failure(w, http.StatusForbidden, "forbidden")
+			return
+		}
 		var in struct {
 			Event  string `json:"event"`
 			Cancel bool   `json:"cancel"`

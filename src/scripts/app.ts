@@ -241,6 +241,7 @@ function renderMapIslandDetail(island: MapIsland) {
   const allEntries = [...agendaData.entries, ...testAgendaEntries] as AgendaEntry[];
   const agendaEntry = island.agendaId ? allEntries.find((entry) => entry.id === island.agendaId) : undefined;
   const art = `<img class="map-island-detail-art" src="${esc(imageUrl)}" alt="" />`;
+  if (island.kind === 'lab') return `<article class="map-island-detail">${art}<p class="eyebrow">LAB / QRACON 2026</p><h3>${esc(island.title)}</h3>${labPanelHtml()}</article>`;
   // 量子邏輯閘 is its own game page (qgate service); progress and QXP follow the orienteering account.
   const playLink = island.id === 'game-logic-gates' ? `<a class="auth-submit online-game-link" href="${import.meta.env.BASE_URL}games/logic-gates/">進入遊戲 →</a>` : '';
   const participation = playLink + participationBlock('參與紀錄', island.participation, island.kind === 'talk' ? 'talk' : 'other', island.agendaId ?? '');
@@ -248,9 +249,7 @@ function renderMapIslandDetail(island: MapIsland) {
     const related = (islandRelated[island.id] ?? []).map((id) => allEntries.find((entry) => entry.id === id)).filter((entry): entry is AgendaEntry => !!entry);
     return `<article class="map-island-detail has-agenda">${art}${agendaDetailHtml(agendaEntry, agenda, { participationHtml: participation, related })}</article>`;
   }
-  const description = island.kind === 'lab'
-    ? '此為共用實驗室島。每位參加者最多參加一場實驗室參訪；島嶼只會顯示給已登記者。'
-    : island.kind === 'game'
+  const description = island.kind === 'game'
       ? '這是一座獨立遊戲島，參與紀錄會與其他遊戲分開顯示。'
       : island.kind === 'workshop'
         ? '工作坊場次與參與紀錄來源待主辦單位確認。'
@@ -268,7 +267,8 @@ function mapIslandButton(island: MapIsland) {
   const image3d = `${import.meta.env.BASE_URL}${island.image3d}`;
   return `<button class="map-island" type="button" data-map-island-id="${esc(island.id)}" data-kind="${island.kind}" data-u="${island.u}" data-v="${island.v}" data-size="${island.size}" data-participation="${island.participation}" data-image2d="${esc(image2d)}" data-image3d="${esc(image3d)}"${island.ordinal ? ` data-ordinal="${esc(island.ordinal)}"` : ''}${island.agendaId ? ` data-agenda-id="${esc(island.agendaId)}"` : ''} aria-label="${esc(ariaLabel)}"><img class="map-island-art" src="${esc(image2d)}" alt="" draggable="false" /><span class="map-island-status" aria-hidden="true">${state.icon}</span>${number}</button>`;
 }
-const visibleMapIslands = mapIslands.filter((island) => !island.registrationGroup || isRegisteredFor(island.registrationGroup));
+// The lab island is shown to everyone it concerns (own session / booking / staff status view); syncLabIsland() decides.
+const visibleMapIslands = mapIslands.filter((island) => !island.registrationGroup || island.id === 'lab' || isRegisteredFor(island.registrationGroup));
 let agendaReturnId: string | null = null;
 let mapIslandReturn: MapIsland | null = null;
 function renderAgenda() {
@@ -1386,6 +1386,88 @@ mapIslandButtons.forEach((button) => {
   else art?.addEventListener('load', placeIslandsFlat, { once: true });
 });
 window.addEventListener('resize', placeIslandsFlat, { passive: true });
+
+// --- Lab island: shows the person's own tour, a booking list, or (for staff) each tour's sign-up status ---
+type LabEvent = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; place: string; capacity: number; taken: number; note: string; open: boolean };
+const labTime = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
+const LAB_ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。', forbidden: '這個帳號不能報名。' };
+let labData: { events: LabEvent[]; mine: string[] } | null = null;
+let labBusy = false;
+let labMessage = '';
+const labRange = (e: LabEvent) => `${e.startsAt ? labTime.format(new Date(e.startsAt)) : '待公布'}${e.endsAt ? `–${labTime.format(new Date(e.endsAt))}` : ''}`;
+const labSeats = (e: LabEvent) => Math.max(0, e.capacity - e.taken);
+// The super admin books like an attendee; other staff only watch the numbers.
+const labCanBook = () => isSuperAdmin() || (currentRole() === 'attendee' && !currentStaffRole());
+function labView(): 'none' | 'mine' | 'book' | 'status' {
+  if (!labData || currentRole() === null) return 'none';
+  if (labData.mine.length) return 'mine';
+  if (labCanBook()) return labData.events.some((e) => e.open && labSeats(e) > 0) ? 'book' : 'none';
+  return currentStaffRole() ? 'status' : 'none';
+}
+function labPanelHtml() {
+  const view = labView();
+  const events = labData?.events ?? [];
+  const msg = labMessage ? `<p class="lab-panel-msg" role="status">${esc(labMessage)}</p>` : '';
+  if (view === 'mine') {
+    const rows = events.filter((e) => labData!.mine.includes(e.id)).map((e) => `<div class="lab-slot"><strong>${esc(labRange(e))}</strong><span>${esc(e.place || '地點待公布')}</span></div>`).join('');
+    return `<section class="lab-panel"><h4>你的實驗室場次</h4>${rows}<p class="map-island-detail-note">每人限一場。全程不可攝影，參訪前需簽署保密同意書。</p>${msg}</section>`;
+  }
+  if (view === 'book') {
+    const rows = events.filter((e) => e.open && labSeats(e) > 0).map((e) => `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
+    return `<section class="lab-panel"><h4>實驗室報名</h4><p class="map-island-detail-note">每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-slots">${rows}</div>${msg}</section>`;
+  }
+  if (view === 'status') {
+    const rows = events.map((e) => `<div class="lab-slot"><strong>${esc(labRange(e))}</strong><span>已報名 ${e.taken} / ${e.capacity}${labSeats(e) === 0 ? '（額滿）' : !e.open ? '（未開放／已截止）' : ''}</span></div>`).join('');
+    return `<section class="lab-panel"><h4>各梯次報名狀況</h4><div class="lab-slots">${rows}</div></section>`;
+  }
+  return '<p class="map-island-detail-note">目前沒有可報名的實驗室梯次。</p>';
+}
+function syncLabIsland() {
+  const button = mapIslandHost.querySelector<HTMLButtonElement>('[data-map-island-id="lab"]');
+  if (button) button.hidden = labView() === 'none';
+}
+function rerenderLab() {
+  if (dialog.open && mapIslandReturn?.id === 'lab' && content.querySelector('.map-island-detail')) content.innerHTML = renderMapIslandDetail(mapIslandReturn);
+}
+async function refreshLab() {
+  const token = readSessionToken();
+  if (!token) { labData = null; syncLabIsland(); return; }
+  for (let i = 0; i < 30 && currentRole() === null; i++) await new Promise((resolve) => setTimeout(resolve, 500));
+  try {
+    const [eventsRes, mineRes] = await Promise.all([apiRequest('/api/signup/events'), apiRequest('/api/me/signups', token)]);
+    if (!eventsRes.ok || !mineRes.ok) return;
+    const events = (await eventsRes.json() as LabEvent[]).filter((e) => e.kind === 'lab');
+    const mine = (await mineRes.json() as { event: string; group: string }[]).filter((m) => m.group === 'quantum-lab-tour').map((m) => m.event);
+    labData = { events, mine };
+  } catch { return; }
+  syncLabIsland();
+  rerenderLab();
+}
+mapIslandHost.querySelector<HTMLButtonElement>('[data-map-island-id="lab"]')?.setAttribute('hidden', '');
+content.addEventListener('click', async (event) => {
+  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-lab-book]') : null;
+  const token = readSessionToken();
+  if (!button || !token || labBusy) return;
+  const target = labData?.events.find((e) => e.id === button.dataset.labBook);
+  if (!target || !confirm(`報名 ${labRange(target)} 這一梯？每人限一場。`)) return;
+  labBusy = true; labMessage = '報名中…'; rerenderLab();
+  const response = await apiRequest('/api/me/signups', token, { event: target.id }).catch(() => null);
+  const body = await response?.json().catch(() => ({})) ?? {};
+  labBusy = false;
+  if (!response?.ok) {
+    labMessage = LAB_ERR[body.error] ?? '報名失敗，請重試。';
+    await refreshLab();
+    rerenderLab();
+    return;
+  }
+  labMessage = '✓ 報名成功！';
+  try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, target.id, 'quantum-lab-tour'])); } catch { /* ignore */ }
+  await refreshLab();
+  rerenderLab();
+  window.setTimeout(() => location.reload(), 1500);
+});
+void refreshLab();
+window.setInterval(() => { if (!document.hidden) void refreshLab(); }, 60_000);
 let mapRotationPromise: Promise<import('./map-rotation').MapRotationController> | undefined;
 mapIslandHost.addEventListener('click', (event) => {
   const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.map-island') : null;
@@ -1399,6 +1481,7 @@ mapIslandHost.addEventListener('click', (event) => {
   show(island.title, button);
   mapIslandReturn = island;
   content.innerHTML = renderMapIslandDetail(island);
+  if (island.kind === 'lab') { labMessage = ''; void refreshLab(); }
   void refreshActivity().then(() => {
     if (dialog.open && mapIslandReturn === island && content.querySelector('.map-island-detail')) content.innerHTML = renderMapIslandDetail(island);
   });
@@ -1850,7 +1933,7 @@ void (async () => {
   const ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。' };
   const SEEN = 'qracon.labpopup.seen';
   let labs = await loadLabs();
-  const syncEntry = () => { if (entry) entry.hidden = labs.length === 0; };
+  const syncEntry = () => { if (entry) entry.hidden = true; }; // booking now lives on the lab island
   const openPopup = () => {
     if (!labs.length || document.querySelector('.lab-popup')) return;
     const overlay = document.createElement('div');

@@ -111,7 +111,8 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("POST /api/signup/verify", nil, h.siteVerify)
 	register("POST /api/signup/workshop", nil, h.siteSignup)
 	register("GET /api/me/signups", []string{"attendee", "worker", "admin"}, h.mySignups)
-	register("POST /api/me/signups", attendee, h.mySignups)
+	// Attendees book for themselves; the super admin may too (other admins only view).
+	register("POST /api/me/signups", []string{"attendee", "admin"}, h.mySignups)
 	register("GET /api/admin/signups", []string{"admin"}, h.adminSignups)
 	register("POST /api/admin/signups", []string{"admin"}, h.adminSignupChange)
 	register("POST /api/admin/signup-events/{id}", []string{"admin"}, h.adminSignupEvent)
