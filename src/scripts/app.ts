@@ -1416,10 +1416,16 @@ function labPanelHtml() {
     const rows = events.filter((e) => labData!.mine.includes(e.id)).map((e) => `<div class="lab-slot"><strong>${esc(labRange(e))}</strong><span>${esc(e.place || '地點待公布')}</span></div>`).join('');
     return `<section class="lab-panel"><h4>你的實驗室場次</h4>${rows}<p class="map-island-detail-note">每人限一場。全程不可攝影，參訪前需簽署保密同意書。</p>${msg}</section>`;
   }
+  if (view === 'book' && labConfirm) {
+    const picked = events.find((e) => e.id === labConfirm);
+    if (picked) {
+      const day = picked.startsAt ? new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Taipei' }).format(new Date(picked.startsAt)) : '';
+      const fact = (k: string, v: string) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+      return `<section class="lab-panel lab-confirm" aria-labelledby="lab-confirm-title"><p class="eyebrow">CONFIRM / 確認報名</p><h4 id="lab-confirm-title">確認這一梯？</h4><div class="lab-ticket"><strong class="lab-ticket-time">${esc(labRange(picked))}</strong><dl>${day ? fact('日期', day) : ''}${fact('地點', picked.place || 'QC-Fab 和 QC-Test')}${fact('名額', `剩 ${labSeats(picked)} 位`)}</dl></div><ul class="lab-rules"><li>每人限報名一場</li><li>全程不可攝影</li><li>參訪前需簽署保密同意書</li></ul>${msg}<div class="lab-confirm-actions"><button type="button" class="auth-submit" data-lab-yes${labBusy ? ' disabled' : ''}>${labBusy ? '送出中…' : '確認報名'}</button><button type="button" class="lab-link" data-lab-no${labBusy ? ' disabled' : ''}>換一梯</button></div></section>`;
+    }
+  }
   if (view === 'book') {
-    const rows = events.filter(labAvailable).map((e) => e.id === labConfirm
-      ? `<div class="lab-slot lab-slot-confirm"><div><strong>${esc(labRange(e))}</strong><span>確認報名這一梯？每人限一場。</span></div><div class="lab-confirm-actions"><button type="button" class="lab-link" data-lab-no${labBusy ? ' disabled' : ''}>取消</button><button type="button" class="auth-submit" data-lab-yes${labBusy ? ' disabled' : ''}>確認報名</button></div></div>`
-      : `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
+    const rows = events.filter(labAvailable).map((e) => `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
     return `<section class="lab-panel"><h4>實驗室報名</h4><p class="map-island-detail-note">每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-slots">${rows}</div>${msg}</section>`;
   }
   if (view === 'status') {

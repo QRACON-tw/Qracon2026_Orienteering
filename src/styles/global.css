@@ -332,4 +332,9 @@ button.lab-slot{cursor:pointer}
 button.lab-slot:hover:not(:disabled){background:#111;color:#fff}
 button.lab-slot:disabled{cursor:wait;opacity:.6}
 .lab-panel-msg{margin:0;font-weight:700}
-.lab-slot-confirm{flex-wrap:wrap;background:#fff}.lab-slot-confirm>div:first-child{display:grid;gap:2px}.lab-confirm-actions{display:flex;gap:8px;margin-left:auto}.lab-confirm-actions .auth-submit{min-height:44px;padding:8px 14px}
+.lab-ticket{display:grid;gap:10px;padding:16px;border:2px solid #111;background:#fff;box-shadow:4px 4px 0 #111}
+.lab-ticket-time{font-size:1.9rem;line-height:1.1;letter-spacing:.01em}
+.lab-ticket dl{display:grid;gap:6px;margin:0;padding-top:10px;border-top:2px dashed #111}
+.lab-ticket dl div{display:flex;justify-content:space-between;gap:12px}.lab-ticket dt{color:#555;font-weight:700}.lab-ticket dd{margin:0;font-weight:900;text-align:right}
+.lab-rules{margin:0;padding:0 0 0 1.2em;display:grid;gap:4px;font-size:.9rem}
+.lab-confirm-actions{display:grid;gap:8px}.lab-confirm-actions .auth-submit,.lab-confirm-actions .lab-link{width:100%;justify-self:stretch;text-align:center}
