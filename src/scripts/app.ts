@@ -1393,6 +1393,7 @@ const labTime = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-d
 const LAB_ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。', forbidden: '這個帳號不能報名。' };
 let labData: { events: LabEvent[]; mine: string[] } | null = null;
 let labBusy = false;
+let labConfirm: string | null = null; // tour waiting for the in-panel "確認報名" step
 let labMessage = '';
 const labRange = (e: LabEvent) => `${e.startsAt ? labTime.format(new Date(e.startsAt)) : '待公布'}${e.endsAt ? `–${labTime.format(new Date(e.endsAt))}` : ''}`;
 const labSeats = (e: LabEvent) => Math.max(0, e.capacity - e.taken);
@@ -1416,7 +1417,9 @@ function labPanelHtml() {
     return `<section class="lab-panel"><h4>你的實驗室場次</h4>${rows}<p class="map-island-detail-note">每人限一場。全程不可攝影，參訪前需簽署保密同意書。</p>${msg}</section>`;
   }
   if (view === 'book') {
-    const rows = events.filter(labAvailable).map((e) => `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
+    const rows = events.filter(labAvailable).map((e) => e.id === labConfirm
+      ? `<div class="lab-slot lab-slot-confirm"><div><strong>${esc(labRange(e))}</strong><span>確認報名這一梯？每人限一場。</span></div><div class="lab-confirm-actions"><button type="button" class="lab-link" data-lab-no${labBusy ? ' disabled' : ''}>取消</button><button type="button" class="auth-submit" data-lab-yes${labBusy ? ' disabled' : ''}>確認報名</button></div></div>`
+      : `<button type="button" class="lab-slot" data-lab-book="${esc(e.id)}"${labBusy ? ' disabled' : ''}><strong>${esc(labRange(e))}</strong><span>剩 ${labSeats(e)} 位</span></button>`).join('');
     return `<section class="lab-panel"><h4>實驗室報名</h4><p class="map-island-detail-note">每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-slots">${rows}</div>${msg}</section>`;
   }
   if (view === 'status') {
@@ -1448,15 +1451,18 @@ async function refreshLab() {
 }
 mapIslandHost.querySelector<HTMLButtonElement>('[data-map-island-id="lab"]')?.setAttribute('hidden', '');
 content.addEventListener('click', async (event) => {
-  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-lab-book]') : null;
+  const target = event.target instanceof Element ? event.target : null;
   const token = readSessionToken();
-  if (!button || !token || labBusy) return;
-  const target = labData?.events.find((e) => e.id === button.dataset.labBook);
-  if (!target || !confirm(`報名 ${labRange(target)} 這一梯？每人限一場。`)) return;
+  if (!target || !token || labBusy) return;
+  const pick = target.closest<HTMLButtonElement>('[data-lab-book]');
+  if (pick) { labConfirm = pick.dataset.labBook ?? null; labMessage = ''; rerenderLab(); return; }
+  if (target.closest('[data-lab-no]')) { labConfirm = null; rerenderLab(); return; }
+  if (!target.closest('[data-lab-yes]') || !labConfirm) return;
+  const eventId = labConfirm;
   labBusy = true; labMessage = '報名中…'; rerenderLab();
-  const response = await apiRequest('/api/me/signups', token, { event: target.id }).catch(() => null);
+  const response = await apiRequest('/api/me/signups', token, { event: eventId }).catch(() => null);
   const body = await response?.json().catch(() => ({})) ?? {};
-  labBusy = false;
+  labBusy = false; labConfirm = null;
   if (!response?.ok) {
     labMessage = LAB_ERR[body.error] ?? '報名失敗，請重試。';
     await refreshLab();
@@ -1464,7 +1470,7 @@ content.addEventListener('click', async (event) => {
     return;
   }
   labMessage = '✓ 報名成功！';
-  try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, target.id, 'quantum-lab-tour'])); } catch { /* ignore */ }
+  try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, eventId, 'quantum-lab-tour'])); } catch { /* ignore */ }
   await refreshLab();
   rerenderLab();
   window.setTimeout(() => location.reload(), 1500);
@@ -1484,7 +1490,7 @@ mapIslandHost.addEventListener('click', (event) => {
   show(island.title, button);
   mapIslandReturn = island;
   content.innerHTML = renderMapIslandDetail(island);
-  if (island.kind === 'lab') { labMessage = ''; void refreshLab(); }
+  if (island.kind === 'lab') { labMessage = ''; labConfirm = null; void refreshLab(); }
   void refreshActivity().then(() => {
     if (dialog.open && mapIslandReturn === island && content.querySelector('.map-island-detail')) content.innerHTML = renderMapIslandDetail(island);
   });
@@ -1900,7 +1906,7 @@ function roleTag() {
   return label ? `<span class="staff-role-chip">${label}</span>` : '';
 }
 
-// Sign-ups: sync the cache (reload when it changes) and, on the day, invite attendees to book a lab tour.
+// Sign-ups: keep the cached bookings in sync (reload when they change). Booking itself happens on the lab island.
 void (async () => {
   const token = readSessionToken();
   if (!token) {
@@ -1908,7 +1914,6 @@ void (async () => {
     return;
   }
   type Mine = { event: string; group: string };
-  type SignupEvent = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; capacity: number; taken: number; open: boolean };
   let mine: Mine[] = [];
   try {
     const r = await apiRequest('/api/me/signups', token);
@@ -1921,72 +1926,6 @@ void (async () => {
     location.reload();
     return;
   }
-  for (let i = 0; i < 30 && currentRole() === null; i++) await new Promise((resolve) => setTimeout(resolve, 500));
-  if (currentRole() !== 'attendee' || mine.some((m) => m.group === 'quantum-lab-tour')) return;
-  // Signed-in attendees without a tour get a menu entry (and a once-a-day popup) while any tour still has seats;
-  // full tours are left out, and the entry disappears once every tour is full or closed (rechecked every minute).
-  const entry = document.querySelector<HTMLButtonElement>('[data-lab-entry]');
-  const loadLabs = async (): Promise<SignupEvent[]> => {
-    try {
-      const events = await (await apiRequest('/api/signup/events')).json() as SignupEvent[];
-      return events.filter((e) => e.kind === 'lab' && e.open && e.capacity - e.taken > 0);
-    } catch { return []; }
-  };
-  const hm = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
-  const ERR: Record<string, string> = { event_full: '這梯次額滿了，換一梯吧。', already_in_group: '你已經報名其他梯次。', signup_closed: '這梯次已截止報名。' };
-  const SEEN = 'qracon.labpopup.seen';
-  let labs = await loadLabs();
-  const syncEntry = () => { if (entry) entry.hidden = true; }; // booking now lives on the lab island
-  const openPopup = () => {
-    if (!labs.length || document.querySelector('.lab-popup')) return;
-    const overlay = document.createElement('div');
-    overlay.className = 'lab-popup';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 'lab-popup-title');
-    overlay.innerHTML = `<div class="lab-popup-card"><p class="eyebrow">LAB TOUR / 限額報名</p><h2 id="lab-popup-title">量子實驗室參訪開放報名！</h2><p>與中研院合作，實地參訪量子晶片製程研發平台（QC-Fab）與量子計算測試平台（QC-Test）。每梯 20 分鐘、20 人，<strong>每人限一場</strong>。全程不可攝影，參訪前需簽署保密同意書。</p><div class="lab-popup-list"></div><p class="lab-popup-status" role="status"></p><button type="button" class="lab-popup-close">先不用，謝謝</button></div>`;
-    const list = overlay.querySelector('.lab-popup-list')!;
-    const status = overlay.querySelector<HTMLElement>('.lab-popup-status')!;
-    for (const e of labs) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.innerHTML = '<strong></strong><span></span>';
-      b.children[0].textContent = `${e.startsAt ? hm.format(new Date(e.startsAt)) : ''}${e.endsAt ? `–${hm.format(new Date(e.endsAt))}` : ''}`;
-      b.children[1].textContent = `剩 ${e.capacity - e.taken} 位`;
-      b.addEventListener('click', async () => {
-        if (!confirm(`報名 ${b.children[0].textContent} 這一梯？每人限一場。`)) return;
-        status.textContent = '報名中…';
-        const r = await apiRequest('/api/me/signups', token, { event: e.id }).catch(() => null);
-        const body = await r?.json().catch(() => ({})) ?? {};
-        if (!r?.ok) {
-          status.textContent = ERR[body.error] ?? '報名失敗，請重試。';
-          if (body.error === 'event_full' || body.error === 'signup_closed') { b.remove(); labs = labs.filter((x) => x.id !== e.id); syncEntry(); }
-          return;
-        }
-        status.textContent = '✓ 報名成功！地圖上會出現實驗室小島。';
-        if (entry) entry.hidden = true;
-        try { localStorage.setItem(SIGNUP_CACHE_KEY, JSON.stringify([...registeredSet, e.id, 'quantum-lab-tour'])); } catch { /* ignore */ }
-        window.setTimeout(() => location.reload(), 1200);
-      });
-      list.append(b);
-    }
-    overlay.querySelector('.lab-popup-close')!.addEventListener('click', () => {
-      try { localStorage.setItem(SEEN, new Date().toDateString()); } catch { /* ignore */ }
-      overlay.remove();
-    });
-    document.body.append(overlay);
-  };
-  entry?.addEventListener('click', async () => {
-    setMenuOpen(false);
-    labs = await loadLabs();
-    syncEntry();
-    if (labs.length) openPopup(); else alert('實驗室參訪各梯次都已額滿或截止報名。');
-  });
-  syncEntry();
-  window.setInterval(async () => { if (!document.hidden) { labs = await loadLabs(); syncEntry(); } }, 60_000);
-  if (!labs.length) return;
-  try { if (localStorage.getItem(SEEN) === new Date().toDateString()) return; } catch { /* ignore */ }
-  openPopup();
 })();
 
 // New announcements pop up on the phone (checked on load and every 30 s); each is shown once per device.
@@ -1995,7 +1934,7 @@ void (() => {
   const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); } catch { return []; } };
   const check = async () => {
     const token = readSessionToken();
-    if (!token || document.hidden || document.querySelector('.notice-popup, .nickname-gate, .lottery-win, .lab-popup')) return;
+    if (!token || document.hidden || document.querySelector('.notice-popup, .nickname-gate, .lottery-win')) return;
     let items: { id: string; title: string; bodyMarkdown: string; isPinned: boolean }[] = [];
     try { const r = await apiRequest('/api/announcements', token); if (!r.ok) return; items = await r.json(); } catch { return; }
     const seen = readSeen();

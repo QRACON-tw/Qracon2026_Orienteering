@@ -304,18 +304,6 @@ body.map-page{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .staff-facts dt{font-weight:900}
 .staff-facts dd{margin:0;word-break:break-all}
 .staff-profile p.staff-role-chip{color:#fff!important;font-size:.85rem}.staff-profile .profile-identity{border-bottom:0}
-.lab-popup{position:fixed;inset:0;z-index:1050;display:grid;place-items:center;padding:16px;background:rgb(0 0 0/.75)}
-.lab-popup-card{width:min(420px,100%);display:grid;gap:12px;padding:24px 20px;background:#fff;border:3px solid #111;box-shadow:8px 8px 0 #111}
-.lab-popup-card h2{margin:0;font-size:1.6rem;font-weight:900}
-.lab-popup-card p{margin:0;line-height:1.7}
-.lab-popup-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lab-popup-list button{display:grid;gap:2px;padding:12px 8px;border:2px solid #111;background:#fff;font:inherit;text-align:center}
-.lab-popup-list button strong{font-size:1.1rem}
-.lab-popup-list button span{font-size:.8rem;color:#555}
-.lab-popup-list button:disabled{opacity:.4}
-.lab-popup-status{font-weight:900}
-.lab-popup-status:empty{display:none}
-.lab-popup-close{min-height:44px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
 .unbound-card{display:grid;gap:14px;max-width:440px;margin:40px auto;padding:26px 22px;background:#fff;border:3px solid #111;box-shadow:8px 8px 0 #111}
 .unbound-card h1{margin:0;font-size:1.7rem;font-weight:900}
 .unbound-card p{margin:0;line-height:1.7}
@@ -344,3 +332,4 @@ button.lab-slot{cursor:pointer}
 button.lab-slot:hover:not(:disabled){background:#111;color:#fff}
 button.lab-slot:disabled{cursor:wait;opacity:.6}
 .lab-panel-msg{margin:0;font-weight:700}
+.lab-slot-confirm{flex-wrap:wrap;background:#fff}.lab-slot-confirm>div:first-child{display:grid;gap:2px}.lab-confirm-actions{display:flex;gap:8px;margin-left:auto}.lab-confirm-actions .auth-submit{min-height:44px;padding:8px 14px}
