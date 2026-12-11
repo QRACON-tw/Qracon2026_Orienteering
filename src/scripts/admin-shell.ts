@@ -1,5 +1,5 @@
 // Desktop admin shell: left navigation + one section at a time. Phones get a trimmed view (display console only).
-import qrcode from 'qrcode-generator';
+import { artQrSvg } from './qr-art';
 import { base, readToken, request } from './checkin-api';
 
 const feature = document.querySelector<HTMLElement>('[data-feature-panel]');
@@ -176,30 +176,10 @@ if (feature && nav && consolePanel) {
   try { qrBatch = JSON.parse(localStorage.getItem(QR_BATCH_KEY) ?? '[]'); } catch { qrBatch = []; }
   qrReprint.hidden = !qrBatch.length;
   const cardUrl = (serial: string) => new URL(`${base}b/?c=${encodeURIComponent(serial)}`, location.origin).href;
-  function printQrCards(serials: string[]) {
-    document.querySelector('.qr-sheet')?.remove();
-    const sheet = document.createElement('section');
-    sheet.className = 'qr-sheet';
-    sheet.setAttribute('aria-hidden', 'true');
-    serials.forEach((serial, i) => {
-      const code = qrcode(0, 'M');
-      code.addData(cardUrl(serial));
-      code.make();
-      const card = document.createElement('article');
-      card.className = 'qr-card';
-      card.innerHTML = '<p class="qr-card-brand"></p><div class="qr-card-art"></div><p class="qr-card-serial"></p><p class="qr-card-note"></p>';
-      card.querySelector('.qr-card-brand')!.textContent = `QRACON 2026・NO. ${String(i + 1).padStart(2, '0')}`;
-      card.querySelector('.qr-card-art')!.innerHTML = code.createSvgTag({ scalable: true, margin: 1 });
-      card.querySelector('.qr-card-serial')!.textContent = `${serial.slice(0, 5)}-${serial.slice(5)}`;
-      card.querySelector('.qr-card-note')!.textContent = '掃描此 QR Code 登入大地遊戲';
-      sheet.append(card);
-    });
-    document.body.append(sheet);
-    document.body.classList.add('is-printing-qr');
-    const done = () => { document.body.classList.remove('is-printing-qr'); sheet.remove(); window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done);
-    window.print();
-  }
+  const badgeTiles = (serials: string[]) => serials.map((serial) => qrTile('badge', {
+    url: cardUrl(serial), label: `帳號 QR Code ${serial}`, serial: `${serial.slice(0, 5)}-${serial.slice(5)}`,
+  }));
+  const printQrCards = (serials: string[]) => printTiles(badgeTiles(serials), 'qr-sheet-badges');
   qrGenerate.addEventListener('click', async () => {
     const count = Number(qrCount.value);
     if (!Number.isInteger(count) || count < 1 || count > 200) { qrStatus.textContent = '張數請填 1 到 200。'; return; }
@@ -223,7 +203,42 @@ if (feature && nav && consolePanel) {
       qrGenerate.disabled = false;
     }
   });
-  qrReprint.addEventListener('click', () => { if (qrBatch.length) printQrCards(qrBatch); });
+  qrReprint.addEventListener('click', () => { if (qrBatch.length) void printQrCards(qrBatch); });
+
+  // 海報 QR: one designed QR per poster (15), using each poster's first active tag (missing ones are created).
+  const posterStatus = cPanel.querySelector<HTMLElement>('[data-poster-status]')!;
+  const posterButton = cPanel.querySelector<HTMLButtonElement>('[data-poster-print]')!;
+  posterButton.addEventListener('click', async () => {
+    posterButton.disabled = true;
+    posterStatus.textContent = '讀取海報標籤…';
+    try {
+      const list = await request('/api/admin/poster-tags', readToken());
+      if (list.status === 401 || list.status === 403) { posterStatus.textContent = '需要管理員帳號。'; return; }
+      if (!list.ok) throw new Error('tags');
+      const tags = await list.json() as { posterId: string; serial: string }[];
+      const serialOf = new Map<string, string>();
+      for (const tag of tags) if (!serialOf.has(tag.posterId)) serialOf.set(tag.posterId, tag.serial);
+      let created = 0;
+      for (let i = 1; i <= 15; i++) {
+        const id = String(i).padStart(2, '0');
+        if (serialOf.has(id)) continue;
+        const r = await request(`/api/admin/poster-tags/${id}`, readToken(), {});
+        if (!r.ok) throw new Error('create');
+        serialOf.set(id, (await r.json() as { serial: string }).serial);
+        created++;
+      }
+      const tiles = [...serialOf.keys()].sort().map((id) => qrTile('poster', {
+        url: new URL(`${base}p/?t=${encodeURIComponent(serialOf.get(id)!)}`, location.origin).href,
+        top: `POSTER ${id}`, bottom: '掃描蒐集 +10 QXP', label: `海報 ${id} QR Code`,
+      }));
+      posterStatus.textContent = `已準備 ${tiles.length} 張海報 QR${created ? `（新開 ${created} 張標籤）` : ''}。若沒有跳出列印視窗，請再按一次。`;
+      await printTiles(tiles, 'qr-sheet-posters');
+    } catch {
+      posterStatus.textContent = '產生失敗，請重試。';
+    } finally {
+      posterButton.disabled = false;
+    }
+  });
 
   // 參加者總表
   const pPanel = document.querySelector<HTMLElement>('[data-participants-panel]')!;
@@ -346,6 +361,44 @@ if (feature && nav && consolePanel) {
       return { p, tag, id: p.kktixId && /^\d+$/.test(p.kktixId) ? `${p.kktixId}${tag}` : p.account };
     });
   }
+  // Designed QR tiles (frame art + custom QR + labels), shared by the walk-in dialog and the printed sheets.
+  const CAT_LOGO = `${base}brand/schrodinger-cat-leaping.webp`;
+  const FRAME_ART = `${base}brand/qr-frame.webp`;
+  type TileKind = 'badge' | 'poster' | 'dialog';
+  type TileInfo = { url: string; label: string; top?: string; bottom?: string; no?: string; serial?: string };
+  const img = (cls: string, src: string) => { const el = document.createElement('img'); el.className = cls; el.src = src; el.alt = ''; return el; };
+  const para = (cls: string, text: string) => { const el = document.createElement('p'); el.className = cls; el.textContent = text; return el; };
+  function qrTile(kind: TileKind, o: TileInfo) {
+    const tile = document.createElement('article');
+    tile.className = `qr-tile qr-tile-${kind}`;
+    const code = document.createElement('div');
+    code.className = 'qr-tile-code';
+    code.innerHTML = artQrSvg(o.url, { logo: CAT_LOGO, label: o.label });
+    if (kind === 'badge') {
+      // QR-only piece for the attendee's existing 2 × 3.5 in badge: 46 × 46 mm cell (42 mm art centred, 2 mm margin).
+      const art = document.createElement('div');
+      art.className = 'qr-badge-art';
+      art.append(img('qr-tile-frame', FRAME_ART), code);
+      tile.append(art, para('qr-badge-serial', o.serial ?? ''));
+    } else {
+      tile.append(img('qr-tile-frame', FRAME_ART), para('qr-tile-top', o.top ?? ''), code, para('qr-tile-bottom', o.bottom ?? ''));
+    }
+    return tile;
+  }
+  async function printTiles(tiles: HTMLElement[], sheetClass: string) {
+    document.querySelector('.qr-sheet')?.remove();
+    const sheet = document.createElement('section');
+    sheet.className = `qr-sheet ${sheetClass}`;
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.append(...tiles);
+    document.body.append(sheet);
+    // Printing starts the moment print() is called, so the frame art and centre badge must be decoded first.
+    await Promise.all([FRAME_ART, CAT_LOGO].map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => undefined); }));
+    document.body.classList.add('is-printing-qr');
+    const done = () => { document.body.classList.remove('is-printing-qr'); sheet.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
   // QR for hand-added attendees: the reception phone scans it (same flow as a KKTIX ticket), then taps the NTAG.
   let qrDialog: HTMLDialogElement | null = null;
   function showQr(info: { name: string; account: string; qr: string; ticketType?: string }) {
@@ -356,20 +409,12 @@ if (feature && nav && consolePanel) {
       qrDialog.addEventListener('click', (e) => { if (e.target === qrDialog) qrDialog!.close(); });
       document.body.append(qrDialog);
     }
-    const code = qrcode(0, 'M');
-    code.addData(info.qr);
-    code.make();
     const box = document.createElement('div');
     box.className = 'qr-dialog-body';
     const head = document.createElement('div');
-    head.innerHTML = '<p class="eyebrow">報到綁卡 QR Code</p><h3 id="qr-dialog-title"></h3><p class="qr-dialog-meta"></p>';
+    head.innerHTML = '<p class="eyebrow">報到綁卡 QR Code</p><h3 id="qr-dialog-title"></h3>';
     head.querySelector('h3')!.textContent = info.name;
-    head.querySelector('.qr-dialog-meta')!.textContent = `帳號 ${info.account}${info.ticketType ? `・${info.ticketType}` : ''}`;
-    const art = document.createElement('div');
-    art.className = 'qr-dialog-art';
-    art.setAttribute('role', 'img');
-    art.setAttribute('aria-label', `${info.name} 的報到 QR Code`);
-    art.innerHTML = code.createSvgTag({ scalable: true, margin: 2 });
+    const art = qrTile('dialog', { url: info.qr, top: info.account, bottom: info.ticketType || '現場加入', label: `${info.name} 的報到 QR Code` });
     const hint = document.createElement('p');
     hint.className = 'qr-dialog-hint';
     hint.textContent = '用手機「報到綁卡」掃描這個 QR Code，確認姓名後再感應吊牌。';

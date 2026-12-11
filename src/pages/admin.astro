@@ -252,15 +252,49 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         <section class="admin-feature" data-cards-panel data-admin-section="cards" aria-labelledby="cards-title" hidden>
           <h2 id="cards-title">吊牌卡號</h2>
           <p>管理已產生的吊牌：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。開新卡與寫卡請用手機的「報到綁卡」；海報標籤請用手機的「海報標籤」。</p>
-          <div class="qr-print" data-qr-print>
-            <h3>帳號 QR 卡（現場購票用）</h3>
-            <p>一次產生一批全新的卡號，排成可列印的 QR 卡（A4 每頁 12 張，沿虛線裁切）。發給現場購票的人當登入與計分憑證，用法跟吊牌一樣：報到時先掃他的 QR Code，再掃這張卡的 QR Code 完成綁定；之後各關卡掃這張卡即可，參加者自己用手機掃也能登入。<strong>只有總管理員可以產生。</strong></p>
-            <div class="admin-actions">
-              <label>張數<input type="number" min="1" max="200" value="20" data-qr-count inputmode="numeric" /></label>
-              <button class="admin-action" type="button" data-qr-generate>產生並列印</button>
-              <button class="admin-secondary" type="button" data-qr-reprint hidden>重印上一批</button>
-            </div>
-            <p class="admin-feature-status" data-qr-status role="status" aria-live="polite"></p>
+          <div class="qr-tools">
+            <section class="qr-tool" data-qr-print aria-labelledby="qr-card-title">
+              <header class="qr-tool-head">
+                <p class="eyebrow">帳號 QR 卡</p>
+                <h3 id="qr-card-title">現場購票用</h3>
+              </header>
+              <ul class="qr-spec" aria-label="規格">
+                <li><b>46 × 46 mm</b><span>比 2×3.5 吋名牌窄</span></li>
+                <li><b>24 張／頁</b><span>A4，沿淡灰框線裁切</span></li>
+              </ul>
+              <ol class="qr-steps">
+                <li>後台新增購票者，跳出他的 QR Code</li>
+                <li>手機「報到綁卡」掃他的 QR Code</li>
+                <li>再掃這張卡的 QR Code，完成綁定</li>
+              </ol>
+              <div class="qr-controls">
+                <label>張數<input type="number" min="1" max="200" value="20" data-qr-count inputmode="numeric" /></label>
+                <button class="admin-action" type="button" data-qr-generate>產生並列印</button>
+                <button class="admin-secondary" type="button" data-qr-reprint hidden>重印上一批</button>
+              </div>
+              <p class="qr-tool-foot">只有總管理員可以產生。</p>
+              <p class="admin-feature-status" data-qr-status role="status" aria-live="polite"></p>
+            </section>
+            <section class="qr-tool" data-poster-qr aria-labelledby="qr-poster-title">
+              <header class="qr-tool-head">
+                <p class="eyebrow">海報 QR Code</p>
+                <h3 id="qr-poster-title">取代 NFC 標籤</h3>
+              </header>
+              <ul class="qr-spec" aria-label="規格">
+                <li><b>86 × 86 mm</b><span>15 張海報各一張</span></li>
+                <li><b>6 張／頁</b><span>A4，共 3 頁</span></li>
+              </ul>
+              <ol class="qr-steps">
+                <li>按下列印，缺標籤的海報會自動補開</li>
+                <li>貼在對應的海報上</li>
+                <li>參加者用手機掃描就能蒐集 +10 QXP</li>
+              </ol>
+              <div class="qr-controls">
+                <button class="admin-action" type="button" data-poster-print>列印 15 張海報 QR</button>
+              </div>
+              <p class="qr-tool-foot">已寫好的 NFC 標籤仍然有效，兩種可以並存。</p>
+              <p class="admin-feature-status" data-poster-status role="status" aria-live="polite"></p>
+            </section>
           </div>
           <div class="admin-actions participants-tools">
             <input type="search" placeholder="搜尋卡號、姓名或帳號" data-cards-search aria-label="搜尋卡號" />

@@ -447,26 +447,52 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
   body.admin-signed-in.admin-agenda-view .admin-nav-title::after{content:none}
 }
 
-.qr-dialog{max-width:min(92vw,420px)}
+.qr-dialog{max-width:min(94vw,420px)}
 .qr-dialog-body{display:grid;gap:14px;justify-items:center;text-align:center;padding:4px}
 .qr-dialog-body h3{margin:2px 0}.qr-dialog-meta{margin:0;color:#555;font-size:.9rem}
 .qr-dialog-art{width:min(80vw,320px);aspect-ratio:1;padding:12px;border:2px solid #111;background:#fff}
 .qr-dialog-art svg{display:block;width:100%;height:100%}
 .qr-dialog-hint{margin:0;font-size:.9rem}
 
-.qr-print{display:grid;gap:8px;margin:12px 0 18px;padding:14px;border:2px solid #111;background:#fafafa}
-.qr-print h3{margin:0}.qr-print p{margin:0}
-.qr-print .admin-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.qr-print label{display:grid;gap:4px;font-weight:700}.qr-print input[type=number]{width:6em;min-height:40px;padding:6px 8px;border:2px solid #111;font:inherit}
+.qr-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:12px 0 18px}
+.qr-tool{display:flex;flex-direction:column;gap:12px;padding:16px;border:2px solid #111;background:#fafafa;box-shadow:4px 4px 0 #111}
+.qr-tool-head{display:grid;gap:2px}.qr-tool-head .eyebrow{margin:0}.qr-tool-head h3{margin:0;font-size:1.25rem;line-height:1.2}
+.qr-spec{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.qr-spec li{display:grid;gap:1px;padding:6px 10px;border:2px solid #111;background:#fff}
+.qr-spec b{font-size:1rem}.qr-spec span{font-size:.78rem;color:#555}
+.qr-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:step}
+.qr-steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;counter-increment:step;font-size:.92rem}
+.qr-steps li::before{content:counter(step);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:.85rem}
+.qr-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:auto}
+.qr-controls label{display:grid;gap:4px;font-weight:700;font-size:.85rem}
+.qr-controls input[type=number]{width:5.5em;min-height:44px;padding:6px 8px;border:2px solid #111;background:#fff;font:inherit}
+.qr-controls .admin-action,.qr-controls .admin-secondary{min-height:44px}
+.qr-tool-foot{margin:0;font-size:.8rem;color:#555}
+.qr-tool .admin-feature-status{margin:0}
 .qr-sheet{display:none}
+/* Designed QR tiles */
+.qr-tile{position:relative;box-sizing:border-box;overflow:hidden;color:#111;background:#f4f4f1;container-type:inline-size;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-tile-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.qr-tile-code{background:#f6f5f1}.qr-tile-code svg{display:block;width:100%;height:100%}
+.qr-tile-poster,.qr-tile-dialog{aspect-ratio:1}
+.qr-tile-poster .qr-tile-code,.qr-tile-dialog .qr-tile-code{position:absolute;left:50%;top:50%;width:66%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.qr-tile-top,.qr-tile-bottom{position:absolute;left:50%;transform:translateX(-50%);margin:0;padding:.25em .9em;background:#f4f4f1;border:.3cqw solid #111;border-radius:99px;white-space:nowrap;font-weight:900;letter-spacing:.08em;line-height:1.1}
+.qr-tile-top{top:3.2%;font-size:6.2cqw}.qr-tile-bottom{bottom:3.2%;font-size:4.2cqw;font-family:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+.qr-tile-dialog{width:min(78vw,340px);border:2px solid #111}
+/* QR-only piece for an existing 2 x 3.5 in badge: 46 x 46 mm cell, art 42 mm centred, so the frame sits 2 mm inside the cut line. */
+.qr-tile-badge{width:46mm;height:46mm;container-type:normal;border:.15mm solid #cfcfcb}
+.qr-badge-art{position:absolute;left:2mm;top:2mm;width:42mm;height:42mm}
+.qr-badge-art .qr-tile-code{position:absolute;left:50%;top:48%;width:33.5mm;height:33.5mm;transform:translate(-50%,-50%)}
+.qr-badge-serial{position:absolute;left:50%;bottom:2.7mm;transform:translateX(-50%);margin:0;padding:.35mm 1.6mm;background:#f4f4f1;border:.2mm solid #111;border-radius:99px;font:800 5.4pt/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;white-space:nowrap}
 @media print{
-  @page{size:A4;margin:8mm}
+  @page{size:A4;margin:6mm}
+  html:has(body.is-printing-qr){background:#fff!important}
   body.is-printing-qr>*:not(.qr-sheet){display:none!important}
-  body.is-printing-qr{background:#fff!important}
-  body.is-printing-qr .qr-sheet{display:grid;grid-template-columns:repeat(3,62mm);justify-content:center;background:#fff;color:#000}
-  .qr-card{box-sizing:border-box;width:62mm;height:66mm;padding:3mm;border:.3mm dashed #888;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;align-items:center;gap:1mm;break-inside:avoid;font-family:"Noto Sans TC",sans-serif}
-  .qr-card-brand{margin:0;font-size:8pt;font-weight:900;letter-spacing:.06em}
-  .qr-card-art{width:42mm;height:42mm}.qr-card-art svg{display:block;width:100%;height:100%}
-  .qr-card-serial{margin:0;font:700 11pt/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
-  .qr-card-note{margin:0;font-size:7pt}
+  body.is-printing-qr{background:#fff!important;margin:0!important;padding:0!important}
+  body.is-printing-qr .qr-sheet{display:grid;justify-content:start;background:#fff;color:#000}
+  .qr-sheet-badges{grid-template-columns:repeat(4,46mm);gap:0}
+  .qr-sheet-posters{grid-template-columns:repeat(2,86mm);gap:6mm;justify-content:center}
+  .qr-sheet-posters .qr-tile-poster{width:86mm;border:.15mm solid #cfcfcb;break-inside:avoid;page-break-inside:avoid}
+  .qr-sheet-badges .qr-tile-badge{break-inside:avoid}
+  .qr-sheet-posters .qr-tile-top{font-size:7.4cqw}
 }
