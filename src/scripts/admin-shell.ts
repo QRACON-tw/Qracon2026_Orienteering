@@ -1,4 +1,5 @@
 // Desktop admin shell: left navigation + one section at a time. Phones get a trimmed view (display console only).
+import qrcode from 'qrcode-generator';
 import { base, readToken, request } from './checkin-api';
 
 const feature = document.querySelector<HTMLElement>('[data-feature-panel]');
@@ -286,6 +287,50 @@ if (feature && nav && consolePanel) {
       return { p, tag, id: p.kktixId && /^\d+$/.test(p.kktixId) ? `${p.kktixId}${tag}` : p.account };
     });
   }
+  // QR for hand-added attendees: the reception phone scans it (same flow as a KKTIX ticket), then taps the NTAG.
+  let qrDialog: HTMLDialogElement | null = null;
+  function showQr(info: { name: string; account: string; qr: string; ticketType?: string }) {
+    if (!qrDialog) {
+      qrDialog = document.createElement('dialog');
+      qrDialog.className = 'p-edit qr-dialog';
+      qrDialog.setAttribute('aria-labelledby', 'qr-dialog-title');
+      qrDialog.addEventListener('click', (e) => { if (e.target === qrDialog) qrDialog!.close(); });
+      document.body.append(qrDialog);
+    }
+    const code = qrcode(0, 'M');
+    code.addData(info.qr);
+    code.make();
+    const box = document.createElement('div');
+    box.className = 'qr-dialog-body';
+    const head = document.createElement('div');
+    head.innerHTML = '<p class="eyebrow">報到綁卡 QR Code</p><h3 id="qr-dialog-title"></h3><p class="qr-dialog-meta"></p>';
+    head.querySelector('h3')!.textContent = info.name;
+    head.querySelector('.qr-dialog-meta')!.textContent = `帳號 ${info.account}${info.ticketType ? `・${info.ticketType}` : ''}`;
+    const art = document.createElement('div');
+    art.className = 'qr-dialog-art';
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', `${info.name} 的報到 QR Code`);
+    art.innerHTML = code.createSvgTag({ scalable: true, margin: 2 });
+    const hint = document.createElement('p');
+    hint.className = 'qr-dialog-hint';
+    hint.textContent = '用手機「報到綁卡」掃描這個 QR Code，確認姓名後再感應吊牌。';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'admin-action';
+    close.textContent = '完成';
+    close.addEventListener('click', () => qrDialog!.close());
+    box.append(head, art, hint, close);
+    qrDialog.replaceChildren(box);
+    qrDialog.showModal();
+  }
+  async function openQr(p: Participant) {
+    rStatus.textContent = '產生 QR Code…';
+    const r = await request(`/api/admin/attendees/${encodeURIComponent(p.userId)}/qr`, readToken()).catch(() => null);
+    if (!r?.ok) { rStatus.textContent = '無法取得 QR Code，請重試。'; return; }
+    const d = await r.json() as { name: string; account: string; qr: string };
+    rStatus.textContent = '';
+    showQr({ name: d.name, account: d.account, qr: d.qr, ticketType: p.ticketType });
+  }
   function renderRoster() {
     const q = rSearch.value.trim().toLowerCase();
     const all = rosterRows();
@@ -304,6 +349,15 @@ if (feature && nav && consolePanel) {
       edit.textContent = '編輯';
       edit.addEventListener('click', () => openEdit(p));
       td.append(edit);
+      if (p.account.startsWith('MANUAL-')) {
+        const qrButton = document.createElement('button');
+        qrButton.type = 'button';
+        qrButton.className = 'admin-secondary';
+        qrButton.textContent = 'QR';
+        qrButton.setAttribute('aria-label', `顯示 ${p.name} 的報到 QR Code`);
+        qrButton.addEventListener('click', () => void openQr(p));
+        td.append(' ', qrButton);
+      }
       tr.append(td);
       return tr;
     }));
@@ -317,10 +371,12 @@ if (feature && nav && consolePanel) {
     rStatus.textContent = '新增中…';
     const r = await request('/api/admin/attendees', readToken(), data).catch(() => null);
     if (!r?.ok) { rStatus.textContent = '新增失敗：姓名不可空白（最多 40 字）。'; return; }
+    const created = await r.json().catch(() => null) as { account?: string; qr?: string } | null;
     rForm.reset();
     rForm.hidden = true;
     await loadParticipants();
-    rStatus.textContent = `已加入「${data.name}」，可到「報到綁卡」用帳號查詢後綁卡。`;
+    rStatus.textContent = `已加入「${data.name}」，用手機「報到綁卡」掃描 QR Code 後感應吊牌。`;
+    if (created?.qr && created.account) showQr({ name: data.name, account: created.account, qr: created.qr, ticketType: data.ticketType || '現場加入' });
   });
   pSearch.addEventListener('input', renderParticipants);
   pPanel.querySelector('[data-participants-refresh]')!.addEventListener('click', () => void loadParticipants());

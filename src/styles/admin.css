@@ -446,3 +446,10 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
   body.admin-signed-in.admin-agenda-view .admin-nav button:not([hidden]){display:inline-block;min-height:44px;font:inherit}
   body.admin-signed-in.admin-agenda-view .admin-nav-title::after{content:none}
 }
+
+.qr-dialog{max-width:min(92vw,420px)}
+.qr-dialog-body{display:grid;gap:14px;justify-items:center;text-align:center;padding:4px}
+.qr-dialog-body h3{margin:2px 0}.qr-dialog-meta{margin:0;color:#555;font-size:.9rem}
+.qr-dialog-art{width:min(80vw,320px);aspect-ratio:1;padding:12px;border:2px solid #111;background:#fff}
+.qr-dialog-art svg{display:block;width:100%;height:100%}
+.qr-dialog-hint{margin:0;font-size:.9rem}

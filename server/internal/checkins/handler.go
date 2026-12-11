@@ -96,6 +96,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("GET /api/admin/lottery/draws/{id}", []string{"agenda"}, h.drawCard)
 	register("POST /api/admin/participant-edit/{id}", []string{"admin"}, h.editParticipant)
 	register("POST /api/admin/attendees", []string{"admin"}, h.addAttendee)
+	register("GET /api/admin/attendees/{id}/qr", []string{"admin"}, h.attendeeQR)
 	register("POST /api/admin/crew-cards", []string{"admin"}, h.newCrewCard)
 	register("GET /api/admin/teams", []string{"admin"}, h.teamStandings)
 	register("GET /api/admin/accounts", []string{"admin"}, h.listAccounts)

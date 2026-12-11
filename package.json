@@ -12,6 +12,7 @@
   "dependencies": {
     "astro": "7.4.13",
     "jsqr": "1.4.0",
+    "qrcode-generator": "^1.4.4",
     "three": "0.187.0",
     "yjs": "13.6.27"
   },

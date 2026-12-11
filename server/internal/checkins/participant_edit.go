@@ -1,7 +1,9 @@
 package checkins
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"strings"
@@ -163,15 +165,65 @@ func (h *handler) addAttendee(w http.ResponseWriter, r *http.Request) {
 	if ticket == "" {
 		ticket = "現場加入"
 	}
-	var id, account string
-	err := h.db.QueryRowContext(r.Context(), `WITH k AS (SELECT upper(substr(md5(gen_random_uuid()::text),1,8)) AS code),
-		u AS (INSERT INTO users(id,ticket_number,password_hash,display_name,nickname,avatar_id,role,status)
-			SELECT 'manual-'||lower(code),'MANUAL-'||code,'!',$1,$2,'quantum-scout','attendee','active' FROM k RETURNING id, ticket_number),
-		t AS (INSERT INTO kktix_tickets(user_id,kktix_id,qr_serial,ticket_type,email) SELECT id,'manual:'||id,'manual:'||id,$3,$4 FROM u)
-		SELECT id, ticket_number FROM u`, name, nick, ticket, strings.TrimSpace(in.Email)).Scan(&id, &account)
+	// The QR content uses the same 32-character shape as a KKTIX ticket so the reception and participation
+	// scanners accept it; it is shown in the admin right after adding the person.
+	qr, err := newManualQR()
 	if err != nil {
 		internal(w)
 		return
 	}
-	respond(w, http.StatusCreated, map[string]string{"userId": id, "account": account})
+	var id, account string
+	err = h.db.QueryRowContext(r.Context(), `WITH k AS (SELECT upper(substr(md5(gen_random_uuid()::text),1,8)) AS code),
+		u AS (INSERT INTO users(id,ticket_number,password_hash,display_name,nickname,avatar_id,role,status)
+			SELECT 'manual-'||lower(code),'MANUAL-'||code,'!',$1,$2,'quantum-scout','attendee','active' FROM k RETURNING id, ticket_number),
+		t AS (INSERT INTO kktix_tickets(user_id,kktix_id,qr_serial,ticket_type,email) SELECT id,'manual:'||id,$5,$3,$4 FROM u)
+		SELECT id, ticket_number FROM u`, name, nick, ticket, strings.TrimSpace(in.Email), qr).Scan(&id, &account)
+	if err != nil {
+		internal(w)
+		return
+	}
+	respond(w, http.StatusCreated, map[string]string{"userId": id, "account": account, "qr": qr})
+}
+
+// newManualQR returns 32 random lowercase hex characters (the KKTIX ticket QR shape).
+func newManualQR() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+// attendeeQR returns the scannable QR content of a hand-added attendee. Rows created before the QR existed
+// carry a "manual:…" serial that the scanners reject; the first request swaps it for a scannable one.
+func (h *handler) attendeeQR(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !strings.HasPrefix(id, "manual-") {
+		failure(w, http.StatusNotFound, "ticket_unavailable")
+		return
+	}
+	var qr, name, account string
+	err := h.db.QueryRowContext(r.Context(), `SELECT k.qr_serial, u.display_name, u.ticket_number FROM kktix_tickets k
+		JOIN users u ON u.id=k.user_id WHERE k.user_id=$1 AND u.status='active'`, id).Scan(&qr, &name, &account)
+	if errors.Is(err, sql.ErrNoRows) {
+		failure(w, http.StatusNotFound, "ticket_unavailable")
+		return
+	}
+	if err != nil {
+		internal(w)
+		return
+	}
+	if !kktixQRPattern.MatchString(qr) {
+		fresh, err := newManualQR()
+		if err != nil {
+			internal(w)
+			return
+		}
+		if _, err := h.db.ExecContext(r.Context(), `UPDATE kktix_tickets SET qr_serial=$2 WHERE user_id=$1`, id, fresh); err != nil {
+			internal(w)
+			return
+		}
+		qr = fresh
+	}
+	respond(w, http.StatusOK, map[string]string{"userId": id, "account": account, "name": name, "qr": qr})
 }
