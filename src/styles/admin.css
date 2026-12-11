@@ -453,3 +453,20 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .qr-dialog-art{width:min(80vw,320px);aspect-ratio:1;padding:12px;border:2px solid #111;background:#fff}
 .qr-dialog-art svg{display:block;width:100%;height:100%}
 .qr-dialog-hint{margin:0;font-size:.9rem}
+
+.qr-print{display:grid;gap:8px;margin:12px 0 18px;padding:14px;border:2px solid #111;background:#fafafa}
+.qr-print h3{margin:0}.qr-print p{margin:0}
+.qr-print .admin-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.qr-print label{display:grid;gap:4px;font-weight:700}.qr-print input[type=number]{width:6em;min-height:40px;padding:6px 8px;border:2px solid #111;font:inherit}
+.qr-sheet{display:none}
+@media print{
+  @page{size:A4;margin:8mm}
+  body.is-printing-qr>*:not(.qr-sheet){display:none!important}
+  body.is-printing-qr{background:#fff!important}
+  body.is-printing-qr .qr-sheet{display:grid;grid-template-columns:repeat(3,62mm);justify-content:center;background:#fff;color:#000}
+  .qr-card{box-sizing:border-box;width:62mm;height:66mm;padding:3mm;border:.3mm dashed #888;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;align-items:center;gap:1mm;break-inside:avoid;font-family:"Noto Sans TC",sans-serif}
+  .qr-card-brand{margin:0;font-size:8pt;font-weight:900;letter-spacing:.06em}
+  .qr-card-art{width:42mm;height:42mm}.qr-card-art svg{display:block;width:100%;height:100%}
+  .qr-card-serial{margin:0;font:700 11pt/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+  .qr-card-note{margin:0;font-size:7pt}
+}

@@ -166,6 +166,65 @@ if (feature && nav && consolePanel) {
   }
   cSearch.addEventListener('input', () => { cStatus.textContent = ''; renderCards(); });
 
+  // 帳號 QR 卡: a batch of fresh card serials printed as QR codes (the same card URL an NFC tag carries).
+  const qrCount = cPanel.querySelector<HTMLInputElement>('[data-qr-count]')!;
+  const qrStatus = cPanel.querySelector<HTMLElement>('[data-qr-status]')!;
+  const qrGenerate = cPanel.querySelector<HTMLButtonElement>('[data-qr-generate]')!;
+  const qrReprint = cPanel.querySelector<HTMLButtonElement>('[data-qr-reprint]')!;
+  const QR_BATCH_KEY = 'qracon.qrcards.batch';
+  let qrBatch: string[] = [];
+  try { qrBatch = JSON.parse(localStorage.getItem(QR_BATCH_KEY) ?? '[]'); } catch { qrBatch = []; }
+  qrReprint.hidden = !qrBatch.length;
+  const cardUrl = (serial: string) => new URL(`${base}b/?c=${encodeURIComponent(serial)}`, location.origin).href;
+  function printQrCards(serials: string[]) {
+    document.querySelector('.qr-sheet')?.remove();
+    const sheet = document.createElement('section');
+    sheet.className = 'qr-sheet';
+    sheet.setAttribute('aria-hidden', 'true');
+    serials.forEach((serial, i) => {
+      const code = qrcode(0, 'M');
+      code.addData(cardUrl(serial));
+      code.make();
+      const card = document.createElement('article');
+      card.className = 'qr-card';
+      card.innerHTML = '<p class="qr-card-brand"></p><div class="qr-card-art"></div><p class="qr-card-serial"></p><p class="qr-card-note"></p>';
+      card.querySelector('.qr-card-brand')!.textContent = `QRACON 2026・NO. ${String(i + 1).padStart(2, '0')}`;
+      card.querySelector('.qr-card-art')!.innerHTML = code.createSvgTag({ scalable: true, margin: 1 });
+      card.querySelector('.qr-card-serial')!.textContent = `${serial.slice(0, 5)}-${serial.slice(5)}`;
+      card.querySelector('.qr-card-note')!.textContent = '掃描此 QR Code 登入大地遊戲';
+      sheet.append(card);
+    });
+    document.body.append(sheet);
+    document.body.classList.add('is-printing-qr');
+    const done = () => { document.body.classList.remove('is-printing-qr'); sheet.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+  qrGenerate.addEventListener('click', async () => {
+    const count = Number(qrCount.value);
+    if (!Number.isInteger(count) || count < 1 || count > 200) { qrStatus.textContent = '張數請填 1 到 200。'; return; }
+    if (!confirm(`產生 ${count} 張新的帳號 QR 卡並列印？`)) return;
+    qrStatus.textContent = '產生中…';
+    qrGenerate.disabled = true;
+    try {
+      const r = await request('/api/admin/cards', readToken(), { count });
+      if (r.status === 403) { qrStatus.textContent = '只有總管理員可以產生卡片。'; return; }
+      if (!r.ok) throw new Error('cards');
+      const { serials } = await r.json() as { serials: string[] };
+      qrBatch = serials;
+      try { localStorage.setItem(QR_BATCH_KEY, JSON.stringify(serials)); } catch { /* ignore */ }
+      qrReprint.hidden = false;
+      qrStatus.textContent = `已產生 ${serials.length} 張，卡號 ${serials[0]} … ${serials[serials.length - 1]}。若沒有跳出列印視窗，請按「重印上一批」。`;
+      void loadCards();
+      printQrCards(serials);
+    } catch {
+      qrStatus.textContent = '產生失敗，請重試。';
+    } finally {
+      qrGenerate.disabled = false;
+    }
+  });
+  qrReprint.addEventListener('click', () => { if (qrBatch.length) printQrCards(qrBatch); });
+
   // 參加者總表
   const pPanel = document.querySelector<HTMLElement>('[data-participants-panel]')!;
   const pRows = pPanel.querySelector<HTMLElement>('[data-participants-rows]')!;

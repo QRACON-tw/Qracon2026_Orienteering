@@ -38,3 +38,6 @@
 .participate-targets button.is-written::after{content:attr(data-count);display:block;margin-top:4px;font-size:.78rem;font-weight:700;opacity:.9}
 
 .reception-manual[hidden]{display:none}
+.reception-qr{display:grid;gap:10px;margin-top:8px}
+.reception-qr video{width:100%;max-height:300px;object-fit:cover;border:2px solid #111;background:#111}
+.reception-qr video[hidden]{display:none}

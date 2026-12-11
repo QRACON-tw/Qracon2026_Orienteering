@@ -56,6 +56,13 @@ const mode = $<HTMLButtonElement>('[data-replace]');
 const next = $<HTMLButtonElement>('[data-next]');
 const heading = $('[data-reception-title]');
 const manual = $('[data-manual]');
+// Printed account QR cards (a card URL …/b/?c=<serial> as a QR) bind exactly like an NFC card does.
+const cardVideo = $<HTMLVideoElement>('[data-card-video]');
+const scanCardButton = $<HTMLButtonElement>('[data-scan-card]');
+const CARD_QR = /(?:^|\/b\/|[?&]c=)([0-9A-HJKMNP-TV-Z]{10})\/?$/;
+let stopCardCamera: (() => void) | null = null;
+let cardCameraOn = false;
+let cardScanGeneration = 0;
 
 function setMode(value: boolean) {
   replacing = value;
@@ -122,6 +129,7 @@ function waitForCard() {
   if (!current || !queue.length) return;
   savePending();
   prompt.textContent = promptText();
+  if (cardCameraOn) void scanCardQr();
   if (hasNfc) {
     bindHint.textContent = replacing ? '請感應空白卡或已開卡的卡片。綁定成功後，原卡會停用。' : '請將卡片靠近手機背面。';
     void readNfc();
@@ -158,6 +166,50 @@ async function readNfc() {
     bindHint.textContent = '點下方按鈕開始感應。';
     startNfc.hidden = false;
   }
+}
+
+async function scanCardQr() {
+  stopCardCamera?.();
+  cardCameraOn = true;
+  const generation = ++cardScanGeneration;
+  bindHint.textContent = '請把卡片上的 QR Code 對準鏡頭。';
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { bindHint.textContent = '此連線無法使用相機（需 HTTPS），請改輸入卡號。'; cardCameraOn = false; return; }
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch {
+    bindHint.textContent = '無法開啟相機，請確認已允許相機權限，或改輸入卡號。';
+    cardCameraOn = false;
+    return;
+  }
+  if (generation !== cardScanGeneration) { stream.getTracks().forEach((track) => track.stop()); return; }
+  let active = true;
+  stopCardCamera = () => { active = false; stream.getTracks().forEach((track) => track.stop()); cardVideo.srcObject = null; cardVideo.hidden = true; };
+  cardVideo.srcObject = stream;
+  cardVideo.hidden = false;
+  await cardVideo.play().catch(() => undefined);
+  const decode = await qrDecoder();
+  while (active) {
+    try {
+      for (const raw of await decode(cardVideo)) {
+        if (!active) return;
+        const text = raw.trim();
+        if (!CARD_QR.test(text)) { bindHint.textContent = '這不是活動的卡片 QR Code，請掃描卡片上的 QR Code。'; continue; }
+        stopCardCamera();
+        stopNfc?.();
+        await bind(text);
+        return;
+      }
+    } catch { /* skip a bad frame */ }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+}
+
+function stopCardScan() {
+  cardCameraOn = false;
+  cardScanGeneration++;
+  stopCardCamera?.();
+  stopCardCamera = null;
 }
 
 async function bind(card: string, writeBlank?: (url: string) => Promise<void>) {
@@ -203,6 +255,7 @@ async function bind(card: string, writeBlank?: (url: string) => Promise<void>) {
       return;
     }
     clearPending();
+    stopCardScan();
     prompt.textContent = '';
     result.textContent = total > 1 ? `${total} 張卡片都綁定完成，參加者感應自己的卡就能登入。` : '綁定完成，參加者感應這張卡就能登入。';
     bindHint.textContent = '';
@@ -322,14 +375,27 @@ $<HTMLFormElement>('[data-manual]').addEventListener('submit', (event) => {
   void lookup(account);
 });
 mode.addEventListener('click', () => {
+  stopCardScan();
   clearPending();
   setMode(!replacing);
   void scanTicket();
 });
 restart.addEventListener('click', () => void scanTicket());
 startNfc.addEventListener('click', () => void readNfc());
+scanCardButton.addEventListener('click', () => { stopNfc?.(); void scanCardQr(); });
+$<HTMLFormElement>('[data-card-manual]').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = (event.currentTarget as HTMLFormElement).elements.namedItem('serial') as HTMLInputElement;
+  const serial = input.value.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); // Crockford: easily confused letters
+  if (!/^[0-9A-HJKMNP-TV-Z]{10}$/.test(serial)) { bindHint.textContent = '卡號是 10 碼英數字（不含 I、L、O、U），請對照卡片上的號碼。'; return; }
+  input.value = '';
+  stopCardScan();
+  stopNfc?.();
+  void bind(serial);
+});
 next.addEventListener('click', () => {
   stopNfc?.();
+  stopCardScan();
   current = null;
   queue = [];
   total = 1;
