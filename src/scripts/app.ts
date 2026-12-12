@@ -1131,8 +1131,8 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
   }
 
   function renderDetail(name: string, label: string, art: string, body: string, status = '', artClasses = '', tone = '') {
-    panel.innerHTML = `<div class="catalog-detail" id="catalog-detail"><button type="button" class="catalog-back" data-gallery-back>← 返回圖鑑</button><article><div class="catalog-detail-art${artClasses}"${tone}>${art}</div><div class="catalog-detail-copy"><p class="eyebrow">${esc(label)}</p><h3 id="catalog-detail-title">${esc(name)}</h3>${status}${body}</div></article></div>`;
-    panel.querySelector<HTMLButtonElement>('[data-gallery-back]')?.focus();
+    panel.innerHTML = `<div class="catalog-detail" id="catalog-detail" tabindex="-1"><button type="button" class="catalog-back" data-gallery-back>← 返回圖鑑</button><article><div class="catalog-detail-art${artClasses}"${tone}>${art}</div><div class="catalog-detail-copy"><p class="eyebrow">${esc(label)}</p><h3 id="catalog-detail-title">${esc(name)}</h3>${status}${body}</div></article></div>`;
+    panel.querySelector<HTMLElement>('#catalog-detail')?.focus({ preventScroll: true });
   }
 
   function redactedBlock(label: string) {

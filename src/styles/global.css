@@ -35,7 +35,8 @@
 .catalog-card.is-name-only .catalog-art .field-illustration{filter:blur(2px);opacity:.48}
 .catalog-note{font-size:.82rem;line-height:1.7;color:#444;margin:20px 0 0}
 .catalog-detail{max-width:760px;margin:0 auto;padding-top:16px}
-.catalog-back{border:2px solid #111;background:transparent;padding:8px 12px;font-weight:800}
+.catalog-back{border:2px solid #111;background:transparent;padding:8px 12px;font-weight:800;margin:4px 0 14px}
+.catalog-detail:focus{outline:none}
 .catalog-back:hover{background:#111;color:#fff}
 .catalog-detail article{display:grid;grid-template-columns:minmax(190px,.82fr) minmax(0,1.35fr);gap:28px;align-items:start;margin:26px auto 12px}
 .catalog-detail-art{display:grid;place-items:center;min-height:220px;padding:18px;background:#e2e0db;border:2px solid #111;box-shadow:5px 5px 0 #111;color:#111}
