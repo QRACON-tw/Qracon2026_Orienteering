@@ -86,3 +86,10 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr img{width:45vh;height:45vh}
 .finale-qr p{font-size:max(1.3rem,2.2vw)}
 @media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:20vh}.finale-qr img{width:32vh;height:32vh}}
+
+/* v9: bring the cat back to a readable size; QR slightly smaller, tighter page padding */
+.finale{padding-top:6vh;padding-bottom:6vh}
+.finale-side .finale-cat{max-height:35vh;margin-bottom:-2vh}
+.finale-qr img{width:40vh;height:40vh}
+.finale-qr p{font-size:max(1.2rem,2vw)}
+@media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:22vh}.finale-qr img{width:30vh;height:30vh}}
