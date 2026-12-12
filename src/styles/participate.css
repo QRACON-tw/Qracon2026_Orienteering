@@ -18,7 +18,7 @@
 .participate-actions button small{display:block;font-size:.78rem;font-weight:600;opacity:.8}
 .participate-actions button:disabled{background:#e4e3de;color:#777;border-style:dashed}
 .participate-result:empty{display:none}
-.participate-result{margin:0;padding:10px 12px;border-left:4px solid #2c6356;background:#eef4ef;font-weight:800}
+.participate-result{margin:28px 0 0;padding:10px 12px;border-left:4px solid #2c6356;background:#eef4ef;font-weight:800}
 .participate [data-next],.participate [data-start-reader]{margin-top:8px;min-height:48px;padding:10px 16px;border:2px solid #111;background:#f8f8f6;color:#111;font:inherit;font-weight:900;box-shadow:3px 3px 0 #111}
 .reception-facts{display:grid;gap:6px;margin:8px 0;padding:12px;border:2px solid #111;background:#f8f8f6}
 .reception-facts div{display:grid;grid-template-columns:4em 1fr;gap:8px}
