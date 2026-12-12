@@ -36,7 +36,7 @@ func (s *Service) staffCard(ctx context.Context, card string) (staffCardState, e
 	}
 	err := s.db.QueryRowContext(ctx, `SELECT u.id, u.password_hash, COALESCE(u.nickname,'')
 		FROM users u JOIN nfc_cards c ON c.user_id=u.id
-		WHERE c.serial=$1 AND c.status='active' AND u.status='active' AND (u.role='admin' OR cardinality(u.teams) > 0 OR cardinality(u.participation_targets) > 0)`, card).Scan(&st.userID, &st.hash, &st.nickname)
+		WHERE c.serial=$1 AND c.status='active' AND u.status='active' AND (u.role='admin' OR cardinality(u.teams) > 0)`, card).Scan(&st.userID, &st.hash, &st.nickname)
 	if errors.Is(err, sql.ErrNoRows) {
 		return st, ErrInvalidCredentials
 	}

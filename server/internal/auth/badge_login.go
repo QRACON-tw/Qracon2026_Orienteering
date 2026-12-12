@@ -37,7 +37,8 @@ func (s *Service) BadgeLogin(ctx context.Context, badgeToken, clientIP string) (
 	var userID string
 	// Only pre-generated cards (nfc_cards, decision 10); legacy per-user badge tokens were retired 2026-12-02.
 	err = s.db.QueryRowContext(ctx, `SELECT u.id FROM users u JOIN nfc_cards c ON c.user_id=u.id
-		WHERE c.serial=$1 AND c.status='active' AND u.status='active' AND u.role='attendee' AND cardinality(u.teams)=0`, badgeToken).Scan(&userID)
+		WHERE c.serial=$1 AND c.status='active' AND u.status='active'
+		AND ((u.role='attendee' AND cardinality(u.teams)=0) OR cardinality(u.participation_targets) > 0)`, badgeToken).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		// Decided 2026-12-09: crew and admin cards never sign in without a password (see staff-card).
 		if _, staffErr := s.staffCard(ctx, badgeToken); staffErr == nil {
