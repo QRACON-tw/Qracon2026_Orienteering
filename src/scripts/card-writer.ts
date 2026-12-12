@@ -13,7 +13,9 @@ const crewPanel = $('[data-crew]');
 const person = $<HTMLSelectElement>('[data-crew-person]');
 const token = readToken('qracon.worker.session') || readToken();
 const hasNfc = 'NDEFReader' in window;
-let mode: 'attendee' | 'crew' = 'attendee';
+let mode: 'attendee' | 'crew' | 'verify' = 'attendee';
+const proof = $('[data-proof]');
+let stopVerify: (() => void) | null = null;
 let written = 0;
 function show(state: 'idle' | 'waiting' | 'done' | 'error', text: string, serial = '') {
   stage.className = `cw-stage${state === 'idle' ? '' : ` is-${state}`}`;
@@ -53,7 +55,11 @@ tabs.forEach((tab) => tab.addEventListener('click', async () => {
   mode = tab.dataset.mode as typeof mode;
   tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
   crewPanel.hidden = mode !== 'crew';
-  loopWrap.hidden = mode === 'crew';
+  loopWrap.hidden = mode !== 'attendee';
+  proof.hidden = mode !== 'verify';
+  button.textContent = mode === 'verify' ? '開始驗卡' : '開始寫卡';
+  stopVerify?.();
+  if (mode === 'verify') { show('idle', '按下開始驗卡，再把已寫好的卡一張一張靠近手機背面。'); void refreshProof(); }
   if (!token || !hasNfc) return;
   if (mode === 'crew' && !crewReady) {
     button.disabled = true;
@@ -66,6 +72,7 @@ tabs.forEach((tab) => tab.addEventListener('click', async () => {
       return;
     }
   }
+  if (mode === 'verify') { button.disabled = false; return; }
   button.disabled = mode === 'crew' && !crewCards.size;
   show('idle', mode === 'crew' ? '選擇工作人員後，再開始寫卡。' : '準備好空白卡，按下開始寫卡。');
 }));
@@ -101,6 +108,8 @@ async function writeOne() {
     }
     written += 1;
     count.textContent = String(written);
+    // Tell the server this serial really reached a tag (a failed write leaves a serial that no card carries).
+    void request('/api/worker/cards/written', token, { serial: issued.serial }).catch(() => undefined);
     const li = document.createElement('li');
     li.innerHTML = '<span></span><code></code>';
     li.children[0].textContent = issued.label;
@@ -116,4 +125,59 @@ async function writeOne() {
     button.disabled = false;
   }
 }
-button.addEventListener('click', () => void writeOne());
+button.addEventListener('click', () => void (mode === 'verify' ? toggleVerify() : writeOne()));
+
+// 驗卡: read each physical tag back; the server marks the serial as verified and reports the running totals.
+type Counts = { ntagUnbound: number; written: number; verified: number; unverified: number; qrUnbound: number };
+function showCounts(c: Counts) {
+  proof.textContent = `NTAG 未綁定 ${c.ntagUnbound} 張：已驗證 ${c.verified}、尚未驗證 ${c.unverified}（寫入回報 ${c.written}）。QR 卡 ${c.qrUnbound} 張不需驗證。`;
+}
+async function refreshProof() {
+  const r = await request('/api/admin/card-stats', token).catch(() => null);
+  if (r?.ok) showCounts(await r.json() as Counts);
+}
+let verifyCount = 0;
+function toggleVerify() {
+  if (stopVerify) { stopVerify(); return; }
+  void startVerify();
+}
+async function startVerify() {
+  const Reader = (window as unknown as { NDEFReader: new () => { scan(o?: { signal?: AbortSignal }): Promise<void>; onreading: ((e: { message: { records: { recordType: string; data?: DataView }[] } }) => void) | null } }).NDEFReader;
+  const abort = new AbortController();
+  const reader = new Reader();
+  stopVerify = () => { abort.abort(); stopVerify = null; button.textContent = '開始驗卡'; show('idle', '已停止驗卡。'); };
+  try {
+    await reader.scan({ signal: abort.signal });
+  } catch {
+    stopVerify = null;
+    show('error', '無法啟動 NFC，請確認已開啟 NFC 並允許權限。');
+    return;
+  }
+  button.textContent = '停止驗卡';
+  show('waiting', '請把已寫好的卡靠近手機背面');
+  let busy = false;
+  reader.onreading = async (event) => {
+    if (busy || abort.signal.aborted) return;
+    busy = true;
+    try {
+      const record = event.message.records.find((item) => item.data && ['url', 'absolute-url', 'text'].includes(item.recordType));
+      if (!record?.data) { show('error', '✗ 這張是空白卡，還沒有寫入。'); navigator.vibrate?.([200, 100, 200]); return; }
+      const r = await request('/api/worker/cards/verify', token, { card: new TextDecoder().decode(record.data) });
+      const body = await r.json().catch(() => ({} as Record<string, unknown>));
+      if (!r.ok) { show('error', body.error === 'card_unknown' ? '✗ 這張不是本活動產生的卡。' : '✗ 讀不到卡號，請再感應一次。'); navigator.vibrate?.([200, 100, 200]); return; }
+      showCounts(body.counts as Counts);
+      if (body.repeat) { show('waiting', `重複掃描：這張已經驗證過了`, String(body.serial)); navigator.vibrate?.(80); return; }
+      verifyCount += 1;
+      count.textContent = String(verifyCount);
+      const li = document.createElement('li');
+      li.innerHTML = '<span></span><code></code>';
+      li.children[0].textContent = body.bound ? '已綁定' : '驗證通過';
+      li.children[1].textContent = String(body.serial);
+      list.prepend(li);
+      navigator.vibrate?.(120);
+      show('done', body.bound ? '✓ 這張已經綁定給人了' : '✓ 已確認寫入', String(body.serial));
+    } finally {
+      window.setTimeout(() => { busy = false; }, 800);
+    }
+  };
+}

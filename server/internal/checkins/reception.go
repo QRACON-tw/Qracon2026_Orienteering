@@ -295,7 +295,7 @@ func (h *handler) generateCards(w http.ResponseWriter, r *http.Request) {
 		for _, b := range buf {
 			s.WriteByte(crockford[int(b)%len(crockford)])
 		}
-		res, err := h.db.ExecContext(r.Context(), "INSERT INTO nfc_cards(serial) VALUES($1) ON CONFLICT DO NOTHING", s.String())
+		res, err := h.db.ExecContext(r.Context(), "INSERT INTO nfc_cards(serial,kind) VALUES($1,'qr') ON CONFLICT DO NOTHING", s.String())
 		if err != nil {
 			internal(w)
 			return

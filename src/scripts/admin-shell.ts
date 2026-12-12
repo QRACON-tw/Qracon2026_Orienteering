@@ -156,7 +156,17 @@ if (feature && nav && consolePanel) {
     const live = cards.filter((c) => c.status !== 'revoked');
     cStatus.textContent ||= `共 ${cards.length} 張・使用中 ${live.filter((c) => c.account).length}・未綁定 ${live.filter((c) => !c.account).length}・失效 ${cards.length - live.length}`;
   }
+  const cardProof = cPanel.querySelector<HTMLElement>('[data-card-proof]')!;
+  async function loadCardProof() {
+    try {
+      const r = await request('/api/admin/card-stats', readToken());
+      if (!r.ok) throw new Error('stats');
+      const c = await r.json() as { ntagUnbound: number; written: number; verified: number; unverified: number; qrUnbound: number };
+      cardProof.textContent = `NTAG 尚未綁定 ${c.ntagUnbound} 張：已驗證寫入 ${c.verified}、尚未驗證 ${c.unverified}。QR 卡尚未綁定 ${c.qrUnbound} 張。驗證請到手機「吊牌寫卡」→「驗卡」，逐張感應。`;
+    } catch { cardProof.textContent = ''; }
+  }
   async function loadCards() {
+    void loadCardProof();
     try {
       const response = await request('/api/admin/cards', readToken());
       if (!response.ok) throw new Error('cards');

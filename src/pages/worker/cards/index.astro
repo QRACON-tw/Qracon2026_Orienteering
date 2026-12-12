@@ -25,6 +25,7 @@ const base = import.meta.env.BASE_URL;
       <div class="cw-switch" role="tablist" aria-label="卡片類型">
         <button type="button" role="tab" aria-selected="true" data-mode="attendee"><strong>會眾卡</strong><span>空白卡號，報到時綁定</span></button>
         <button type="button" role="tab" aria-selected="false" data-mode="crew"><strong>工作人員卡</strong><span>選擇既有工作人員</span></button>
+        <button type="button" role="tab" aria-selected="false" data-mode="verify"><strong>驗卡</strong><span>逐張感應，確認已寫入</span></button>
       </div>
 
       <div class="cw-crew" data-crew hidden>
@@ -39,11 +40,12 @@ const base = import.meta.env.BASE_URL;
         <p class="cw-serial" data-serial></p>
       </section>
 
+      <p class="cw-proof" data-proof hidden></p>
       <button class="cw-go" type="button" data-write>開始寫卡</button>
       <label class="cw-loop" data-loop-wrap><input type="checkbox" data-loop checked /> 寫完自動準備下一張</label>
 
       <section class="cw-log">
-        <header><h2>本次寫入</h2><b data-count>0</b></header>
+        <header><h2>本次寫入／驗證</h2><b data-count>0</b></header>
         <ol data-list></ol>
       </section>
     </main>
