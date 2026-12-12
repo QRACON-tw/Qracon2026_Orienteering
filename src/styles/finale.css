@@ -93,3 +93,11 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr img{width:40vh;height:40vh}
 .finale-qr p{font-size:max(1.2rem,2vw)}
 @media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:22vh}.finale-qr img{width:30vh;height:30vh}}
+
+/* v10: one composition — cat above-left, QR card below-right, card overlapping the cat's trail (card in front, so nothing crosses the modules) */
+.finale-side{display:block;position:relative;align-self:stretch;min-height:0}
+.finale-side .finale-cat{position:absolute;left:0;top:55%;transform:translateY(-82%);max-height:none;height:50vh;width:auto;max-width:none;margin:0;z-index:1;animation:none}
+.finale-qr{position:absolute;right:0;top:55%;transform:translateY(-34%);z-index:2}
+.finale-qr img{width:36vh;height:36vh}
+.finale-qr p{font-size:max(1.2rem,1.9vw)}
+@media (max-aspect-ratio:1/1){.finale-side{min-height:60vh}.finale-side .finale-cat{height:26vh}.finale-qr img{width:28vh;height:28vh}}
