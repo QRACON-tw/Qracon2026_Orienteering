@@ -57,3 +57,10 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr p{margin:0;font-size:max(1.1rem,1.7vw);font-weight:900;line-height:1.15}
 .finale-qr span{display:block;margin-top:.5vh;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.22em;font-size:max(.8rem,.95vw);color:#4d4d4d}
 @media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:30vh}.finale-qr img{width:16vh;height:16vh}}
+
+/* v5: QR card in the same black-block language as 「感謝每一位量子冒險者」, with a white quiet-zone tile for scanning */
+.finale-qr{background:#000;color:#fff;border:0;box-shadow:none;padding:1.4vh 1.4vw;gap:1.5vw;position:relative}
+.finale-qr::after{content:"";position:absolute;inset:-9px 9px 9px -9px;border:2px solid #000;pointer-events:none}
+.finale-qr img{background:#fff;padding:1.2vh;box-sizing:content-box}
+.finale-qr p{color:#fff}
+.finale-qr span{color:#c9c9c9}
