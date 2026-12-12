@@ -1,0 +1,37 @@
+---
+import '../../../styles/global.css';
+import '../../../styles/worker.css';
+import '../../../styles/participate.css';
+import { quantumGuide } from '../../../data/quantum-guide';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>海報標籤｜QRACON 2026</title>
+  </head>
+  <body class="mobile-app">
+    <header class="masthead">
+      <a class="brand" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span>2026 / ORIENTEERING</span></a>
+      <a class="worker-home-link" href={base}>← 返回地圖</a>
+    </header>
+    <main class="participate">
+      <h1>海報標籤</h1>
+      <p class="participate-reader-hint">選一張海報，把空白 NFC 標籤靠近手機背面寫入。每次寫入都是新的標籤，舊標籤仍然有效。（僅 Android Chrome）</p>
+      <p class="participate-status" data-status role="status" aria-live="polite"></p>
+      {quantumGuide.map((part) => (
+        <section class="tag-part">
+          <h2>{part.title}</h2>
+          <div class="participate-targets">
+            {part.topics.map(([id, title]) => <button type="button" data-poster={id}><strong>{id}</strong> {title}</button>)}
+          </div>
+        </section>
+      ))}
+    </main>
+    <script src="../../../scripts/poster-tags-writer.ts"></script>
+  </body>
+</html>

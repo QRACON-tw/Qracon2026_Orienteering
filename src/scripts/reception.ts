@@ -1,5 +1,6 @@
 // Reception (報到綁卡): scan the attendee's KKTIX ticket QR, show ticket type / name / email, then bind a
-// blank QR card (…/b/?c=<serial>). The card QR is scanned with the same camera; no NFC is involved.
+// pre-written NFC card (…/b/<serial>). Android binds in-page with Web NFC; on iPhone staff tap the card with the
+// phone's own NFC, which opens /b/<serial>; badge-tap.ts sends it back here as ?card=… while a bind is pending.
 import { base, readToken, request } from './checkin-api';
 
 type GroupTicket = { replacement?: string; nickname?: string; userId: string; ticketType: string; card?: string };
@@ -12,8 +13,8 @@ const ERRORS: Record<string, string> = {
   card_unknown: '這張卡不是本活動產生的卡片。',
   card_taken: '這張卡已綁定給其他人。',
   card_revoked: '這張卡已停用，請換一張。',
-  invalid_card: '讀不到卡號，請再掃描一次。',
-  write_failed: '寫卡失敗，請再試一次。',
+  invalid_card: '讀不到卡號，請再感應一次。',
+  write_failed: '寫卡失敗，請確認是空白或可覆寫的 NFC 卡，再試一次。',
 };
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -24,6 +25,7 @@ const video = $<HTMLVideoElement>('[data-video]');
 const ticketHint = $('[data-ticket-hint]');
 const restart = $<HTMLButtonElement>('[data-restart]');
 const bindHint = $('[data-bind-hint]');
+const startNfc = $<HTMLButtonElement>('[data-start-nfc]');
 const result = $('[data-result]');
 const groupList = $<HTMLOListElement>('[data-group]');
 const prompt = $('[data-prompt]');
@@ -42,6 +44,7 @@ function readPending(): Pending | null {
 }
 function clearPending() { try { localStorage.removeItem(PENDING_KEY); sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ } }
 const token = readToken('qracon.worker.session') || readToken() || readPending()?.token || '';
+const hasNfc = 'NDEFReader' in window;
 let current: View | null = null;
 let queue: string[] = [];
 let total = 1;
@@ -53,7 +56,7 @@ const mode = $<HTMLButtonElement>('[data-replace]');
 const next = $<HTMLButtonElement>('[data-next]');
 const heading = $('[data-reception-title]');
 const manual = $('[data-manual]');
-// Printed blank QR cards (a card URL …/b/?c=<serial> as a QR).
+// Printed account QR cards (a card URL …/b/?c=<serial> as a QR) bind exactly like an NFC card does.
 const cardVideo = $<HTMLVideoElement>('[data-card-video]');
 const scanCardButton = $<HTMLButtonElement>('[data-scan-card]');
 const CARD_QR = /(?:^|\/b\/|[?&]c=)([0-9A-HJKMNP-TV-Z]{10})\/?$/;
@@ -71,6 +74,7 @@ if (token) void request('/api/auth/session', token)
   .then(async (response) => { if (response.ok) mode.hidden = !(await response.json()).replaceCard; })
   .catch(() => undefined);
 let stopCamera: (() => void) | null = null;
+let stopNfc: (() => void) | null = null;
 
 if (!token) status.textContent = '請先在地圖頁以工作人員帳號登入。';
 
@@ -114,7 +118,7 @@ function startQueue(view: View) {
 
 function promptText() {
   const done = total - queue.length;
-  return total > 1 ? `請掃描空白 QR 卡 ${Math.min(done + 1, total)}/${total}` : '請掃描空白 QR 卡';
+  return total > 1 ? `請感應卡片 ${Math.min(done + 1, total)}/${total}` : '請感應卡片';
 }
 
 function savePending() {
@@ -125,8 +129,43 @@ function waitForCard() {
   if (!current || !queue.length) return;
   savePending();
   prompt.textContent = promptText();
-  bindHint.textContent = replacing ? '請掃描新的空白 QR 卡。綁定成功後，原卡會停用。' : '請把空白 QR 卡上的 QR Code 對準鏡頭。';
-  void scanCardQr();
+  if (cardCameraOn) void scanCardQr();
+  if (hasNfc) {
+    bindHint.textContent = replacing ? '請感應空白卡或已開卡的卡片。綁定成功後，原卡會停用。' : '請將卡片靠近手機背面。';
+    void readNfc();
+  } else {
+    bindHint.textContent = replacing
+      ? '請用手機感應已開卡的卡片，點開通知完成綁定。空白卡請用支援 Web NFC 的 Android 手機。'
+      : '請用手機背面感應卡片，點開通知後會回到這一頁完成綁定。';
+  }
+}
+
+async function readNfc() {
+  stopNfc?.();
+  startNfc.hidden = true;
+  try {
+    const Reader = (window as unknown as { NDEFReader: new () => { write(url: string, options: { overwrite: boolean }): Promise<void>; scan(o?: { signal?: AbortSignal }): Promise<void>; onreading: ((e: { message: { records: { recordType: string; data?: DataView }[] } }) => void) | null } }).NDEFReader;
+    const reader = new Reader();
+    const abort = new AbortController();
+    stopNfc = () => abort.abort();
+    await reader.scan({ signal: abort.signal });
+    reader.onreading = (event) => {
+      const record = event.message.records.find((item) => item.data && ['url', 'absolute-url', 'text'].includes(item.recordType));
+      if (binding || abort.signal.aborted) return;
+      if (record?.data) {
+        abort.abort();
+        void bind(new TextDecoder().decode(record.data));
+      } else if (replacement && event.message.records.every((item) => item.recordType === 'empty')) {
+        abort.abort();
+        void bind('', (url) => reader.write(url, { overwrite: false }));
+      } else {
+        bindHint.textContent = '讀不到活動卡號，請使用已開卡或可讀取的空白 NFC 卡。';
+      }
+    };
+  } catch {
+    bindHint.textContent = '點下方按鈕開始感應。';
+    startNfc.hidden = false;
+  }
 }
 
 async function scanCardQr() {
@@ -157,6 +196,7 @@ async function scanCardQr() {
         const text = raw.trim();
         if (!CARD_QR.test(text)) { bindHint.textContent = '這不是活動的卡片 QR Code，請掃描卡片上的 QR Code。'; continue; }
         stopCardCamera();
+        stopNfc?.();
         await bind(text);
         return;
       }
@@ -172,18 +212,36 @@ function stopCardScan() {
   stopCardCamera = null;
 }
 
-async function bind(card: string) {
+async function bind(card: string, writeBlank?: (url: string) => Promise<void>) {
   const userId = queue[0];
   if (!userId || binding) return;
   binding = true;
   next.disabled = true;
   result.textContent = '綁定中…';
   try {
+    if (writeBlank) {
+      const issued = await request('/api/worker/reception/replacement-card', token, { userId, replacement });
+      if (!issued.ok) {
+        const { error } = await issued.json().catch(() => ({ error: '' }));
+        result.textContent = ERRORS[error] ?? '無法取得卡號，請再試一次。';
+        startNfc.hidden = false;
+        return;
+      }
+      const { serial } = await issued.json();
+      card = new URL(`${base}b/?c=${encodeURIComponent(serial)}`, location.origin).href;
+      try {
+        await writeBlank(card);
+      } catch {
+        result.textContent = ERRORS.write_failed;
+        startNfc.hidden = false;
+        return;
+      }
+    }
     const response = await request('/api/worker/reception/bind', token, { userId, card, replacement });
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({ error: '' }));
       result.textContent = ERRORS[error] ?? '綁定失敗，請重試。';
-      if (cardCameraOn) void scanCardQr();
+      if (hasNfc) startNfc.hidden = false;
       return;
     }
     const view = await response.json() as View;
@@ -199,10 +257,11 @@ async function bind(card: string) {
     clearPending();
     stopCardScan();
     prompt.textContent = '';
-    result.textContent = total > 1 ? `${total} 張卡片都綁定完成，參加者掃描自己的 QR 卡就能登入。` : '綁定完成，參加者掃描這張 QR 卡就能登入。';
+    result.textContent = total > 1 ? `${total} 張卡片都綁定完成，參加者感應自己的卡就能登入。` : '綁定完成，參加者感應這張卡就能登入。';
     bindHint.textContent = '';
   } catch {
     result.textContent = '連線中斷，請重試。';
+    if (hasNfc) startNfc.hidden = false;
   } finally {
     binding = false;
     next.disabled = false;
@@ -322,7 +381,8 @@ mode.addEventListener('click', () => {
   void scanTicket();
 });
 restart.addEventListener('click', () => void scanTicket());
-scanCardButton.addEventListener('click', () => void scanCardQr());
+startNfc.addEventListener('click', () => void readNfc());
+scanCardButton.addEventListener('click', () => { stopNfc?.(); void scanCardQr(); });
 $<HTMLFormElement>('[data-card-manual]').addEventListener('submit', (event) => {
   event.preventDefault();
   const input = (event.currentTarget as HTMLFormElement).elements.namedItem('serial') as HTMLInputElement;
@@ -330,14 +390,17 @@ $<HTMLFormElement>('[data-card-manual]').addEventListener('submit', (event) => {
   if (!/^[0-9A-HJKMNP-TV-Z]{10}$/.test(serial)) { bindHint.textContent = '卡號是 10 碼英數字（不含 I、L、O、U），請對照卡片上的號碼。'; return; }
   input.value = '';
   stopCardScan();
+  stopNfc?.();
   void bind(serial);
 });
 next.addEventListener('click', () => {
+  stopNfc?.();
   stopCardScan();
   current = null;
   queue = [];
   total = 1;
   replacement = '';
+  startNfc.hidden = true;
   bindHint.textContent = '';
   prompt.textContent = '';
   clearPending();

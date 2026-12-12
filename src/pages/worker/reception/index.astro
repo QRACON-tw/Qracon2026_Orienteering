@@ -44,11 +44,12 @@ const base = import.meta.env.BASE_URL;
         <ol class="reception-group" data-group hidden></ol>
         <p class="reception-prompt" data-prompt></p>
         <p class="participate-reader-hint" data-bind-hint></p>
+        <button class="participate-next" type="button" data-start-nfc hidden>開始感應卡片</button>
         <div class="reception-qr" data-card-qr>
           <video data-card-video playsinline muted hidden></video>
-          <button class="participate-next" type="button" data-scan-card>掃描空白 QR 卡</button>
+          <button class="participate-next" type="button" data-scan-card>備用：掃描 QR 卡（現場購票用）</button>
           <form class="reception-manual" data-card-manual>
-            <label>或輸入卡號<input name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="QR 卡上的 10 碼卡號" /></label>
+            <label>或輸入卡號<input name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="卡片上的 10 碼卡號" /></label>
             <button class="participate-next" type="submit">綁定</button>
           </form>
         </div>

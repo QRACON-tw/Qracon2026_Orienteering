@@ -80,12 +80,12 @@ export async function handleBadgeTap(): Promise<boolean> {
 function showStaffDeviceNotice() {
   document.title = '工作人員手機｜QRACON 2026';
   const main = document.querySelector('main') ?? document.body;
-  main.innerHTML = `<section class="unbound-card"><p class="eyebrow">QRACON 2026</p><h1>這支手機已登入工作人員</h1><p>掃描卡片不會切換帳號，也不會登錄參與。要幫參加者登錄，請先進入「登錄參與」選擇項目，再於頁面內掃描 QR Code。</p><a class="auth-submit" href="${base}worker/participate/">前往登錄參與</a><p><a href="${base}">回到量子冒險地圖</a></p></section>`;
+  main.innerHTML = `<section class="unbound-card"><p class="eyebrow">QRACON 2026 / NFC</p><h1>這支手機已登入工作人員</h1><p>感應卡片不會切換帳號，也不會登錄參與。要幫參加者登錄，請先進入「登錄參與」選擇項目，再於頁面內感應吊牌。</p><a class="auth-submit" href="${base}worker/participate/">前往登錄參與</a><p><a href="${base}">回到量子冒險地圖</a></p></section>`;
 }
 
 // A card that is not (or no longer) bound to anyone: tell the holder where to go instead of the old recap page.
 function showUnboundCard() {
-  document.title = 'QR 卡尚未啟用｜QRACON 2026';
+  document.title = '吊牌尚未啟用｜QRACON 2026';
   const main = document.querySelector('main') ?? document.body;
-  main.innerHTML = `<section class="unbound-card"><p class="eyebrow">QRACON 2026</p><h1>這張 QR 卡還沒有啟用</h1><p>QR 卡要在報到處綁定後才能使用。請帶著 QR 卡和 KKTIX 票券 QR Code 到報到處，由工作人員幫你綁定。</p><a class="auth-submit" href="${base}">前往量子冒險地圖</a></section>`;
+  main.innerHTML = `<section class="unbound-card"><p class="eyebrow">QRACON 2026 / NFC</p><h1>這張吊牌還沒有啟用</h1><p>吊牌要在報到處綁定後才能使用。請帶著吊牌和 KKTIX 票券 QR Code 到報到處，由工作人員幫你綁定。</p><a class="auth-submit" href="${base}">前往量子冒險地圖</a></section>`;
 }

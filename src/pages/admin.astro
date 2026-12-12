@@ -33,7 +33,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         <div class="map-stamp" aria-hidden="true">STAFF<br /><b>Q</b><br />PORTAL</div>
       </section>
       <section class="admin-panel" aria-label="管理員登入、結算與名冊下載">
-        <p class="admin-note is-retired">名冊包含參加者姓名與卡片 token，僅限活動作業使用。下載檔案請妥善保管。</p>
+        <p class="admin-note is-retired">名冊包含參加者姓名與 NFC token，僅限活動作業使用。下載檔案請妥善保管。</p>
         <p class="admin-status" data-admin-status role="status" aria-live="polite" hidden></p>
         <div class="admin-actions">
           <button class="admin-action is-retired" type="button" data-download disabled>下載參加者名冊 CSV</button>
@@ -56,7 +56,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <button type="button" data-admin-tab="notes">共編筆記公開</button>
           <p class="admin-nav-group"><span>03</span>名單與卡片</p>
           <button type="button" data-admin-tab="kktix">KKTIX 名單匯入</button>
-          <button type="button" data-admin-tab="cards">QR 卡卡號</button>
+          <button type="button" data-admin-tab="cards">吊牌卡號</button>
           <button type="button" data-admin-tab="accounts">帳號與權限</button>
           <p class="admin-nav-group"><span>04</span>會後</p>
           <button type="button" data-admin-tab="lottery">參與紀錄與抽獎</button>
@@ -106,7 +106,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-accounts-panel data-admin-section="accounts" aria-labelledby="accounts-title" hidden>
           <h2 id="accounts-title">帳號與權限</h2>
-          <p>工作人員帳號可以玩大地遊戲（不列入抽獎），手機上有報到綁卡與登錄參與（不能幫自己登錄），用電腦或平板打開自己的登入連結則進入後台，擁有完整管理權限，第一次需設定後台密碼。所有操作都會記錄在下方「操作紀錄」。沒有實體 QR 卡的工作人員，直接把「登入連結」私下傳給他；連結外流就重新產生（舊連結會失效）。</p>
+          <p>工作人員帳號可以玩大地遊戲（不列入抽獎），手機上有報到綁卡與登錄參與（不能幫自己登錄），用電腦或平板打開自己的吊牌連結則進入後台，擁有完整管理權限，第一次需設定後台密碼。所有操作都會記錄在下方「操作紀錄」。沒有實體吊牌的工作人員，直接把「登入連結」私下傳給他；連結外流就重新產生（舊連結會失效）。</p>
           <form class="account-create" data-account-create>
             <label>暱稱<input name="nickname" maxlength="20" required placeholder="工作人員暱稱" /></label>
             <fieldset><legend>工作組（可多選）</legend><div data-team-chips></div></fieldset>
@@ -114,7 +114,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           </form>
           <div class="account-link" data-account-link hidden><p data-account-link-label></p><code data-account-link-url></code><button class="admin-secondary" type="button" data-account-link-copy>複製連結</button></div>
           <table class="console-table accounts-table">
-            <thead><tr><th>暱稱</th><th>身分</th><th>工作組</th><th>QR 卡／連結</th><th>後台密碼</th><th>QXP</th><th>狀態</th><th></th></tr></thead>
+            <thead><tr><th>暱稱</th><th>身分</th><th>工作組</th><th>吊牌／連結</th><th>後台密碼</th><th>QXP</th><th>狀態</th><th></th></tr></thead>
             <tbody data-account-rows></tbody>
           </table>
           <p class="admin-feature-status" data-accounts-status role="status" aria-live="polite"></p>
@@ -208,7 +208,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-feature-panel data-admin-section="recap" aria-labelledby="feature-title" hidden>
           <h2 id="feature-title">會後成果回顧</h2>
-          <p>開放後，參加者掃描自己的 QR 卡登入，就會看到年會成果回顧（暱稱、等級、QXP、參與紀錄、學習報告下載），不會顯示本名與聯絡資料。請在活動完全結束後再開放；工作人員掃描參加者的 QR Code 也可以開啟。狀態變更立即生效並記錄操作者。</p>
+          <p>開放後，感應吊牌會打開該卡主的年會成果回顧（暱稱、等級、QXP、參與紀錄、學習報告下載），不會顯示本名與聯絡資料。請在活動完全結束後再開放；開放期間工作人員手機感應吊牌也會進入回顧頁。狀態變更立即生效並記錄操作者。</p>
           <div class="admin-feature-state"><span>目前狀態</span><strong data-feature-state>尚未載入</strong></div>
           <p class="admin-feature-updated" data-feature-updated></p>
           <p class="admin-feature-actor" data-feature-actor></p>
@@ -232,7 +232,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-kktix-panel data-admin-section="kktix" aria-labelledby="kktix-title" hidden>
           <h2 id="kktix-title">KKTIX 名單匯入</h2>
-          <p>上傳 KKTIX 匯出的報名資料（.xlsx）；只保存票種、姓名、Email 與 QR Code 序號，不保存身分證與手機。每次上傳都會<strong>完全取代</strong>舊名單：不在新檔案裡的人會被移除（帳號停用、QR 卡失效、紀錄保留）；手動新增的參加者不受影響。暱稱由參加者自己設定，不會被覆寫。</p>
+          <p>上傳 KKTIX 匯出的報名資料（.xlsx）；只保存票種、姓名、Email 與 QR Code 序號，不保存身分證與手機。每次上傳都會<strong>完全取代</strong>舊名單：不在新檔案裡的人會被移除（帳號停用、吊牌失效、紀錄保留）；手動新增的參加者不受影響。暱稱由參加者自己設定，不會被覆寫。</p>
           <div class="file-picker">
             <label class="file-drop"><input type="file" accept=".xlsx" data-kktix-file /><strong>選擇 KKTIX 匯出檔</strong><span data-kktix-filename>尚未選擇檔案（.xlsx）</span></label>
             <button class="admin-action" type="button" data-kktix-upload>匯入名單</button>
@@ -256,8 +256,8 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <p class="admin-feature-status" data-roster-status role="status" aria-live="polite"></p>
         </section>
         <section class="admin-feature" data-cards-panel data-admin-section="cards" aria-labelledby="cards-title" hidden>
-          <h2 id="cards-title">QR 卡卡號</h2>
-          <p>管理已產生的 QR 卡：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。綁卡請用手機的「報到綁卡」，海報全部使用 QR Code。</p>
+          <h2 id="cards-title">吊牌卡號</h2>
+          <p>管理已產生的吊牌：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。開新卡與寫卡請用手機的「報到綁卡」；海報標籤請用手機的「海報標籤」。</p>
           <div class="qr-tools">
             <section class="qr-tool" data-qr-print aria-labelledby="qr-card-title">
               <header class="qr-tool-head">
@@ -284,7 +284,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <section class="qr-tool" data-poster-qr aria-labelledby="qr-poster-title">
               <header class="qr-tool-head">
                 <p class="eyebrow">海報 QR Code</p>
-                <h3 id="qr-poster-title">海報 QR Code</h3>
+                <h3 id="qr-poster-title">取代 NFC 標籤</h3>
               </header>
               <ul class="qr-spec" aria-label="規格">
                 <li><b>86 × 86 mm</b><span>15 張海報各一張</span></li>
@@ -298,6 +298,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
               <div class="qr-controls">
                 <button class="admin-action" type="button" data-poster-print>列印 15 張海報 QR</button>
               </div>
+              <p class="qr-tool-foot">已寫好的 NFC 標籤仍然有效，兩種可以並存。</p>
               <p class="admin-feature-status" data-poster-status role="status" aria-live="polite"></p>
             </section>
           </div>

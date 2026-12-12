@@ -148,7 +148,7 @@ if (feature && nav && consolePanel) {
         if (account?.trim()) void manage(c.serial, { action: 'assign', account }, `已將 ${c.serial} 分配給 ${account.trim().toUpperCase()}。`);
       });
       if (c.account) button('釋出', false, () => { if (confirm(`解除 ${c.serial} 與 ${c.name} 的綁定？`)) void manage(c.serial, { action: 'release' }, `${c.serial} 已釋出。`); });
-      if (c.status !== 'revoked') button('失效', true, () => { if (confirm(`讓卡號 ${c.serial} 失效？之後掃描不能登入。`)) void manage(c.serial, { action: 'revoke' }, `${c.serial} 已失效。`); });
+      if (c.status !== 'revoked') button('失效', true, () => { if (confirm(`讓卡號 ${c.serial} 失效？之後感應不能登入。`)) void manage(c.serial, { action: 'revoke' }, `${c.serial} 已失效。`); });
       tr.append(ops);
       if (c.status === 'revoked') tr.classList.add('is-muted');
       return tr;
@@ -311,7 +311,7 @@ if (feature && nav && consolePanel) {
   document.body.append(dlg); // the dialog is shared by 參加者總表 and KKTIX 名單管理
   dlg.querySelector('[data-p-cancel]')!.addEventListener('click', () => dlg.close());
   dlg.querySelector('[data-p-remove]')!.addEventListener('click', async () => {
-    if (!editing || !confirm(`確定移除「${editing.name}」？\n帳號會停用、QR 卡失效，分數與紀錄保留。`)) return;
+    if (!editing || !confirm(`確定移除「${editing.name}」？\n帳號會停用、吊牌失效，分數與紀錄保留。`)) return;
     const r = await request(`/api/admin/participant-edit/${encodeURIComponent(editing.userId)}`, readToken(), { remove: true }).catch(() => null);
     if (!r?.ok) { pEditStatus.textContent = '移除失敗，請重試。'; return; }
     const gone = editing.name;
@@ -401,7 +401,7 @@ if (feature && nav && consolePanel) {
     window.addEventListener('afterprint', done);
     window.print();
   }
-  // QR for hand-added attendees: the reception phone scans it (same flow as a KKTIX ticket), then scans a blank QR card.
+  // QR for hand-added attendees: the reception phone scans it (same flow as a KKTIX ticket), then taps the NTAG.
   let qrDialog: HTMLDialogElement | null = null;
   function showQr(info: { name: string; account: string; qr: string; ticketType?: string }) {
     if (!qrDialog) {
@@ -419,7 +419,7 @@ if (feature && nav && consolePanel) {
     const art = qrTile('dialog', { url: info.qr, top: info.account, bottom: info.ticketType || '現場加入', label: `${info.name} 的報到 QR Code` });
     const hint = document.createElement('p');
     hint.className = 'qr-dialog-hint';
-    hint.textContent = '用手機「報到綁卡」掃描這個 QR Code，確認姓名後再掃描空白 QR 卡。';
+    hint.textContent = '用手機「報到綁卡」掃描這個 QR Code，確認姓名後再感應吊牌，或掃描空白 QR 卡。';
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'admin-action';
@@ -481,7 +481,7 @@ if (feature && nav && consolePanel) {
     rForm.reset();
     rForm.hidden = true;
     await loadParticipants();
-    rStatus.textContent = `已加入「${data.name}」，用手機「報到綁卡」掃描 QR Code，再掃描空白 QR 卡綁定。`;
+    rStatus.textContent = `已加入「${data.name}」，用手機「報到綁卡」掃描 QR Code，再感應吊牌或掃描空白 QR 卡綁定。`;
     if (created?.qr && created.account) showQr({ name: data.name, account: created.account, qr: created.qr, ticketType: data.ticketType || '現場加入' });
   });
   pSearch.addEventListener('input', renderParticipants);
@@ -739,9 +739,9 @@ if (feature && nav && consolePanel) {
             if (nickname && nickname !== a.nickname && await accountCall(url(a.userId), { nickname })) { await loadAccounts(); acStatus.textContent = `已改名為「${nickname}」。`; }
           });
           if (a.teams.length) btn('產生新連結', 'admin-secondary', async () => {
-            if (!confirm(`替「${a.nickname}」產生新的登入連結？他目前的 QR 卡或舊連結會失效。`)) return;
+            if (!confirm(`替「${a.nickname}」產生新的登入連結？他目前的吊牌或舊連結會失效。`)) return;
             const res = await accountCall(url(a.userId), { newLink: true });
-            if (res) { showLink(`「${a.nickname}」的新登入連結（舊的 QR 卡／連結已失效）：`, res.serial); await loadAccounts(); }
+            if (res) { showLink(`「${a.nickname}」的新登入連結（舊的吊牌／連結已失效）：`, res.serial); await loadAccounts(); }
           });
           if (a.hasPassword) btn('重設密碼', 'admin-secondary', async () => {
             if (!confirm(`重設「${a.nickname || a.name}」的後台密碼？他下次用電腦或平板開啟連結時需要重新設定。`)) return;

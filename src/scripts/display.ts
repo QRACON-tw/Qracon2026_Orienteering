@@ -82,7 +82,7 @@ async function loadDisplay() {
 
 function requireStaff() {
   root.hidden = consoleView.hidden = true;
-  staffStatus.textContent = '請先用工作人員或管理員的 QR 卡登入。';
+  staffStatus.textContent = '請先感應工作人員或管理員的 NFC 吊牌登入。';
   staffLogin.hidden = false;
 }
 

@@ -85,7 +85,7 @@ function renderCard(c: WinnerCard) {
   $('[data-w-games]').replaceChildren(...chips(c.games, '尚無遊戲紀錄'));
   const claim = $('[data-w-claim]');
   claim.classList.toggle('is-claimed', Boolean(c.claimedAt));
-  claim.textContent = c.claimedAt ? `✓ 已驗證領獎・${clock.format(new Date(c.claimedAt))}` : '等待領獎：請到台前，由工作人員掃描你的 QR Code';
+  claim.textContent = c.claimedAt ? `✓ 已驗證領獎・${clock.format(new Date(c.claimedAt))}` : '等待領獎：請到台前，由工作人員感應吊牌';
   label.textContent = c.claimedAt ? '領獎完成' : '得獎者';
 }
 async function showWinner(drawId: number) {
