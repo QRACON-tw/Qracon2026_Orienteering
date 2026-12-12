@@ -161,21 +161,22 @@ async function startVerify() {
     busy = true;
     try {
       const record = event.message.records.find((item) => item.data && ['url', 'absolute-url', 'text'].includes(item.recordType));
-      if (!record?.data) { show('error', '✗ 這張是空白卡，還沒有寫入。'); navigator.vibrate?.([200, 100, 200]); return; }
+      if (!record?.data) { show('error', '✗ 沒有卡號：這張是空白卡，還沒有寫入。'); navigator.vibrate?.([200, 100, 200]); return; }
       const r = await request('/api/worker/cards/verify', token, { card: new TextDecoder().decode(record.data) });
       const body = await r.json().catch(() => ({} as Record<string, unknown>));
       if (!r.ok) { show('error', body.error === 'card_unknown' ? '✗ 這張不是本活動產生的卡。' : '✗ 讀不到卡號，請再感應一次。'); navigator.vibrate?.([200, 100, 200]); return; }
       showCounts(body.counts as Counts);
-      if (body.repeat) { show('waiting', `重複掃描：這張已經驗證過了`, String(body.serial)); navigator.vibrate?.(80); return; }
+      if (body.repeat) { show('waiting', `重複掃描：這張已經驗過了（${body.bound ? '已綁定' : '有卡號・未綁定'}）`, String(body.serial)); navigator.vibrate?.(80); return; }
       verifyCount += 1;
       count.textContent = String(verifyCount);
       const li = document.createElement('li');
       li.innerHTML = '<span></span><code></code>';
-      li.children[0].textContent = body.bound ? '已綁定' : '驗證通過';
+      li.children[0].textContent = body.bound ? '⚠ 已綁定' : '✓ 未綁定';
       li.children[1].textContent = String(body.serial);
       list.prepend(li);
       navigator.vibrate?.(120);
-      show('done', body.bound ? '✓ 這張已經綁定給人了' : '✓ 已確認寫入', String(body.serial));
+      if (body.bound) show('error', '⚠ 有卡號，但這張已經綁定給人了（不是空白未綁定）', String(body.serial));
+      else show('done', '✓ 有卡號・未綁定（正確）', String(body.serial));
     } finally {
       window.setTimeout(() => { busy = false; }, 800);
     }
