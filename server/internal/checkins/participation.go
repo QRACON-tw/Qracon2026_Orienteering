@@ -40,10 +40,17 @@ func (p participationRule) points(count int) int {
 	return p.ladder[len(p.ladder)-1]
 }
 
+// lunchAddonTarget: the super admin scans an attendee to record a lunch-voucher add-on purchase. It is a separate
+// log target from "lunch" (receiving the meal), so buying a voucher never counts as having collected the meal.
+const lunchAddonTarget = "lunch-addon"
+
 // ruleFor resolves a target/action pair: games by id, "lunch", or a station id with action "question".
 func (h *handler) ruleFor(r *http.Request, target, action string) (participationRule, bool, error) {
 	if target == "lunch" {
 		return participationRule{ladder: []int{0}, max: 1}, action == "receive", nil
+	}
+	if target == lunchAddonTarget {
+		return participationRule{ladder: []int{0}, max: 1}, action == "purchase", nil
 	}
 	if actions, ok := gameRules[target]; ok {
 		rule, ok := actions[action]
@@ -173,6 +180,10 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	actor, _ := auth.SessionIdentity(r)
+	if principal, _ := auth.PrincipalFromRequest(r); in.Target == lunchAddonTarget && !principal.Super {
+		failure(w, http.StatusForbidden, "super_only")
+		return
+	}
 	if actor == in.UserID { // crew members play too, but may not register points for themselves
 		failure(w, http.StatusForbidden, "self_not_allowed")
 		return
@@ -199,6 +210,10 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.Target == "lunch" && !lunchTicket {
 		failure(w, http.StatusConflict, "no_lunch_ticket")
+		return
+	}
+	if in.Target == lunchAddonTarget && lunchTicket {
+		failure(w, http.StatusConflict, "already_has_lunch")
 		return
 	}
 	var count int
@@ -228,6 +243,12 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 		VALUES(gen_random_uuid()::text,$1,$2,$3,$4,$5,$6) RETURNING id`, in.UserID, in.Target, in.Action, points, actor, now).Scan(&id); err != nil {
 		internal(w)
 		return
+	}
+	if in.Target == lunchAddonTarget {
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET lunch_eligible=true WHERE id=$1`, in.UserID); err != nil {
+			internal(w)
+			return
+		}
 	}
 	if points > 0 {
 		if _, err := tx.ExecContext(ctx, `INSERT INTO score_events(id,user_id,rule_id,points,slot_id,ref_type,ref_id,dedupe_key,actor_id,created_at,occurred_at)

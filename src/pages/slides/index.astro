@@ -55,12 +55,18 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .center{display:grid;place-items:center;text-align:center}
       .steps{display:grid;gap:30px;margin-top:46px}
       .step{display:grid;grid-template-columns:96px 1fr;gap:30px;align-items:center}
+      .shots{display:flex;gap:30px;justify-content:center;align-items:center}
+      .shot{height:640px;width:auto;border:6px solid var(--ink);border-radius:36px;box-shadow:12px 12px 0 var(--ink);background:#fff}
+      .shot.wide{height:auto;border-radius:10px;border-width:5px}
+      .row.cols2 .shots .shot{height:640px}
       .ph{width:300px;height:560px;border:6px solid var(--ink);border-radius:44px;background:#fff;padding:26px 20px;box-sizing:border-box;display:grid;align-content:start;gap:14px;box-shadow:12px 12px 0 var(--ink)}
       .ph i{display:block;height:26px;background:#cfcfcf;border-radius:6px}
       .ph i.hot{background:var(--ink)}
       .ph b{display:block;font-size:30px;line-height:1.3}
       .rank{display:grid;gap:10px;text-align:center}
-      .rank strong{font-family:'Barlow Condensed',sans-serif;font-size:110px;line-height:1}
+      .rank strong{font-family:'Barlow Condensed',sans-serif;font-size:76px;line-height:1}
+      .rank.card{padding:24px 10px}
+      .rank span{font-size:30px}
       .rank span{font-size:36px;font-weight:700}
       .two h3{margin:0 0 14px;font-size:52px}
       .two ol{margin:0;padding-left:1.2em;font-size:42px;line-height:1.55;display:grid;gap:8px}
@@ -77,7 +83,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <img class="mark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" />
         <p class="kicker">HOW TO PLAY / 大地遊戲教學</p>
         <h1>量子冒險啟程</h1>
-        <p class="lead">12/13 一整天，把每一場講座變成一段冒險。<br />1 分鐘看完，就能開始累積 QXP。</p>
+        <p class="lead">12/13 一整天，把每一場講座變成一段冒險。<br />幾分鐘看完，就能開始累積 QXP。</p>
         <img class="cover-cat" src={cat} alt="" />
       </section>
 
@@ -96,58 +102,70 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">STEP 1 / 登入</p>
         <h2>用名牌上的 QR 登入</h2>
-        <div class="row cols2" style="margin-top:56px;align-items:center">
+        <div class="row cols2" style="margin-top:50px;align-items:center">
           <div class="steps">
             <div class="step"><span class="num">1</span><p class="big">拿出名牌，用手機相機掃名牌上的 QR Code</p></div>
             <div class="step"><span class="num">2</span><p class="big">自動打開大地遊戲並登入</p></div>
             <div class="step"><span class="num">3</span><p class="big">第一次先幫自己取一個暱稱</p></div>
           </div>
-          <div class="center">
-            <div class="ph"><b>歡迎來到 QRACON 2026</b><i></i><i class="hot"></i><i></i><b style="margin-top:16px">先取一個暱稱吧</b><i></i><i class="hot"></i></div>
-          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/nickname.webp`} alt="" /></div>
         </div>
       </section>
 
       <section class="slide">
         <p class="kicker">STEP 2 / 地圖</p>
         <h2>三個大島，一張冒險地圖</h2>
-        <div class="row cols3" style="margin-top:60px">
-          <div class="card"><p class="big">01 認識量子</p><p class="mid">基礎知識</p></div>
-          <div class="card"><p class="big">02 解構量子</p><p class="mid">原理與運作</p></div>
-          <div class="card"><p class="big">03 連結量子</p><p class="mid">應用與未來</p></div>
+        <div class="row cols2" style="margin-top:46px;align-items:center">
+          <div>
+            <div class="row" style="gap:14px">
+              <div class="card" style="padding:20px 30px"><p class="big">01 認識量子　<span class="mid">基礎知識</span></p></div>
+              <div class="card" style="padding:20px 30px"><p class="big">02 解構量子　<span class="mid">原理與運作</span></p></div>
+              <div class="card" style="padding:20px 30px"><p class="big">03 連結量子　<span class="mid">應用與未來</span></p></div>
+            </div>
+            <p class="lead" style="margin-top:28px;font-size:38px">點小島看議程與你的參與紀錄。<br />單指拖曳轉動地圖，兩指開合縮放。<br />簽到越多，大島的顏色就恢復越多。</p>
+          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/map.webp`} alt="" /> <img class="shot" src={`${base}tutorial/island.webp`} alt="" /></div>
         </div>
-        <p class="lead" style="margin-top:56px">點小島看議程與你的參與紀錄。<br />單指拖曳轉動地圖，兩指開合縮放。<br />簽到越多，大島的顏色就恢復越多。</p>
       </section>
 
       <section class="slide">
-        <p class="kicker">STEP 3 / 簽到</p>
-        <h2>進講堂，掃螢幕簽到 <span class="pill">+5 QXP</span></h2>
-        <div class="row cols2" style="margin-top:56px;align-items:center">
+        <p class="kicker">STEP 3 / 輪盤</p>
+        <h2>右下角的輪盤，是你的探索選單</h2>
+        <div class="row cols2" style="margin-top:46px;align-items:center">
           <div class="steps">
-            <div class="step"><span class="num">1</span><p class="big">點右下角的探索選單</p></div>
-            <div class="step"><span class="num">2</span><p class="big">按「掃描簽到」</p></div>
-            <div class="step"><span class="num">3</span><p class="big">對準講堂螢幕上的 QR Code</p></div>
-            <p class="mid">QR 每 30 秒更新，截圖或轉傳無效。<br />講座開始前 3 分鐘到結束後 3 分鐘都能簽到。</p>
+            <div class="step"><span class="num">1</span><p class="big">點右下角的羅盤，功能沿著圓弧展開</p></div>
+            <div class="step"><span class="num">2</span><p class="big">圓弧一次只放四個，用手指沿著圓弧撥動，輪盤就會轉</p></div>
+            <div class="step"><span class="num">3</span><p class="big">轉到想要的功能再點：議程、任務、說明、圖鑑、公告、掃描簽到</p></div>
           </div>
-          <div class="center">
-            <div class="ph"><b>掃描簽到</b><i class="hot" style="height:230px;border-radius:16px"></i><i></i><i></i><b style="margin-top:10px">簽到成功 +5 QXP</b></div>
-          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/dock.webp`} alt="" /> <img class="shot" src={`${base}tutorial/dock-turned.webp`} alt="" /></div>
         </div>
       </section>
 
       <section class="slide">
-        <p class="kicker">STEP 4 / 通知</p>
+        <p class="kicker">STEP 4 / 簽到</p>
+        <h2>進講堂，掃螢幕簽到 <span class="pill">+5 QXP</span></h2>
+        <div class="row" style="grid-template-columns:1fr auto auto;margin-top:36px;align-items:center;gap:36px">
+          <div class="steps" style="margin-top:0">
+            <div class="step"><span class="num">1</span><p class="big">輪盤轉到「掃描簽到」</p></div>
+            <div class="step"><span class="num">2</span><p class="big">對準講堂螢幕上的 QR</p></div>
+            <div class="step"><span class="num">3</span><p class="big">看到「已留下足跡」就完成</p></div>
+            <p class="mid" style="font-size:34px">QR 每 30 秒更新，截圖無效。<br />開始前 3 分鐘到結束後 3 分鐘可簽到。</p>
+          </div>
+          <img class="shot wide" src={`${base}tutorial/display.webp`} alt="" style="width:560px;height:auto;border-radius:10px" /> <img class="shot" src={`${base}tutorial/scan.webp`} alt="" />
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">STEP 5 / 通知</p>
         <h2>開啟通知，不錯過遞補與公告</h2>
-        <div class="row cols2" style="margin-top:56px;align-items:center">
+        <div class="row cols2" style="margin-top:46px;align-items:center">
           <div class="steps">
             <div class="step"><span class="num">1</span><p class="big">點左上角「個人檔案」</p></div>
-            <div class="step"><span class="num">2</span><p class="big">往下滑到「通知」</p></div>
+            <div class="step"><span class="num">2</span><p class="big">往下滑到最下面的「通知」</p></div>
             <div class="step"><span class="num">3</span><p class="big">按「開啟推播通知」，選「允許」</p></div>
             <p class="mid">iPhone 要先「加入主畫面」，下一頁有教學。</p>
           </div>
-          <div class="center">
-            <div class="ph"><b>個人檔案</b><i></i><i></i><i></i><b style="margin-top:10px">通知</b><i class="hot" style="height:54px;border-radius:10px"></i></div>
-          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/notify.webp`} alt="" /></div>
         </div>
       </section>
 
@@ -170,10 +188,13 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">MORE POINTS / 更多得分方式</p>
         <h2>問答、心得、海報</h2>
-        <div class="row cols3" style="margin-top:60px">
-          <div class="card"><p class="big">問答</p><p class="mid">講座結束時，閉幕畫面開放作答。答對得 QXP，每場有上限。</p></div>
-          <div class="card"><p class="big">心得與共筆</p><p class="mid">寫下學習心得，依字數分級，最高 10 QXP，還能匯出 PDF。</p></div>
-          <div class="card accent"><p class="big">掃海報 QR</p><p class="mid">每張第一次掃描 +10 QXP。海報展在學人會館二樓走廊。</p></div>
+        <div class="row" style="grid-template-columns:1fr auto;margin-top:46px;align-items:center;gap:60px">
+          <div class="row" style="gap:26px">
+            <div class="card"><p class="big">問答</p><p class="mid">講座結束時，閉幕畫面開放作答。答對得 QXP，每場有上限。</p></div>
+            <div class="card"><p class="big">心得與共筆</p><p class="mid">寫下學習心得，依字數分級，最高 10 QXP，還能匯出 PDF。</p></div>
+            <div class="card accent"><p class="big">掃海報 QR</p><p class="mid">每張第一次掃描 +10 QXP。海報展在學人會館二樓走廊。</p></div>
+          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/quiz.webp`} alt="" /></div>
         </div>
       </section>
 
@@ -190,9 +211,14 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">LEVEL UP / 升級與抽獎券</p>
         <h2>每 150 QXP 換一張抽獎券</h2>
-        <p class="lead" style="margin-top:30px">升級還會額外加送抽獎券。計分到 <strong>12/13 17:00</strong> 截止。</p>
-        <div class="row cols4" style="margin-top:50px">
-          {ranks.map(([r, q, t]) => <div class={`card rank${r === 'SSS' ? ' accent' : ''}`}><strong>{r}</strong><span>累積 {q} QXP</span><span>額外 {t} 張</span></div>)}
+        <div class="row" style="grid-template-columns:1fr auto;margin-top:36px;align-items:center;gap:60px">
+          <div>
+            <p class="lead" style="margin-top:0">升級還會額外加送抽獎券。<br />計分到 <strong>12/13 17:00</strong> 截止。</p>
+            <div class="row cols4" style="margin-top:30px;gap:14px">
+              {ranks.map(([r, q, t]) => <div class={`card rank${r === 'SSS' ? ' accent' : ''}`}><strong>{r}</strong><span>累積 {q} QXP</span><span>額外 {t} 張</span></div>)}
+            </div>
+          </div>
+          <div class="shots"><img class="shot" src={`${base}tutorial/profile.webp`} alt="" /></div>
         </div>
       </section>
 

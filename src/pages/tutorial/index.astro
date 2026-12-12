@@ -20,16 +20,16 @@ const base = import.meta.env.BASE_URL;
       <header class="tu-head">
         <img src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
         <p class="tu-eyebrow">HOW TO PLAY / 大地遊戲教學</p>
-        <h1>三分鐘學會大地遊戲</h1>
-        <p>QRACON 2026 · 12/13（日）中央研究院南部院區。照著下面四步，現在就能開始累積 QXP。</p>
+        <h1>五分鐘學會大地遊戲</h1>
+        <p>QRACON 2026 · 12/13（日）中央研究院南部院區。照著下面五步，現在就能開始累積 QXP。</p>
         <a class="tu-go" href={base}>回到大地遊戲</a>
       </header>
 
       <section class="tu-card" aria-labelledby="tu-essential">
         <p class="tu-kicker">MUST KNOW</p>
-        <h2 id="tu-essential">必學四步</h2>
+        <h2 id="tu-essential">必學五步</h2>
         <ol class="tu-steps">
-          {essentials.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p></div></li>)}
+          {essentials.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p><div class="tu-shots">{(s.img ?? []).map((f) => <img src={`${base}tutorial/${f}.webp`} alt="" loading="lazy" class={f === 'display' ? 'is-wide' : ''} />)}</div></div></li>)}
         </ol>
       </section>
 
@@ -54,7 +54,7 @@ const base = import.meta.env.BASE_URL;
         <p class="tu-kicker">GO FURTHER</p>
         <h2 id="tu-advanced">進階玩法</h2>
         <ol class="tu-steps">
-          {advanced.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p></div></li>)}
+          {advanced.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p><div class="tu-shots">{(s.img ?? []).map((f) => <img src={`${base}tutorial/${f}.webp`} alt="" loading="lazy" class={f === 'display' ? 'is-wide' : ''} />)}</div></div></li>)}
         </ol>
       </section>
 

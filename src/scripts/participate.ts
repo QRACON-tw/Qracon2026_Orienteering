@@ -7,6 +7,7 @@ type Action = { action: string; label: string; max: number; ladder: number[] };
 
 const ACTIONS: Record<string, Action[]> = {
   lunch: [{ action: 'receive', label: '可領取', max: 1, ladder: [0] }],
+  'lunch-addon': [{ action: 'purchase', label: '登記加購餐券', max: 1, ladder: [0] }],
   'game-tic-tac-toe': [
     { action: 'first', label: '首次參與', max: 1, ladder: [15] },
     { action: 'win', label: '戰勝敵人', max: 5, ladder: [15, 5, 3] },
@@ -19,6 +20,8 @@ const ERRORS: Record<string, string> = {
   limit_reached: '已達登錄上限。',
   lunch_already_received: '已經領取過午餐。',
   no_lunch_ticket: '這位沒有餐券，不能領取午餐。',
+  super_only: '只有總管理員可以登記餐券加購。',
+  already_has_lunch: '這位已經有餐券了，不需要加購。',
   self_not_allowed: '不能幫自己登錄，請找其他工作人員。',
   invalid_action: '這個項目不能登錄此動作。',
 };
@@ -217,6 +220,17 @@ function renderPerson() {
   $('[data-person-ticket]').textContent = person.ticketNumber;
   const list = ACTIONS[target] ?? [QUESTION];
   actionsBox.replaceChildren(...list.map((item) => {
+    if (target === 'lunch-addon') {
+      const bought = (person!.counts.purchase ?? 0) > 0;
+      const has = person!.lunchTicket === true;
+      const addon = document.createElement('button');
+      addon.type = 'button';
+      addon.disabled = bought || has;
+      addon.textContent = bought ? '已加購餐券' : has ? '已有餐券，不需加購' : item.label;
+      if (!bought && !has) addon.insertAdjacentHTML('beforeend', '<small>確認已收款後再按</small>');
+      addon.addEventListener('click', () => void record(item, addon));
+      return addon;
+    }
     const count = target === 'lunch' ? (person!.lunchReceivedAt ? 1 : 0) : person!.counts[item.action] ?? 0;
     const noTicket = target === 'lunch' && person!.lunchTicket === false && !person!.lunchReceivedAt;
     const full = noTicket || (item.max > 0 && count >= item.max);
@@ -245,15 +259,25 @@ async function record(item: Action, button: HTMLButtonElement) {
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({ error: '' }));
       result.textContent = ERRORS[error] ?? '登錄失敗，請重試。';
-      if (error !== 'lunch_already_received' && error !== 'limit_reached') button.disabled = false;
+      if (error !== 'lunch_already_received' && error !== 'limit_reached' && error !== 'already_has_lunch') button.disabled = false;
       return;
     }
     const body = await response.json();
     person = body.participant;
     renderPerson();
-    result.textContent = target === 'lunch' ? '已發放午餐。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
+    result.textContent = target === 'lunch' ? '已發放午餐。' : target === 'lunch-addon' ? '已登記餐券加購，這位現在可以領午餐。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
   } catch {
     result.textContent = '連線中斷，請重試。';
     button.disabled = false;
   }
 }
+
+// The lunch add-on is for the super admin only: show its button when this session is the super admin.
+void (async () => {
+  if (!token) return;
+  try {
+    const response = await request('/api/auth/session', token);
+    const session = response.ok ? await response.json() as { super?: boolean } : null;
+    if (session?.super) document.querySelectorAll<HTMLElement>('[data-super-only]').forEach((el) => { el.hidden = false; });
+  } catch { /* the button stays hidden */ }
+})();

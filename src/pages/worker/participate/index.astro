@@ -28,6 +28,8 @@ const sessions = [...agenda.entries, ...testAgendaEntries].filter((entry) => ['�
         <p class="participate-hint">選擇要登錄的項目。</p>
         <h2>午餐</h2>
         <div class="participate-targets"><button type="button" data-target="lunch" data-label="午餐領取">午餐領取</button></div>
+        <h2 data-super-only hidden>餐券加購</h2>
+        <div class="participate-targets" data-super-only hidden><button type="button" data-target="lunch-addon" data-label="餐券加購"><small>掃參加者 QR 登記加購（僅總管理員）</small>餐券加購</button></div>
         <h2>抽獎</h2>
         <div class="participate-targets"><button type="button" data-target="prize" data-label="抽獎領獎"><small>感應得獎者吊牌，確認後抽獎畫面同步顯示已領獎</small>抽獎領獎</button></div>
         <h2>遊戲</h2>
