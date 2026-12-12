@@ -388,3 +388,12 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .achievement-card button{min-height:48px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
 @keyframes achievement-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.achievement-badge{animation:none}}
+.activity-open{all:unset;cursor:pointer;display:block;width:100%;font-weight:900}
+.activity-open:hover,.activity-open:focus-visible{text-decoration:underline}
+.activity-open span{font-weight:400;font-size:.85em}
+.card-tasks{margin:14px 0;padding:12px 14px;border:2px solid #111;background:#fff}
+.card-tasks h4{margin:0 0 8px}
+.card-tasks ul{padding:0;margin:0;list-style:none;display:grid;gap:4px;border:0}
+.card-tasks li{display:grid;grid-template-columns:1.2em 1fr auto;gap:6px;align-items:baseline;font-size:.92rem}
+.card-tasks li.is-done{color:#4d6b4d}
+.card-tasks-link{margin-top:10px;min-height:40px;padding:0 12px;border:2px solid #111;background:#fff;font:inherit;font-weight:900}

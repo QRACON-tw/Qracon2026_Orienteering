@@ -119,7 +119,7 @@ const concepts: ConceptEntry[] = [
   { id: 'session-quantum-biology', session: 'quantum-biology', name: '量子與生命', description: '大自然裡的量子效應，以及如何用參數化量子電路與資料編碼研究蛋白質與大腦。', art: 'quantum-life', disclosure: 'public' },
   { id: 'session-industry-and-study', session: 'industry-and-study', name: '量子產業與升學', description: '量子產業的現況與未來，以及想走進這個領域可以怎麼升學與準備。', art: 'cryptography', disclosure: 'public' },
   { id: 'session-quantum-radar', session: 'quantum-radar', name: '量子雷達', description: '利用量子糾纏與量子照明（訊號光與閒置光）偵測目標，並比較量子雷達與傳統雷達的差異。', art: 'sensing', disclosure: 'public' },
-  { id: 'nfc-collector', name: '會場尋寶者', description: '會場藏著 13 枚碎片，集齊其中任意 11 枚，就能把這一頁圖鑑補上。', howToGet: '蒐集 13 枚不同碎片中的任意 11 枚（11/13）。每張 NFC 探索卡各對應一枚碎片；重複感應同一卡只計一次。卡片名冊、型號與手機讀取方式待現場確認。', progressLabel: '碎片蒐集尚未開放', art: 'nfc-collector', disclosure: 'public' },
+  { id: 'nfc-collector', name: '會場尋寶者', description: '會場藏著 13 枚碎片，集齊其中任意 11 枚，就能把這一頁圖鑑補上。', howToGet: '蒐集 13 枚不同碎片中的任意 11 枚（11/13）。會場貼著 13 張 QR Code，各對應一枚碎片，用「掃描簽到」或手機相機掃描，每枚第一次得 5 QXP；重複掃同一張只計一次。', progressLabel: '碎片蒐集中', art: 'nfc-collector', disclosure: 'public' },
 ];
 const badges: BadgeEntry[] = [
   { id: 'first-steps', name: '初次啟程', description: '完成第一項探索，為這趟量子冒險留下印記。', howToGet: '完成一項已確認的任務。', art: 'spark', disclosure: 'public' },
@@ -130,7 +130,7 @@ const badges: BadgeEntry[] = [
   { id: 'quiz-trail', name: '答題旅人', description: '用每次回答記下自己的探索軌跡。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'quiz-trail', disclosure: 'public', progressLabel: '本期未開放' },
   { id: 'curious-explorer', name: '好奇觀察家', description: '持續參與探索，留意量子世界裡的小線索。', art: 'curious-explorer', disclosure: 'description-only' },
   { id: 'steady-steps', name: '知行並進', description: '讓實際探索和思考彼此相伴，逐步累積旅程成果。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'steady-steps', disclosure: 'public', progressLabel: '本期未開放' },
-  { id: 'nfc-full-set', name: '碎片全收集', description: '找齊全部 13 枚會場碎片，另外解鎖這項全收集成就。', howToGet: '集齊 13/13 枚不同碎片即可另外取得這項成就，不會多算一枚徽章。每張 NFC 探索卡各對應一枚碎片；重複感應同一卡只計一次。功能開放後，系統會記錄各碎片與成就門檻的取得方式及時間。卡片名冊、型號與手機讀取方式待現場確認。', art: 'nfc-completion', disclosure: 'public', kind: 'achievement', progressLabel: '碎片蒐集尚未開放' },
+  { id: 'nfc-full-set', name: '碎片全收集', description: '找齊全部 13 枚會場碎片，另外解鎖這項全收集成就。', howToGet: '集齊 13/13 枚不同碎片即可另外取得這項成就，不會多算一枚徽章。會場的 13 張 QR Code 各對應一枚碎片；重複掃同一張只計一次。', art: 'nfc-completion', disclosure: 'public', kind: 'achievement', progressLabel: '碎片蒐集中' },
   { id: 'knowledge-book', name: '知識拾頁者', description: '以多次問答收藏沿途遇見的知識。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'knowledge-book', disclosure: 'public', progressLabel: '本期未開放' },
   { id: 'cat-trail', name: '貓咪的祕密線索', description: '有些線索會在旅程中悄悄留下，等你回頭發現。', art: 'cat-trail', disclosure: 'description-only' },
 ];
@@ -257,7 +257,7 @@ function renderMapIslandDetail(island: MapIsland) {
   if (island.kind === 'lab') return `<article class="map-island-detail">${art}<p class="eyebrow">LAB / QRACON 2026</p><h3>${esc(island.title)}</h3>${labPanelHtml()}</article>`;
   // 量子邏輯閘 is its own game page (qgate service); progress and QXP follow the orienteering account.
   const playLink = island.id === 'game-logic-gates' ? `<a class="auth-submit online-game-link" href="${import.meta.env.BASE_URL}games/logic-gates/">進入遊戲 →</a>` : '';
-  const participation = playLink + participationBlock('參與紀錄', island.participation, island.kind === 'talk' ? 'talk' : 'other', island.agendaId ?? '');
+  const participation = playLink + participationBlock('參與紀錄', island.participation, island.kind === 'talk' ? 'talk' : 'other', island.agendaId ?? '') + cardTasksHtml(island.agendaId ?? island.id);
   if (agendaEntry) {
     const related = (islandRelated[island.id] ?? []).map((id) => allEntries.find((entry) => entry.id === id)).filter((entry): entry is AgendaEntry => !!entry);
     return `<article class="map-island-detail has-agenda">${art}${agendaDetailHtml(agendaEntry, agenda, { participationHtml: participation, related })}</article>`;
@@ -290,10 +290,10 @@ function renderAgenda() {
 function renderAgendaDetail(id: string, mapIsland?: MapIsland) {
   const entry = agenda.find((item) => item.id === id);
   if (!entry) return;
-  const backLabel = title.textContent === '議程' ? '返回議程' : '返回島嶼';
+  const backLabel = title.textContent === '議程' ? '返回議程' : title.textContent === '任務' ? '返回任務' : '返回島嶼';
   content.scrollTo(0, 0);
   dialog.scrollTo(0, 0);
-  content.innerHTML = agendaDetailHtml(entry, agenda, { backLabel, participationHtml: mapIsland ? participationBlock('參與紀錄', mapIsland.participation, mapIsland.kind === 'talk' ? 'talk' : 'other') : undefined });
+  content.innerHTML = agendaDetailHtml(entry, agenda, { backLabel, participationHtml: (mapIsland ? participationBlock('參與紀錄', mapIsland.participation, mapIsland.kind === 'talk' ? 'talk' : 'other') : '') + cardTasksHtml(id) });
   close.focus();
 }
 bindAgendaControls(content, () => agenda);
@@ -1227,7 +1227,7 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
       : demoCategoryStatus(demoState);
     const label = isBadge ? badgeKind === 'achievement' ? '成就' : '探索徽章' : concept?.session ? '議程' : entry.id === 'nfc-collector' ? '會場碎片' : '知識類別';
     const fragmentStatus = entry.id === 'nfc-collector' || entry.id === 'nfc-full-set'
-      ? '<section class="catalog-detail-block"><h4>目前狀態</h4><p>碎片蒐集尚未開放。</p></section>'
+      ? '<section class="catalog-detail-block"><h4>目前狀態</h4><p>碎片蒐集進行中：找到會場的 QR Code，用輪盤的「掃描簽到」或手機相機掃描就會收集。</p></section>'
       : '';
     renderDetail(entry.name, label, artFor(entry, concealArt), body + fragmentStatus + record, detailStatus, detailArtState + (concealArt ? ' is-name-only' : ''), toneAttr(isBadge ? undefined : conceptTone(entry.id)));
   }
@@ -1685,6 +1685,29 @@ content.addEventListener('click', (event) => {
       return;
     }
   }
+  const taskCard = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-task-card], [data-open-tasks]') : null;
+  if (taskCard?.hasAttribute('data-open-tasks')) {
+    mapIslandReturn = null;
+    title.textContent = '任務';
+    void renderActivityPanel();
+    close.focus();
+    return;
+  }
+  if (taskCard) {
+    // From the task list straight to the matching agenda card or island card.
+    const id = taskCard.dataset.taskCard ?? '';
+    const island = mapIslands.find((entry) => entry.id === id || entry.agendaId === id || GAME_OF[entry.agendaId ?? ''] === id || GAME_OF[entry.id] === id);
+    const entry = agenda.find((item) => item.id === id) ?? (island?.agendaId ? agenda.find((item) => item.id === island.agendaId) : undefined);
+    if (entry) {
+      mapIslandReturn = null;
+      renderAgendaDetail(entry.id, island);
+    } else if (island) {
+      mapIslandReturn = null;
+      content.innerHTML = `<button class="agenda-back" type="button" data-agenda-back>← 返回任務</button>${renderMapIslandDetail(island)}`;
+      content.scrollTo(0, 0);
+    }
+    return;
+  }
   const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-agenda-id], [data-island-agenda], [data-agenda-back], [data-open-agenda]') : null;
   if (!target) return;
   if (target.hasAttribute('data-open-agenda')) {
@@ -1698,6 +1721,7 @@ content.addEventListener('click', (event) => {
     stopNotesSync();
     const label = title.textContent ?? '';
     if (label === '議程') renderAgenda();
+    else if (label === '任務') { mapIslandReturn = null; void renderActivityPanel(); }
     else if (mapIslandReturn) content.innerHTML = renderMapIslandDetail(mapIslandReturn);
     else if (realmContext[label]) content.innerHTML = renderRealm(...realmContext[label]);
     else content.innerHTML = panels[label] ?? '';
@@ -1785,7 +1809,37 @@ const GAME_ACTIVITIES: { id: string; title: string; items: (ActivityItem & { act
   { id: 'game-tic-tac-toe', title: '量子圈圈叉叉', items: [{ action: 'first', label: '首次參與', points: '15 QXP' }, { action: 'win', label: '戰勝敵人', points: '15 QXP 起', repeatable: true }] },
   { id: 'game-logic-gates', title: '量子邏輯閘', items: [{ action: 'complete', label: '第一次過關', points: '5 QXP' }, { action: 'complete', label: '五道關卡（每關只算第一次）', points: '最多 50 QXP', repeatable: true }] },
   { id: 'game-playground', title: "Quantum Cat's Playground", items: [{ action: 'play', label: '首次參與', points: '20 QXP' }, { action: 'play', label: '再次挑戰', points: '10 QXP 起', repeatable: true }] },
+  { id: 'nvidia-workshop', title: '量子電腦工作坊（NVIDIA）', items: [{ action: 'checkin', label: '現場報到（不計分）', points: '—' }] },
 ];
+// Which task group belongs to an agenda entry or a map island, so cards and the task list can point at each other.
+const GAME_OF: Record<string, string> = {
+  'games-quantum-tic-tac-toe': 'game-tic-tac-toe', 'rules-quantum-tic-tac-toe': 'game-tic-tac-toe', 'game-tic-tac-toe': 'game-tic-tac-toe',
+  'games-quantum-gates': 'game-logic-gates', 'rules-quantum-gates': 'game-logic-gates', 'game-logic-gates': 'game-logic-gates',
+  'game-experience': 'game-playground', 'game-cat': 'game-playground',
+  'nvidia-workshop': 'nvidia-workshop', workshop: 'nvidia-workshop',
+};
+type ActivityGroup = { key: string; title: string; items: ActivityItem[]; openId: string };
+function activityGroupsFor(record: ActivityRecord | null): ActivityGroup[] {
+  const has = (list: keyof ActivityRecord, id: string) => Boolean(record?.[list]?.includes(id));
+  const sessions = [...agendaData.entries, ...testAgendaEntries]
+    .filter((entry) => ['演講', '主題演講'].includes(entry.type))
+    .map((entry) => ({ key: entry.id, title: entry.title, openId: entry.id, items: [
+      { label: '掃描簽到', points: '5 QXP', done: has('checkins', entry.id) },
+      { label: '共編筆記', points: '每分鐘 5 QXP', done: has('notes', entry.id) },
+      { label: '問答遊戲', points: '最多 10 QXP', done: has('quizzes', entry.id) },
+      { label: '學習心得', points: '最多 10 QXP', done: has('reflections', entry.id) },
+    ] as ActivityItem[] }));
+  const games = GAME_ACTIVITIES.map((game) => ({ key: game.id, title: game.title, openId: game.id, items: game.items.map((item) => ({ ...item, done: !item.repeatable && Boolean(record?.participation?.includes(`${game.id}:${item.action}`)) })) as ActivityItem[] }));
+  return [...sessions, ...games];
+}
+const activityLine = (item: ActivityItem) => `<li class="${item.done ? 'is-done' : ''}"><span class="activity-mark" aria-hidden="true">${item.done ? '✓' : '・'}</span><span>${esc(item.label)}</span><span class="activity-points">${esc(item.points)}</span>${item.done ? '<span class="sr-only">（已完成）</span>' : ''}</li>`;
+// The tasks and rewards that belong to one agenda card or island, shown inside that card.
+function cardTasksHtml(cardId: string) {
+  const key = GAME_OF[cardId] ?? cardId;
+  const group = activityGroupsFor(activityRecord).find((entry) => entry.key === key);
+  if (!group) return '';
+  return `<section class="card-tasks"><h4>這裡可以完成的任務與獎勵</h4><ul class="activity-group">${group.items.map(activityLine).join('')}</ul><button type="button" class="card-tasks-link" data-open-tasks>查看全部任務 →</button></section>`;
+}
 async function renderActivityPanel() {
   const token = readSessionToken();
   let record: ActivityRecord | null = null;
@@ -1796,22 +1850,12 @@ async function renderActivityPanel() {
     } catch { /* show the list without ticks */ }
   }
   if (!dialog.open || title.textContent !== '任務') return;
-  const has = (list: keyof ActivityRecord, id: string) => Boolean(record?.[list]?.includes(id));
-  const sessions = [...agendaData.entries, ...testAgendaEntries]
-    .filter((entry) => ['演講', '主題演講'].includes(entry.type))
-    .map((entry) => ({ title: entry.title, items: [
-      { label: '掃描簽到', points: '5 QXP', done: has('checkins', entry.id) },
-      { label: '共編筆記', points: '每分鐘 5 QXP', done: has('notes', entry.id) },
-      { label: '問答遊戲', points: '最多 10 QXP', done: has('quizzes', entry.id) },
-      { label: '學習心得', points: '最多 10 QXP', done: has('reflections', entry.id) },
-    ] as ActivityItem[] }));
-  const games = GAME_ACTIVITIES.map((game) => ({ title: game.title, items: game.items.map((item) => ({ ...item, done: !item.repeatable && Boolean(record?.participation?.includes(`${game.id}:${item.action}`)) })) }));
-  const groups = [...sessions, ...games];
-  const complete = (group: { items: ActivityItem[] }) => {
+  const groups = activityGroupsFor(record);
+  const complete = (group: ActivityGroup) => {
     const once = group.items.filter((item) => !item.repeatable);
     return once.length > 0 && once.every((item) => item.done);
   };
-  const groupHtml = (group: { title: string; items: ActivityItem[] }) => `<section class="activity-group"><h4>【 ${esc(group.title)} 】</h4><ul>${group.items.map((item) => `<li class="${item.done ? 'is-done' : ''}"><span class="activity-mark" aria-hidden="true">${item.done ? '✓' : '・'}</span><span>${esc(item.label)}</span><span class="activity-points">${esc(item.points)}</span>${item.done ? '<span class="sr-only">（已完成）</span>' : ''}</li>`).join('')}</ul></section>`;
+  const groupHtml = (group: ActivityGroup) => `<section class="activity-group"><h4><button type="button" class="activity-open" data-task-card="${esc(group.openId)}">【 ${esc(group.title)} 】<span aria-hidden="true">　查看 →</span></button></h4><ul>${group.items.map(activityLine).join('')}</ul></section>`;
   const open = groups.filter((group) => !complete(group));
   const done = groups.filter(complete);
   content.innerHTML = `<div class="activity-list"><h3 class="activity-heading">可進行任務</h3>${open.map(groupHtml).join('') || '<p>全部完成了！</p>'}${done.length ? `<h3 class="activity-heading is-done">已完成任務</h3>${done.map(groupHtml).join('')}` : ''}${token ? '' : '<p class="activity-note">登入後會標示你已完成的項目。</p>'}</div>`;
