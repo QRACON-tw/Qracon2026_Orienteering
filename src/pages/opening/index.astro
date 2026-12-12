@@ -88,13 +88,21 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .slide.is-on .grow{animation:grow .8s .3s both}
       .tl{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:center}
       .tr{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;align-items:stretch}
-      .tr .card{padding:16px 26px;box-shadow:8px 8px 0 var(--ink)}
-      .tr .card p{font-size:34px;line-height:1.35;font-weight:700}
-      .tr .card small{display:block;font-size:30px;font-weight:400;margin-top:4px}
+      .tr .card{padding:10px 24px;box-shadow:8px 8px 0 var(--ink)}
+      .tr .card p{font-size:32px;line-height:1.3;font-weight:700}
+      .tr .card small{display:block;font-size:28px;font-weight:400;margin-top:2px}
       .tr .pill{align-self:center;text-align:center}
-      .hd{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;margin-top:34px;margin-bottom:14px;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-weight:800;letter-spacing:.2em;font-size:32px}
+      .hd{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;margin-top:22px;margin-bottom:10px;font-family:'Barlow Condensed','Noto Sans TC',sans-serif;font-weight:800;letter-spacing:.2em;font-size:32px}
       .nm{padding:22px 10px;text-align:center}
       .nm p{font-size:50px;font-weight:900}
+      .foot .ctl{position:absolute;right:0;top:-956px;opacity:1;font-size:26px}
+      .foot .ctl button{padding:0 22px;background:rgb(255 255 255/.55)}
+      .slide .card p,.slide .lead,.slide .step p{text-wrap:balance}
+      .ev{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:56px}
+      .ev .card{padding:28px 40px}
+      .ev .big{font-size:48px}
+      .ev .mid{font-size:36px;line-height:1.5;margin-top:6px}
+      body.is-print .foot .ctl{display:none}
       body.is-print *{animation:none!important}
       @page{size:1920px 1080px;margin:0}
     </style>
@@ -124,11 +132,11 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">HISTORY / 歷屆</p>
         <h2>從 2023 走到第四屆</h2>
-        <div class="row cols4 st" style="margin-top:150px;gap:30px">
-          <div class="card"><p class="big">2023 首屆</p><p class="mid">08.26<br />國立臺灣科技大學<br />量子圖靈之初</p></div>
-          <div class="card"><p class="big">2024 第二屆</p><p class="mid">08.04<br />中研院社會人文館<br />找回初心向前推進</p></div>
-          <div class="card"><p class="big">2025 第三屆</p><p class="mid">08.23<br />中研院人文社會科學館<br />Planck 100 普朗克百年</p></div>
-          <div class="card accent"><p class="big">2026 第四屆</p><p class="mid">12.13<br />中研院南部院區<br />薛丁格的貓｜量子冒險者</p></div>
+        <div class="ev st">
+          <div class="card"><p class="big">2023 首屆</p><p class="mid">08.26　國立臺灣科技大學</p><p class="mid">量子圖靈之初</p></div>
+          <div class="card"><p class="big">2024 第二屆</p><p class="mid">08.04　中研院社會人文館</p><p class="mid">找回初心向前推進</p></div>
+          <div class="card"><p class="big">2025 第三屆</p><p class="mid">08.23　中研院人文社會科學館</p><p class="mid">Planck 100 普朗克百年</p></div>
+          <div class="card accent"><p class="big">2026 第四屆</p><p class="mid">12.13　中研院南部院區</p><p class="mid">薛丁格的貓｜量子冒險者</p></div>
         </div>
       </section>
 
@@ -162,9 +170,9 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <h2>13:45 到 16:30</h2>
         <div class="hd"><span>TIME</span><span>國際會議廳</span><span>關鍵中心演講廳</span></div>
         <div class="steps st" style="gap:14px;margin-top:0">
-          <div class="tr"><span class="pill">13:45</span><div class="card"><p>量子錯誤更正<small>郭高岳</small></p></div><div class="card"><p>從遊戲認識量子：量子計算與通訊的互動學習<small>郭姝妤</small></p></div></div>
-          <div class="tr"><span class="pill">14:30</span><div class="card"><p>Amazon Braket &amp; Azure Quantum 雲端量子電腦介紹<small>黃亦得</small></p></div><div class="card"><p>量子之旅：學習量子心路歷程<small>講者待公布</small></p></div></div>
-          <div class="tr"><span class="pill">15:15</span><div class="card"><p>量子軟體編譯與電子設計自動化<small>江介宏</small></p></div><div class="card"><p>當量子遇見生命：讀懂大腦的量子把戲<small>陳麒升</small></p></div></div>
+          <div class="tr"><span class="pill">13:45</span><div class="card"><p>量子錯誤更正<small>郭高岳</small></p></div><div class="card"><p>從遊戲認識量子<small>量子計算與通訊的互動學習　郭姝妤</small></p></div></div>
+          <div class="tr"><span class="pill">14:30</span><div class="card"><p>雲端量子電腦介紹<small>Amazon Braket &amp; Azure Quantum　黃亦得</small></p></div><div class="card"><p>量子之旅：學習量子心路歷程<small>講者待公布</small></p></div></div>
+          <div class="tr"><span class="pill">15:15</span><div class="card"><p>量子軟體編譯與電子設計自動化<small>江介宏</small></p></div><div class="card"><p>當量子遇見生命<small>讀懂大腦的量子把戲　陳麒升</small></p></div></div>
           <div class="tr"><span class="pill">16:00</span><div class="card"><p>量子產業／升學 現況與未來<small>張仁瑀</small></p></div><div class="card"><p>量子雷達簡介<small>黃琮暐</small></p></div></div>
         </div>
       </section>
@@ -182,10 +190,10 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">BEYOND THE TALKS / 場外體驗</p>
         <h2>遊戲、實驗室、海報</h2>
-        <div class="row cols3 st" style="margin-top:170px;gap:30px">
-          <div class="card" style="padding:24px 28px"><p class="big">量子遊戲</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">量子圈圈叉叉、量子邏輯閘。08:00 起規則展示，12:45–16:30 遊戲開放。</p></div>
-          <div class="card" style="padding:24px 28px"><p class="big">實驗室參訪</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">QC-Fab &amp; QC-Test，14:00 起共四梯，每梯 20 分鐘。</p></div>
-          <div class="card" style="padding:24px 28px"><p class="big">海報與入口拱門</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">海報展示，以及 2 樓咖啡廳的「量子冒險 &amp; 穿隧」入口拱門。</p></div>
+        <div class="row cols3 st" style="margin-top:130px;gap:30px">
+          <div class="card" style="padding:28px 32px"><p class="big">量子遊戲</p><p class="mid" style="font-size:34px;margin-top:10px">量子圈圈叉叉</p><p class="mid" style="font-size:34px">量子邏輯閘</p><p class="mid" style="font-size:34px;margin-top:10px">08:00 起規則展示</p><p class="mid" style="font-size:34px">12:45–16:30 開放</p></div>
+          <div class="card" style="padding:28px 32px"><p class="big">實驗室參訪</p><p class="mid" style="font-size:34px;margin-top:10px">QC-Fab &amp; QC-Test</p><p class="mid" style="font-size:34px;margin-top:10px">14:00 起共四梯</p><p class="mid" style="font-size:34px">每梯 20 分鐘</p></div>
+          <div class="card" style="padding:28px 32px"><p class="big">海報與拱門</p><p class="mid" style="font-size:34px;margin-top:10px">海報展示</p><p class="mid" style="font-size:34px;margin-top:10px">2 樓咖啡廳</p><p class="mid" style="font-size:34px">量子冒險 &amp; 穿隧</p></div>
         </div>
       </section>
 
