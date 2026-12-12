@@ -61,9 +61,9 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 		switch action := r.PathValue("action"); {
 		case action == "display" && (principal.Role == "worker" || principal.Role == "admin" || principal.Crew):
 			h.display(w, r)
-		case action == "reflection" && principal.Role == "attendee":
+		case action == "reflection" && isParticipantRole(principal.Role):
 			h.getReflection(w, r)
-		case action == "quiz" && principal.Role == "attendee":
+		case action == "quiz" && isParticipantRole(principal.Role):
 			h.getQuiz(w, r)
 		default:
 			failure(w, http.StatusNotFound, "station_unavailable")

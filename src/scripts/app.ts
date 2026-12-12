@@ -1935,7 +1935,9 @@ async function openParticipationFeature(action: string, stationId: string) {
     if (!response.ok) throw new Error('quiz');
     const view = await response.json();
     if (!view.submittedAt) {
-      message.textContent = view.status === 'unavailable' ? '這場議程沒有問答。' : '請在議程結束前掃描會場的 QR Code 參加問答。';
+      message.textContent = view.status === 'unavailable' ? '這場議程沒有問答。'
+        : view.status === 'open' ? '問答已經開放，請掃描會場螢幕上的 QR Code 作答。'
+        : '問答尚未開放。議程結束、工作人員按下「閉幕」後，會場螢幕會出現新的 QR Code，掃描就能作答。';
       return;
     }
     message.textContent = `答對 ${view.correctCount}／${view.questions.length} 題。`;
@@ -1944,6 +1946,25 @@ async function openParticipationFeature(action: string, stationId: string) {
     message.textContent = '暫時無法載入問答結果。';
   }
 }
+
+// After a check-in the check-in page sends the player here: ?notes=<station>[&checkin=new] opens that island's
+// shared notes, the same page the island's 共編筆記 stamp opens.
+void (async () => {
+  const params = new URLSearchParams(location.search);
+  const stationId = params.get('notes');
+  const token = readSessionToken();
+  if (!stationId || !token) return;
+  const fresh = params.get('checkin') === 'new';
+  history.replaceState(null, '', location.pathname);
+  const island = mapIslands.find((entry) => entry.agendaId === stationId);
+  const button = island ? document.querySelector<HTMLElement>(`[data-map-island-id="${CSS.escape(island.id)}"]`) : null;
+  if (!island || !button) return;
+  await refreshActivity();
+  show(island.title, button);
+  mapIslandReturn = island;
+  void openParticipationFeature('notes', stationId);
+  if (fresh) showAchievement({ title: '簽到成功', body: '已留下足跡，+5 QXP。下面是這場議程的共編筆記，可以和現場的人一起記。', badge: '+5' });
+})();
 
 // Poster tag taps land here: ?poster=<id>[&gain=n] opens that guide entry; a tag tapped before signing in is
 // kept in localStorage and collected once the attendee signs in with their lanyard.
