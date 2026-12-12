@@ -112,7 +112,7 @@ function render(view: View) {
   stepBind.hidden = false;
 }
 
-// 午餐便當: everyone holding a lunch ticket picks 葷 or 素 here; the choice is saved per person right away.
+// 葷素調查 (done at check-in): everyone holding a lunch ticket picks 葷 or 素 here; the choice is saved per person right away.
 function renderDiet(view: View) {
   const group = view.group ?? [];
   const people = group.length > 1
@@ -135,7 +135,7 @@ function renderDiet(view: View) {
       b.addEventListener('click', async () => {
         const next = p.diet === value ? '' : value;
         const r = await request('/api/worker/reception/diet', token, { userId: p.id, diet: next }).catch(() => null);
-        if (!r?.ok) { result.textContent = '便當選擇沒有存成功，請再按一次。'; return; }
+        if (!r?.ok) { result.textContent = '葷素選擇沒有存成功，請再按一次。'; return; }
         p.diet = next;
         if (group.length > 1) { const g = group.find((x) => x.userId === p.id); if (g) g.diet = next; } else view.diet = next;
         for (const sib of pick.querySelectorAll('button')) sib.setAttribute('aria-pressed', String((sib.textContent === '葷' ? 'meat' : 'veg') === next));
