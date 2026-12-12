@@ -50,6 +50,8 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .cover{align-content:center;gap:28px}
       .cover img.mark{width:680px;height:auto}
       .cover .lead{max-width:1060px}
+      .cover-photo{position:absolute!important;right:140px;top:50%;transform:translateY(-50%);width:560px;height:560px;object-fit:cover;object-position:35% 60%;border:2px solid #d9d9d9;border-radius:6px}
+      .slide.is-on .cover-photo{animation:fade .9s .4s both}
       .cover-cat{position:absolute!important;right:110px;bottom:70px;width:520px;height:auto}
       .qr{width:560px;height:560px}
       .qr svg{width:100%;height:100%;display:block}
@@ -210,7 +212,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <p class="kicker">OPENING REMARKS / 致詞</p>
         <h1>總召集人致詞</h1>
         <p class="lead">第四屆學生量子電腦年會 總召集人　林恩慈</p>
-        <img class="cover-cat" src={cat} alt="" />
+        <img class="cover-photo" src={`${base}opening/lin-enci.jpg`} alt="總召集人 林恩慈" />
       </section>
 
       <section class="slide">
