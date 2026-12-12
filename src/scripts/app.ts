@@ -151,7 +151,7 @@ const illustrationClasses: Record<string, string> = {
 const panels: Record<string, string> = {
   '議程': '',
   '任務': '',
-  '說明': `<div class="panel-intro"><p class="eyebrow">HOW TO EXPLORE / 03</p><h3>歡迎來到量子冒險。</h3><p>QRACON 把量子知識與大會活動串成一場自由探索。照著下面四步，就能開始累積 QXP。</p></div><div class="guide-actions"><button type="button" data-tour-start>開始互動導覽</button><a href="${import.meta.env.BASE_URL}tutorial/">完整圖文教學</a></div><div class="guide-steps">${essentials.map((step) => `<section><span>${step.n}</span><div><h4>${step.title}</h4><p>${step.body}</p></div></section>`).join('')}</div><div class="rule-note"><strong>探索等級與抽獎券</strong><p>等級依累積 QXP 計算；每 150 QXP 換一張抽獎券，達到等級再額外加送。計分至 12/13 17:00。</p><div class="guide-ranks"><span>0 QXP ${levelStamp('Q')} +1 張</span><span>200 QXP ${levelStamp('S')} +3 張</span><span>600 QXP ${levelStamp('SS')} +5 張</span><span>1200 QXP ${levelStamp('SSS')} +7 張</span></div></div></div>`,
+  '說明': `<div class="panel-intro"><p class="eyebrow">HOW TO EXPLORE / 03</p><h3>歡迎來到量子冒險。</h3><p>QRACON 把量子知識與大會活動串成一場自由探索。照著下面四步，就能開始累積 QXP。</p></div><div class="guide-actions"><button type="button" data-tour-start>開始互動導覽</button><a href="${import.meta.env.BASE_URL}tutorial/">完整圖文教學</a></div><div class="guide-steps">${essentials.map((step) => `<section><span>${step.n}</span><div><h4>${step.title}</h4><p>${step.body}</p></div></section>`).join('')}</div><div class="rule-note"><strong>探索等級與抽獎券</strong><p>等級依累積 QXP 計算；每 50 QXP 換一張抽獎券，達到等級再額外加送。計分至 12/13 17:00。</p><div class="guide-ranks"><span>0 QXP ${levelStamp('Q')} +1 張</span><span>200 QXP ${levelStamp('S')} +3 張</span><span>600 QXP ${levelStamp('SS')} +5 張</span><span>1200 QXP ${levelStamp('SSS')} +7 張</span></div></div></div>`,
   '公告': '',
 };
 // The login instructions and the profile share one dialog; the title only changes how it is labelled.
@@ -184,7 +184,9 @@ function show(titleText: string, source: HTMLElement) {
 }
 function realmSessionsBlock(name: string, safeSub: string) {
   const ids = (realmAgendaData as Record<string, string[]>)[name] ?? [];
-  const list = realmSessionsHtml(ids, agenda);
+  const list = realmSessionsHtml(ids, agenda, (entry) => ['演講', '主題演講'].includes(entry.type)
+    ? `<section class="realm-session-stamps"><p>${activityRecord?.checkins.includes(entry.id) ? '已簽到，可以參與：' : '簽到後可以參與：'}</p>${talkStampsHtml(entry.id, Boolean(activityRecord?.checkins.includes(entry.id)))}</section>`
+    : '');
   if (!list) return '';
   return `<section class="realm-sessions" aria-labelledby="realm-talks-title"><div class="realm-sessions-head"><h4 id="realm-talks-title">${safeSub}議程</h4><span>${ids.filter((id) => agenda.some((entry) => entry.id === id)).length} 場</span></div>${list}</section>`;
 }
@@ -221,6 +223,13 @@ const talkStamps = [
   { label: '共編筆記', action: 'notes', record: 'notes' as const, icon: '<path d="M5 19.5h4l9.6-9.6a2 2 0 0 0-4-4L5 15.5v4ZM13.2 7.3l3.5 3.5" />' },
   { label: '個人心得', action: 'reflection', record: 'reflections' as const, icon: '<path d="M6 4.5h9l3 3v12H6v-15ZM9 11h6M9 14.5h6M9 7.5h3" />' },
 ];
+// The three stamps (問答／共編筆記／個人心得) of one talk; they open after the person has checked in to it.
+function talkStampsHtml(stationId: string, checkedIn: boolean) {
+  return `<ul class="participation-stamps">${talkStamps.map((stamp) => {
+    const done = Boolean(activityRecord?.[stamp.record].includes(stationId));
+    return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${checkedIn ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
+  }).join('')}</ul>`;
+}
 function participationBlock(heading: string, state: MapIsland['participation'], kind: ParticipationKind = 'other', stationId = '') {
   const status = participationCopy[state];
   // Without a known record there is nothing to show except the talk stamps.
@@ -521,7 +530,7 @@ function syncProfileEntry() {
     profileEntry.innerHTML = `<img class="profile-entry-avatar ${avatarThemeClasses[avatarId]}" src="${avatarImageUrl(avatarId)}" alt=""><span class="profile-card-main"><strong>個人檔案</strong><span>正在讀取探索進度…</span></span><span class="profile-card-open" aria-hidden="true">›</span>`;
   } else {
     const format = new Intl.NumberFormat('zh-TW');
-    profileEntry.innerHTML = `<img class="profile-entry-avatar ${avatarThemeClasses[avatarId]}" src="${avatarImageUrl(avatarId)}" alt=""><span class="profile-card-main"><span class="profile-card-name"><strong>${esc(profile.displayName)}</strong>${roleTag()}${levelStamp(profile.level)}</span><span class="profile-card-progress"><progress max="150" value="${profile.qxpTowardNextTicket}" aria-label="下一張抽獎券的 QXP 進度"></progress><small>下一張券 ${format.format(profile.qxpTowardNextTicket)}／150 QXP</small></span></span><span class="profile-card-stats"><span><b>${format.format(profile.qxp)}</b><small>QXP</small></span><span><b>${format.format(profile.lotteryTicketCount)}</b><small>抽獎券</small></span></span>`;
+    profileEntry.innerHTML = `<img class="profile-entry-avatar ${avatarThemeClasses[avatarId]}" src="${avatarImageUrl(avatarId)}" alt=""><span class="profile-card-main"><span class="profile-card-name"><strong>${esc(profile.displayName)}</strong>${roleTag()}${levelStamp(profile.level)}</span><span class="profile-card-progress"><progress max="50" value="${profile.qxpTowardNextTicket}" aria-label="下一張抽獎券的 QXP 進度"></progress><small>下一張券 ${format.format(profile.qxpTowardNextTicket)}／50 QXP</small></span></span><span class="profile-card-stats"><span><b>${format.format(profile.qxp)}</b><small>QXP</small></span><span><b>${format.format(profile.lotteryTicketCount)}</b><small>抽獎券</small></span></span>`;
   }
   profileEntry.setAttribute('aria-label', profile
     ? `開啟個人檔案，探索等級 ${profile.level}，${profile.qxp} QXP`
@@ -643,10 +652,10 @@ function isParticipantProfile(value: unknown): value is ParticipantProfile {
     && validCount(profile.qxp)
     && validCount(profile.lotteryTicketCount)
     && validCount(profile.qxpTowardNextTicket)
-    && profile.qxpTowardNextTicket < 150
+    && profile.qxpTowardNextTicket < 50
     && validCount(profile.qxpToNextTicket)
     && profile.qxpToNextTicket >= 1
-    && profile.qxpToNextTicket <= 150;
+    && profile.qxpToNextTicket <= 50;
 }
 
 function renderParticipantProfile(profile: ParticipantProfile, token: string, requestSequence: number, statusMessage = '') {
@@ -656,7 +665,7 @@ function renderParticipantProfile(profile: ParticipantProfile, token: string, re
   const number = (value: number) => new Intl.NumberFormat('zh-TW').format(value);
   const currentAvatarId = isAvatarId(profile.avatarId) ? profile.avatarId : null;
   const displayAvatarId = currentAvatarId ?? 'quantum-scout';
-  content.innerHTML = `<div class="profile-panel panel-intro"><p class="eyebrow">YOUR PROFILE / 個人檔案</p><div class="profile-identity"><img class="profile-avatar ${avatarThemeClasses[displayAvatarId]}" src="${avatarImageUrl(displayAvatarId)}" alt=""><div><h3>${displayName}${roleTag()}</h3><p>${school}</p></div></div><section class="profile-stat identity-section"><div class="profile-stat-heading"><strong>我的身分 QR Code</strong></div><div class="identity-qr" data-identity-qr><p class="avatar-loading" role="status">正在產生…</p></div></section><section class="profile-stat avatar-section"><div class="profile-stat-heading"><strong>冒險頭像</strong><span>選擇一款 QRACON 貓咪</span></div><div class="avatar-picker" id="avatar-picker" aria-live="polite"><p class="avatar-loading" role="status">正在載入頭像目錄…</p></div></section><section class="profile-stat"><div class="profile-stat-heading exploration-level-heading"><strong>探索等級</strong>${levelStamp(profile.level)}</div><p>累積 <strong>${number(profile.qxp)} QXP</strong></p><p id="profile-xp-progress-label">下一張抽獎券 ${number(profile.qxpTowardNextTicket)}／150 QXP</p><progress max="150" value="${profile.qxpTowardNextTicket}" aria-labelledby="profile-xp-progress-label"></progress></section><div class="profile-ticket"><span>目前抽獎券</span><strong>${number(profile.lotteryTicketCount)} 張</strong></div><section class="profile-stat"><div class="profile-stat-heading"><strong>學習心得</strong><span>匯出本人心得</span></div><div class="export-actions"><button class="task-retry" type="button" data-export="pdf">下載 PDF</button><button class="task-retry" type="button" data-export="md">下載 MD</button></div><p class="auth-status" role="status" data-export-status></p></section>${statusMessage ? `<p class="auth-status" role="status">${esc(statusMessage)}</p>` : ''}</div>`;
+  content.innerHTML = `<div class="profile-panel panel-intro"><p class="eyebrow">YOUR PROFILE / 個人檔案</p><div class="profile-identity"><img class="profile-avatar ${avatarThemeClasses[displayAvatarId]}" src="${avatarImageUrl(displayAvatarId)}" alt=""><div><h3>${displayName}${roleTag()}</h3><p>${school}</p></div></div><section class="profile-stat identity-section"><div class="profile-stat-heading"><strong>我的身分 QR Code</strong></div><div class="identity-qr" data-identity-qr><p class="avatar-loading" role="status">正在產生…</p></div></section><section class="profile-stat avatar-section"><div class="profile-stat-heading"><strong>冒險頭像</strong><span>選擇一款 QRACON 貓咪</span></div><div class="avatar-picker" id="avatar-picker" aria-live="polite"><p class="avatar-loading" role="status">正在載入頭像目錄…</p></div></section><section class="profile-stat"><div class="profile-stat-heading exploration-level-heading"><strong>探索等級</strong>${levelStamp(profile.level)}</div><p>累積 <strong>${number(profile.qxp)} QXP</strong></p><p id="profile-xp-progress-label">下一張抽獎券 ${number(profile.qxpTowardNextTicket)}／50 QXP</p><progress max="50" value="${profile.qxpTowardNextTicket}" aria-labelledby="profile-xp-progress-label"></progress></section><div class="profile-ticket"><span>目前抽獎券</span><strong>${number(profile.lotteryTicketCount)} 張</strong></div><section class="profile-stat"><div class="profile-stat-heading"><strong>學習心得</strong><span>匯出本人心得</span></div><div class="export-actions"><button class="task-retry" type="button" data-export="pdf">下載 PDF</button><button class="task-retry" type="button" data-export="md">下載 MD</button></div><p class="auth-status" role="status" data-export-status></p></section>${statusMessage ? `<p class="auth-status" role="status">${esc(statusMessage)}</p>` : ''}</div>`;
   void refreshIdentityQr(token);
   void renderAvatarPicker(token, requestSequence, currentAvatarId);
   void mountNotificationBox(content);
@@ -1314,16 +1323,21 @@ menu.addEventListener('click', () => {
   setMenuOpen(menu.getAttribute('aria-expanded') !== 'true');
 });
 menuBackdrop.addEventListener('click', collapseMenu);
+const realmContext: Record<string, [string, string, string]> = {};
+// Opens a big island. Its session list carries the 問答／共編／心得 stamps, so the person's record is refreshed first.
+async function openRealmPanel(regionName: string, number: string, sub: string, source: HTMLElement) {
+  realmContext[regionName] = [regionName, number, sub];
+  await refreshActivity();
+  panels[regionName] = renderRealm(regionName, number, sub);
+  show(regionName, source);
+}
 function openRealm(realm: MapIsland, source: HTMLElement) {
   const number = realm.ordinal ?? '01';
   const [regionName, sub] = realm.title.split('｜');
-  panels[regionName] = renderRealm(regionName, number, sub ?? '');
-  show(regionName, source);
+  void openRealmPanel(regionName, number, sub ?? '', source);
 }
 document.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((button) => button.addEventListener('click', () => {
-  const regionName = button.dataset.region!;
-  panels[regionName] = renderRealm(regionName, button.dataset.number ?? '', button.dataset.sub ?? '');
-  show(button.dataset.region!, button);
+  void openRealmPanel(button.dataset.region!, button.dataset.number ?? '', button.dataset.sub ?? '', button);
 }));
 const mapStage = document.querySelector<HTMLElement>('.map-stage')!;
 const mapImage = mapStage.querySelector<HTMLImageElement>('.map-image')!;
@@ -1652,6 +1666,7 @@ content.addEventListener('click', (event) => {
     const label = title.textContent ?? '';
     if (label === '議程') renderAgenda();
     else if (mapIslandReturn) content.innerHTML = renderMapIslandDetail(mapIslandReturn);
+    else if (realmContext[label]) content.innerHTML = renderRealm(...realmContext[label]);
     else content.innerHTML = panels[label] ?? '';
     const returnButton = agendaReturnId
       ? [...content.querySelectorAll<HTMLButtonElement>('[data-agenda-id]')].find((button) => button.dataset.agendaId === agendaReturnId)
@@ -1756,7 +1771,6 @@ async function renderActivityPanel() {
       { label: '共編筆記', points: '每分鐘 5 QXP', done: has('notes', entry.id) },
       { label: '問答遊戲', points: '最多 10 QXP', done: has('quizzes', entry.id) },
       { label: '學習心得', points: '最多 10 QXP', done: has('reflections', entry.id) },
-      { label: '講座提問', points: '15 QXP 起', repeatable: true },
     ] as ActivityItem[] }));
   const games = GAME_ACTIVITIES.map((game) => ({ title: game.title, items: game.items.map((item) => ({ ...item, done: !item.repeatable && Boolean(record?.participation?.includes(`${game.id}:${item.action}`)) })) }));
   const groups = [...sessions, ...games];

@@ -370,3 +370,6 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 
 .brand-logo{display:block;height:46px;width:auto;max-width:56vw}
 .masthead-centered .brand-stacked{gap:0}
+.tour.is-wide .tour-hole{width:0!important;height:0!important;outline:none}
+.tour.is-wide .tour-card{max-height:calc(100vh - 32px);overflow:auto}
+.tour-body{white-space:pre-line}

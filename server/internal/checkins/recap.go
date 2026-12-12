@@ -68,7 +68,7 @@ func (h *handler) myRecap(w http.ResponseWriter, r *http.Request) {
 	}
 	var bonus int
 	out.Level, bonus = levelOf(out.QXP)
-	out.Tickets = out.QXP/150 + bonus
+	out.Tickets = out.QXP/50 + bonus
 	list := func(q string) []string {
 		res := []string{}
 		rows, err := h.db.QueryContext(ctx, q, user)

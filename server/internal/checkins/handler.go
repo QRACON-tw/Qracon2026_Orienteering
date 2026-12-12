@@ -200,12 +200,11 @@ func (h *handler) station(w http.ResponseWriter, r *http.Request, id string) (st
 	return s, now, cutoff, err == nil
 }
 
+// status: no schedule-based lock any more (2026-12-13). Check-in follows the 開幕／閉幕 buttons in the admin console
+// (a session is on screen only when staff opened it), and only the global scoring cutoff ends it.
 func (s station) status(now, cutoff time.Time) string {
-	if !now.Before(s.Ends.Add(3*time.Minute)) || !now.Before(cutoff) {
+	if !now.Before(cutoff) {
 		return "closed"
-	}
-	if now.Before(s.Starts.Add(-3 * time.Minute)) {
-		return "upcoming"
 	}
 	return "open"
 }

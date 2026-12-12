@@ -72,14 +72,16 @@ func loadQuestions(ctx context.Context, q queryer, station string) ([]quizQuesti
 	return items, rows.Err()
 }
 
-func quizStatus(starts, ends, now, cutoff time.Time, count int) string {
+// quizStatus: the quiz is open while the session is in its 閉幕 state (set from the admin console), until the
+// global scoring cutoff. There is no clock-based window.
+func quizStatus(displayState string, now, cutoff time.Time, count int) string {
 	switch {
 	case count == 0:
 		return "unavailable"
-	case now.Before(starts):
-		return "upcoming"
-	case !now.Before(ends.Add(quizWindowAfter)) || !now.Before(cutoff):
+	case !now.Before(cutoff):
 		return "closed"
+	case displayState != "end":
+		return "upcoming"
 	}
 	return "open"
 }
@@ -89,16 +91,17 @@ func (h *handler) getQuiz(w http.ResponseWriter, r *http.Request) {
 	user, _ := auth.SessionIdentity(r)
 	id := r.PathValue("id")
 	var starts, ends, now, cutoff time.Time
+	var displayState string
 	v := quizView{StationID: id}
 	var submitted sql.NullTime
 	var correct sql.NullInt64
-	err := h.db.QueryRowContext(ctx, `SELECT s.starts_at, s.ends_at, clock_timestamp(), (c.value #>> '{}')::timestamptz,
+	err := h.db.QueryRowContext(ctx, `SELECT s.starts_at, s.ends_at, clock_timestamp(), (c.value #>> '{}')::timestamptz, s.display_state,
 			EXISTS(SELECT 1 FROM station_checkins k WHERE k.user_id=$1 AND k.station_id=s.id),
 			a.submitted_at, a.correct_count
 		FROM stations s CROSS JOIN config c
 		LEFT JOIN quiz_attempts a ON a.user_id=$1 AND a.station_id=s.id
 		WHERE s.id=$2 AND c.key='scoring.cutoff_at'`, user, id).
-		Scan(&starts, &ends, &now, &cutoff, &v.CheckedIn, &submitted, &correct)
+		Scan(&starts, &ends, &now, &cutoff, &displayState, &v.CheckedIn, &submitted, &correct)
 	if errors.Is(err, sql.ErrNoRows) {
 		failure(w, http.StatusNotFound, "station_unavailable")
 		return
@@ -113,7 +116,7 @@ func (h *handler) getQuiz(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v.OpensAt, v.ClosesAt = starts, ends.Add(quizWindowAfter)
-	v.Status = quizStatus(starts, ends, now, cutoff, len(questions))
+	v.Status = quizStatus(displayState, now, cutoff, len(questions))
 	if submitted.Valid {
 		v.Submitted, v.CorrectN = &submitted.Time, int(correct.Int64)
 		if err := h.attachResults(ctx, user, id, questions); err != nil {
@@ -232,11 +235,11 @@ func (h *handler) submitQuiz(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	var starts, ends time.Time
+	var displayState string
 	var checked bool
-	err := tx.QueryRowContext(ctx, `SELECT starts_at, ends_at,
+	err := tx.QueryRowContext(ctx, `SELECT display_state,
 		EXISTS(SELECT 1 FROM station_checkins WHERE user_id=$1 AND station_id=$2)
-		FROM stations WHERE id=$2`, user, id).Scan(&starts, &ends, &checked)
+		FROM stations WHERE id=$2`, user, id).Scan(&displayState, &checked)
 	if errors.Is(err, sql.ErrNoRows) {
 		failure(w, http.StatusNotFound, "station_unavailable")
 		return
@@ -254,7 +257,7 @@ func (h *handler) submitQuiz(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	if s := quizStatus(starts, ends, now, cutoff, len(questions)); s != "open" {
+	if s := quizStatus(displayState, now, cutoff, len(questions)); s != "open" {
 		failure(w, http.StatusLocked, "quiz_"+s)
 		return
 	}

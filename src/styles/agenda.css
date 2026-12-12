@@ -146,3 +146,6 @@
 .participation-stamps .participation-open:disabled{cursor:default;opacity:.55}
 .participation-stamps .participation-open:not(:disabled) .participation-stamp{border-style:solid}
 .participation-stamps .participation-open:focus-visible{outline:3px solid #111;outline-offset:2px}
+.agenda-realm-entry{display:flex;flex-direction:column;gap:6px}
+.realm-session-stamps{margin:-2px 0 6px;padding:8px 12px 10px;border:2px solid #111;border-top:0;background:#f6f6f2}
+.realm-session-stamps p{margin:0 0 6px;font-size:.82rem;font-weight:800;color:#444}

@@ -11,7 +11,7 @@ export type AgendaEntry = (typeof agendaData.entries)[number] & { audience?: str
 const EVENT_DATE = '2026-12-13';
 const EVENT_DATE_LABEL = '2026.12.13（日）';
 const VENUE = '中央研究院南部院區';
-const OFFICIAL_AGENDA = 'https://2026-qracon.entangletech.tw/2026/agenda/';
+const OFFICIAL_AGENDA = 'https://qracon.entangletech.tw/2026/agenda/';
 const SAVED_KEY = 'qracon2026:orienteering:saved';
 
 // Same phases as the official agenda (Website/main src/data/sessions.ts).
@@ -248,9 +248,9 @@ export function bindAgendaControls(content: HTMLElement, entries: () => AgendaEn
 }
 
 // Sessions belonging to a realm island (agenda colour legend), as compact cards that open the agenda detail.
-export function realmSessionsHtml(agendaIds: string[], entries: AgendaEntry[]) {
+export function realmSessionsHtml(agendaIds: string[], entries: AgendaEntry[], extra?: (entry: AgendaEntry) => string) {
   const saved = readSaved();
   const list = agendaIds.map((id) => entries.find((entry) => entry.id === id)).filter((entry): entry is AgendaEntry => !!entry).sort((a, b) => minutes(a.from) - minutes(b.from));
   if (!list.length) return '';
-  return `<div class="agenda-realm-list">${list.map((entry) => card(entry, saved)).join('')}</div>`;
+  return `<div class="agenda-realm-list">${list.map((entry) => `<div class="agenda-realm-entry">${card(entry, saved)}${extra?.(entry) ?? ''}</div>`).join('')}</div>`;
 }

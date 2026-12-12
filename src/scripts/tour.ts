@@ -31,8 +31,14 @@ export function startTour() {
     const target = step.target ? document.querySelector<HTMLElement>(step.target) : null;
     const rect = target?.getBoundingClientRect();
     const usable = rect && rect.width > 0 && rect.height > 0;
+    // A target that fills most of the screen (the map) cannot be spotlit with the card beside it: the card sits at the bottom.
+    const wide = Boolean(usable && rect.height > window.innerHeight * 0.55);
     root.classList.toggle('is-centered', !usable);
-    if (usable) {
+    root.classList.toggle('is-wide', wide);
+    if (wide) {
+      card.style.top = 'auto';
+      card.style.bottom = '16px';
+    } else if (usable) {
       const pad = 6;
       Object.assign(hole.style, { left: `${rect.left - pad}px`, top: `${rect.top - pad}px`, width: `${rect.width + pad * 2}px`, height: `${rect.height + pad * 2}px` });
       const below = window.innerHeight - rect.bottom > rect.top;

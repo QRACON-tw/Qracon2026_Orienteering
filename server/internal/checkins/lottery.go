@@ -78,7 +78,7 @@ func (h *handler) queryEntrants(r *http.Request, tx *sql.Tx) ([]entrant, error) 
 		}
 		var bonus int
 		e.Level, bonus = levelOf(e.QXP)
-		e.Tickets = e.QXP/150 + bonus
+		e.Tickets = e.QXP/50 + bonus
 		e.Weight = float64(e.Tickets) * winFactor(e.Wins)
 		out = append(out, e)
 	}

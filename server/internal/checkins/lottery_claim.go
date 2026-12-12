@@ -55,7 +55,7 @@ func (h *handler) drawCard(w http.ResponseWriter, r *http.Request) {
 	}
 	var bonus int
 	c.Level, bonus = levelOf(c.QXP)
-	c.Tickets = c.QXP/150 + bonus
+	c.Tickets = c.QXP/50 + bonus
 	c.Sessions, c.Games = []string{}, []string{}
 	rows, err := h.db.QueryContext(ctx, `SELECT s.name FROM station_checkins sc JOIN stations s ON s.id=sc.station_id WHERE sc.user_id=$1 ORDER BY s.starts_at`, user)
 	if err != nil {

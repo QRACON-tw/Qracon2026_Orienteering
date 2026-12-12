@@ -85,7 +85,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-console-panel data-admin-section="console" aria-labelledby="console-title" hidden>
           <h2 id="console-title">展示控制台</h2>
-          <p>點「開幕」或「閉幕」會在新分頁打開該場的展示頁並切換狀態。開幕：簽到＋共編筆記；閉幕：簽到＋問答遊戲。每 10 秒自動更新。</p>
+          <p>點「開幕」或「閉幕」會在新分頁打開該場的展示頁並切換狀態。開幕：簽到＋共編筆記；閉幕：簽到＋問答遊戲。簽到與問答完全依這兩個按鈕開放，沒有時間鎖（只受 17:00 計分截止限制）。每 10 秒自動更新。</p>
           <table class="console-table">
             <thead><tr><th>時間</th><th>議程</th><th>目前</th><th>簽到</th><th>作答</th><th>展示頁</th></tr></thead>
             <tbody data-console-rows></tbody>
@@ -193,7 +193,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-lottery-panel data-admin-section="lottery" aria-labelledby="lottery-title" hidden>
           <h2 id="lottery-title">參與紀錄與抽獎</h2>
-          <p>抽獎券＝每 150 QXP 一張＋等級獎勵（Q 1、S 3、SS 5、SSS 7）。中過獎的人每張券權重調降：中 1 次 75%、2 次 50%、3 次以上 25%。不在場重抽不算中獎。</p>
+          <p>抽獎券＝每 50 QXP 一張＋等級獎勵（Q 1、S 3、SS 5、SSS 7）。中過獎的人每張券權重調降：中 1 次 75%、2 次 50%、3 次以上 25%。不在場重抽不算中獎。</p>
           <div class="lottery-head">
             <h3>獎品</h3>
             <div class="admin-actions"><button class="admin-secondary" type="button" data-prize-add>新增獎品</button><a class="admin-action" href={`${base}lottery/`} target="_blank">開啟抽獎畫面 →</a></div>

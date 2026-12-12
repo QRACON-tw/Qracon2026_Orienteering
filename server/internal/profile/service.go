@@ -71,7 +71,7 @@ func (s *Service) GetProfile(ctx context.Context, userID UserID) (Profile, error
 	}
 
 	_, nextLevel, activitiesToNext := deriveLevel(snapshot.QualifyingActivityCount)
-	// 2026-12-02: level follows QXP (Q 0, S 200, SS 600, SSS 1200) and tickets = QXP/150 + level bonus
+	// 2026-12-02: level follows QXP (Q 0, S 200, SS 600, SSS 1200) and tickets = QXP/50 + level bonus
 	// (Q 1, S 3, SS 5, SSS 7), the same rule the lottery uses.
 	level, bonus := "Q", int64(1)
 	switch {
@@ -82,8 +82,8 @@ func (s *Service) GetProfile(ctx context.Context, userID UserID) (Profile, error
 	case snapshot.QXP >= 200:
 		level, bonus = "S", 3
 	}
-	tickets := snapshot.QXP/150 + bonus
-	qxpTowardNextTicket := snapshot.QXP % 150
+	tickets := snapshot.QXP/50 + bonus
+	qxpTowardNextTicket := snapshot.QXP % 50
 
 	return Profile{
 		DisplayName:             snapshot.DisplayName,
@@ -96,7 +96,7 @@ func (s *Service) GetProfile(ctx context.Context, userID UserID) (Profile, error
 		QXP:                     snapshot.QXP,
 		LotteryTicketCount:      tickets,
 		QXPTowardNextTicket:     qxpTowardNextTicket,
-		QXPToNextTicket:         150 - qxpTowardNextTicket,
+		QXPToNextTicket:         50 - qxpTowardNextTicket,
 	}, nil
 }
 

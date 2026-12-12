@@ -1153,7 +1153,7 @@ func createSnapshotTx(ctx context.Context, tx *sql.Tx, actorID string, now, cuto
 			         WHEN qualifying_activity_count >= $4 THEN 'S'
 			         ELSE 'Q'
 			       END AS level,
-			       FLOOR(qxp::numeric / 150)::bigint AS lottery_ticket_count
+			       FLOOR(qxp::numeric / 50)::bigint AS lottery_ticket_count
 			FROM user_scores
 		)
 		INSERT INTO settlement_snapshot_users
