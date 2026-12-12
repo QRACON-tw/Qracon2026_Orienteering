@@ -39,6 +39,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	}
 	h := &handler{db: db, key: key, authentication: authentication}
 	go h.reminderLoop()
+	go h.announcementPushLoop()
 	register := func(pattern string, roles []string, fn http.HandlerFunc) {
 		var endpoint http.Handler = fn
 		if len(roles) > 0 {
