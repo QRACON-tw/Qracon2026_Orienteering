@@ -10,6 +10,8 @@ import { startNotes } from './notes-sync';
 import sessionKeywordData from '../data/session-keywords.json';
 import { request as apiRequest } from './checkin-api';
 import { initNotifications, mountNotificationBox } from './notify';
+import { autoStartTour, startTour } from './tour';
+import { essentials } from '../data/tutorial';
 import { agendaDetailHtml, agendaListHtml, bindAgendaControls, realmSessionsHtml, type AgendaEntry } from './agenda-view';
 import realmAgendaData from '../data/realm-agenda.json';
 import { conceptTone, toneAttr } from './category-tone';
@@ -149,7 +151,7 @@ const illustrationClasses: Record<string, string> = {
 const panels: Record<string, string> = {
   '議程': '',
   '任務': '',
-  '說明': `<div class="panel-intro"><p class="eyebrow">HOW TO EXPLORE / 03</p><h3>歡迎來到量子冒險。</h3><p>QRACON 把量子知識與大會活動串成一場自由探索。從地圖上的三個區域出發，選擇感興趣的議程與任務，按照自己的步調前進。</p></div><div class="guide-steps"><section><span>01</span><div><h4>挑選探索區域</h4><p>從「認識量子」、「解構量子」到「連結量子」，找到想了解的主題。</p></div></section><section><span>02</span><div><h4>參加議程與任務</h4><p>依任務說明參與現場活動，完成後把吊牌交給工作人員感應，就會記錄 QXP。</p></div></section><section><span>03</span><div><h4>累積探索成果</h4><p>每累積 150 QXP 可獲得一張抽獎券；計分與發券於 17:00 截止。</p></div></section></div><div class="rule-note"><strong>探索等級與抽獎券</strong><p>等級依累積 QXP 計算；每 150 QXP 換一張抽獎券，達到等級再額外加送。計分至 12/13 17:00。</p><div class="guide-ranks"><span>0 QXP ${levelStamp('Q')} +1 張</span><span>200 QXP ${levelStamp('S')} +3 張</span><span>600 QXP ${levelStamp('SS')} +5 張</span><span>1200 QXP ${levelStamp('SSS')} +7 張</span></div></div></div>`,
+  '說明': `<div class="panel-intro"><p class="eyebrow">HOW TO EXPLORE / 03</p><h3>歡迎來到量子冒險。</h3><p>QRACON 把量子知識與大會活動串成一場自由探索。照著下面四步，就能開始累積 QXP。</p></div><div class="guide-actions"><button type="button" data-tour-start>開始互動導覽</button><a href="${import.meta.env.BASE_URL}tutorial/">完整圖文教學</a></div><div class="guide-steps">${essentials.map((step) => `<section><span>${step.n}</span><div><h4>${step.title}</h4><p>${step.body}</p></div></section>`).join('')}</div><div class="rule-note"><strong>探索等級與抽獎券</strong><p>等級依累積 QXP 計算；每 150 QXP 換一張抽獎券，達到等級再額外加送。計分至 12/13 17:00。</p><div class="guide-ranks"><span>0 QXP ${levelStamp('Q')} +1 張</span><span>200 QXP ${levelStamp('S')} +3 張</span><span>600 QXP ${levelStamp('SS')} +5 張</span><span>1200 QXP ${levelStamp('SSS')} +7 張</span></div></div></div>`,
   '公告': '',
 };
 // The login instructions and the profile share one dialog; the title only changes how it is labelled.
@@ -1937,6 +1939,12 @@ void (async () => {
 })();
 
 initNotifications();
+autoStartTour(() => currentRole() === 'attendee' && Boolean(readSessionToken()));
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest('[data-tour-start]')) return;
+  if (dialog.open) dialog.close();
+  window.setTimeout(startTour, 250);
+});
 
 // New announcements pop up on the phone (checked on load and every 30 s); each is shown once per device.
 void (() => {

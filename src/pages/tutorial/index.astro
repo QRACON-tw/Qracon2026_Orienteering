@@ -1,0 +1,64 @@
+---
+import '../../styles/tutorial.css';
+import { essentials, advanced, notifyIos, notifyAndroid } from '../../data/tutorial';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9d9d9" />
+    <title>大地遊戲教學｜QRACON 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" />
+  </head>
+  <body class="tu-page">
+    <div class="tu-field" aria-hidden="true"></div>
+    <main class="tu">
+      <header class="tu-head">
+        <img src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" width="1200" height="325" />
+        <p class="tu-eyebrow">HOW TO PLAY / 大地遊戲教學</p>
+        <h1>三分鐘學會大地遊戲</h1>
+        <p>QRACON 2026 · 12/13（日）中央研究院南部院區。照著下面四步，現在就能開始累積 QXP。</p>
+        <a class="tu-go" href={base}>回到大地遊戲</a>
+      </header>
+
+      <section class="tu-card" aria-labelledby="tu-essential">
+        <p class="tu-kicker">MUST KNOW</p>
+        <h2 id="tu-essential">必學四步</h2>
+        <ol class="tu-steps">
+          {essentials.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p></div></li>)}
+        </ol>
+      </section>
+
+      <section class="tu-card" id="notify" aria-labelledby="tu-notify">
+        <p class="tu-kicker">NOTIFICATIONS</p>
+        <h2 id="tu-notify">開啟通知教學</h2>
+        <p>開啟後，候補遞補、工作坊開始前提醒與大會公告會直接出現在手機上。不開也沒關係，打開遊戲時仍會看到站內通知。</p>
+        <div class="tu-two">
+          <div>
+            <h3>iPhone（Safari）</h3>
+            <p class="tu-warn">iPhone 必須先把網站「加入主畫面」，才收得到推播。</p>
+            <ol>{notifyIos.map((t) => <li>{t}</li>)}</ol>
+          </div>
+          <div>
+            <h3>Android（Chrome）</h3>
+            <ol>{notifyAndroid.map((t) => <li>{t}</li>)}</ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="tu-card" aria-labelledby="tu-advanced">
+        <p class="tu-kicker">GO FURTHER</p>
+        <h2 id="tu-advanced">進階玩法</h2>
+        <ol class="tu-steps">
+          {advanced.map((s) => <li><span class="tu-n">{s.n}</span><div><h3>{s.title}</h3><p>{s.body}</p></div></li>)}
+        </ol>
+      </section>
+
+      <footer class="tu-foot"><p>遇到問題？到會場服務台找工作人員。</p></footer>
+    </main>
+  </body>
+</html>

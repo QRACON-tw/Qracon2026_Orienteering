@@ -349,3 +349,20 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .notify-list li{display:grid;gap:2px;padding-top:8px;border-top:1px solid #ccc}
 .notify-list span{line-height:1.5}
 .notify-list time{font-size:.8rem;color:#555}
+
+/* Interactive tour */
+.tour{position:fixed;inset:0;z-index:1030}
+.tour-hole{position:fixed;border-radius:10px;box-shadow:0 0 0 100vmax rgb(0 0 0/.74);outline:3px solid #fff;pointer-events:none;transition:all .2s ease}
+.tour.is-centered .tour-hole{width:0!important;height:0!important;left:50%!important;top:50%!important;outline:none}
+.tour-card{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;display:grid;gap:8px;padding:18px;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111}
+.tour.is-centered .tour-card{top:50%!important;bottom:auto!important;transform:translateY(-50%)}
+.tour-count{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.18em;font-size:.85rem}
+.tour-card h2{margin:0;font-size:1.25rem}
+.tour-body{margin:0;line-height:1.7}
+.tour-actions{display:flex;gap:8px;align-items:center;margin-top:4px}
+.tour-actions span{flex:1}
+.tour-actions button{min-height:44px;padding:0 16px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
+.tour-actions .tour-ghost{background:#fff;color:#111}
+.guide-actions{display:flex;gap:10px;margin:12px 0}
+.guide-actions button,.guide-actions a{flex:1;display:grid;place-items:center;min-height:46px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900;text-decoration:none}
+.guide-actions a{background:#fff;color:#111}
