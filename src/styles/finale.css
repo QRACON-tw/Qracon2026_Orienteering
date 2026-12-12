@@ -80,3 +80,9 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr img{width:36vh;height:36vh}
 .finale-qr p{font-size:max(1.2rem,2vw)}
 @media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:22vh}.finale-qr img{width:28vh;height:28vh}}
+
+/* v8: even larger QR */
+.finale-side .finale-cat{max-height:26vh;margin-bottom:-1.6vh}
+.finale-qr img{width:45vh;height:45vh}
+.finale-qr p{font-size:max(1.3rem,2.2vw)}
+@media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:20vh}.finale-qr img{width:32vh;height:32vh}}
