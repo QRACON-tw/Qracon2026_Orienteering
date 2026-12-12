@@ -1879,16 +1879,34 @@ void (async () => {
       if (pending && pending.exp > Date.now()) {
         const { collectPoster } = await import('./poster-tap');
         const result = await collectPoster(pending.serial, token).catch(() => null);
-        if (result) { poster = result.posterId; gain = result.first ? String(result.points) : null; }
+        if (result?.fragmentId) {
+          const { posterResultUrl } = await import('./poster-tap');
+          location.replace(posterResultUrl(result));
+          return;
+        }
+        if (result) { poster = result.posterId ?? null; gain = result.first ? String(result.points) : null; }
       }
     } catch { /* ignore */ }
+  }
+  if (params.has('fragment')) {
+    const count = Number(params.get('count')) || 0;
+    const isNew = params.get('new') === '1';
+    const points = params.get('gain') ?? '0';
+    const awards = (params.get('awards') ?? '').split(',').filter(Boolean);
+    history.replaceState(null, '', location.pathname);
+    showAchievement(isNew
+      ? { title: `找到第 ${count} 枚會場碎片`, body: `已收集 ${count}／13 枚碎片${Number(points) > 0 ? `，+${points} QXP` : ''}。${count < 11 ? `再找 ${11 - count} 枚就能取得「會場尋寶者」徽章。` : ''}`, badge: `${count}/13` }
+      : { title: '這枚碎片已經收集過了', body: `目前共收集 ${count}／13 枚碎片。`, badge: `${count}/13` });
+    if (awards.includes('nfc-collector')) showAchievement({ title: '取得「會場尋寶者」徽章', body: '你已經集到 11 枚會場碎片。集齊 13 枚還有「碎片全收集」成就。', badge: '★' });
+    if (awards.includes('nfc-full-set')) showAchievement({ title: '解鎖「碎片全收集」成就', body: '13 枚會場碎片全部到手，太厲害了！', badge: '13/13' });
+    return;
   }
   if (params.has('poster') || params.has('gain') || params.has('poster-error') || params.has('poster-login')) history.replaceState(null, '', location.pathname);
   const opener = document.querySelector<HTMLElement>('[data-panel="量子圖鑑"]');
   if (params.has('poster-login') && !token) {
     const login = document.querySelector<HTMLElement>('[data-panel="登入"]') ?? opener;
     if (login) show('登入', login);
-    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張海報。登入後就會自動收集。</p>');
+    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張 QR Code。登入後就會自動收集。</p>');
     return;
   }
   if (!poster || !opener) return;

@@ -26,6 +26,11 @@ func (h *handler) scanPoster(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusBadRequest, "invalid_tag")
 		return
 	}
+	var fragment int
+	if err := h.db.QueryRowContext(r.Context(), "SELECT fragment_id FROM fragment_tags WHERE serial=$1 AND status='active'", match[1]).Scan(&fragment); err == nil {
+		h.scanFragment(w, r, fragment)
+		return
+	}
 	var poster string
 	err := h.db.QueryRowContext(r.Context(), "SELECT poster_id FROM poster_tags WHERE serial=$1 AND status='active'", match[1]).Scan(&poster)
 	if errors.Is(err, sql.ErrNoRows) {
