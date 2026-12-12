@@ -123,15 +123,15 @@ const concepts: ConceptEntry[] = [
 ];
 const badges: BadgeEntry[] = [
   { id: 'first-steps', name: '初次啟程', description: '完成第一項探索，為這趟量子冒險留下印記。', howToGet: '完成一項已確認的任務。', art: 'spark', disclosure: 'public' },
-  { id: 'quantum-quiz', name: '量子問答', description: '在旅途中留下思考軌跡。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'question', disclosure: 'public', progressLabel: '本期未開放' },
+  { id: 'quantum-quiz', name: '量子問答', description: '在旅途中留下思考軌跡。', howToGet: '送出任一場講座的問答遊戲答案，答對或答錯都算。', art: 'question', disclosure: 'public' },
   { id: 'three-realms', name: '三區踏查', description: '走進三個探索區域，從不同角度認識量子。', howToGet: '在三個探索區域各完成一項任務。', art: 'islands', disclosure: 'public' },
   { id: 'from-simple-to-deep', name: '由簡入深', description: '循序完成不同難度任務，累積完整的探索經驗。', howToGet: '在三種難度各完成一項任務。', art: 'steps', disclosure: 'public' },
   { id: 'task-collector', name: '任務收藏家', description: '把沿途線索串起來，留下多項任務完成紀錄。', howToGet: '完成五項不同的已確認任務。', art: 'task-collector', disclosure: 'public' },
-  { id: 'quiz-trail', name: '答題旅人', description: '用每次回答記下自己的探索軌跡。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'quiz-trail', disclosure: 'public', progressLabel: '本期未開放' },
+  { id: 'quiz-trail', name: '答題旅人', description: '用每次回答記下自己的探索軌跡。', howToGet: '送出 3 場不同講座的問答遊戲答案。', art: 'quiz-trail', disclosure: 'public' },
   { id: 'curious-explorer', name: '好奇觀察家', description: '持續參與探索，留意量子世界裡的小線索。', art: 'curious-explorer', disclosure: 'description-only' },
-  { id: 'steady-steps', name: '知行並進', description: '讓實際探索和思考彼此相伴，逐步累積旅程成果。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'steady-steps', disclosure: 'public', progressLabel: '本期未開放' },
+  { id: 'steady-steps', name: '知行並進', description: '讓實際探索和思考彼此相伴，逐步累積旅程成果。', howToGet: '在同一場講座送出問答遊戲答案，並儲存個人心得。', art: 'steady-steps', disclosure: 'public' },
   { id: 'nfc-full-set', name: '碎片全收集', description: '找齊全部 13 枚會場碎片，另外解鎖這項全收集成就。', howToGet: '集齊 13/13 枚不同碎片即可另外取得這項成就，不會多算一枚徽章。會場的 13 張 QR Code 各對應一枚碎片；重複掃同一張只計一次。', art: 'nfc-completion', disclosure: 'public', kind: 'achievement', progressLabel: '碎片蒐集中' },
-  { id: 'knowledge-book', name: '知識拾頁者', description: '以多次問答收藏沿途遇見的知識。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'knowledge-book', disclosure: 'public', progressLabel: '本期未開放' },
+  { id: 'knowledge-book', name: '知識拾頁者', description: '以多次問答收藏沿途遇見的知識。', howToGet: '送出 5 場不同講座的問答遊戲答案。', art: 'knowledge-book', disclosure: 'public' },
   { id: 'cat-trail', name: '貓咪的祕密線索', description: '有些線索會在旅程中悄悄留下，等你回頭發現。', art: 'cat-trail', disclosure: 'description-only' },
 ];
 const illustrationClasses: Record<string, string> = {
@@ -1125,7 +1125,8 @@ async function requestTaskOverview() {
   }
 }
 
-function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord> = {}) {
+function renderEncyclopedia() {
+  let acquisitionRecords: Record<string, AcquisitionRecord> = {};
   content.innerHTML = `<div class="tabs" role="tablist" aria-label="量子圖鑑分類"><button type="button" role="tab" id="tab-guide" aria-controls="encyclopedia-content" aria-selected="true">量子入門</button><button type="button" role="tab" id="tab-concepts" aria-controls="encyclopedia-content" aria-selected="false" tabindex="-1">量子概念</button><button type="button" role="tab" id="tab-badges" aria-controls="encyclopedia-content" aria-selected="false" tabindex="-1">徽章與成就</button></div><div id="encyclopedia-content" role="tabpanel" aria-labelledby="tab-guide"></div>`;
   const tabs = [...content.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const panel = content.querySelector<HTMLElement>('[role="tabpanel"]')!;
@@ -1278,6 +1279,23 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
   });
   select(0);
   const token = readSessionToken();
+  if (token) {
+    void apiRequest('/api/me/catalog', token).then(async (response) => {
+      if (!response.ok) return;
+      const records: Record<string, AcquisitionRecord> = await response.json();
+      if (!dialog.open || !panel.isConnected || readSessionToken() !== token) return;
+      acquisitionRecords = records;
+      if (activeCatalog !== 'badges') return;
+      const selected = badges.find((badge) => badge.id === lastSelectedEntry);
+      if (selected) {
+        if (records[selected.id]) showEntry(selected, true);
+      } else {
+        const focusedId = (document.activeElement as HTMLElement | null)?.dataset.entryId;
+        renderGallery('badges');
+        if (focusedId) panel.querySelector<HTMLButtonElement>(`[data-entry-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+      }
+    }).catch(() => { /* Keep the public catalog available when the API is unavailable. */ });
+  }
   const openPending = () => {
     if (!pendingGuideEntry || activeCatalog !== 'guide') return;
     const id = pendingGuideEntry;
