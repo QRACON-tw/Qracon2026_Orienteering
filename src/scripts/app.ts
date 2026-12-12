@@ -474,7 +474,21 @@ async function startSession(token: string) {
   if (dialog.open && isProfileDialog() && readSessionToken() === token) renderProfilePanel();
 }
 
+// Staff-only dock button: revoke the session on the server, clear it on this phone, and return to the signed-out map.
+async function staffLogout() {
+  if (logoutInProgress) return;
+  const token = readSessionToken();
+  if (!confirm('要登出這支手機的工作人員帳號嗎？登出後需要再感應吊牌登入。')) return;
+  logoutInProgress = true;
+  if (token) await revokeSession(token);
+  try { sessionStorage.removeItem(WORKER_SESSION_TOKEN_KEY); } catch { /* ignore */ }
+  clearSessionToken();
+  logoutInProgress = false;
+  window.location.reload();
+}
+
 function openStaffEntry(entry: HTMLButtonElement) {
+  if (entry.dataset.staffEntry === 'logout') { void staffLogout(); return; }
   const href = entry.dataset.staffHref;
   const token = readSessionToken();
   if (!href || !currentStaffRole() || !token) return;
