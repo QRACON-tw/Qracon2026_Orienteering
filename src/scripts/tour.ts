@@ -65,7 +65,7 @@ export function startTour() {
     window.removeEventListener('resize', place);
     document.removeEventListener('keydown', onKey);
     root.remove();
-    if (openProfile) document.querySelector<HTMLElement>('[data-open-profile]')?.click();
+    if (openProfile) void import('./notify').then((m) => m.offerPush(true));
   }
   const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
   prev.addEventListener('click', () => { index = Math.max(0, index - 1); show(); });

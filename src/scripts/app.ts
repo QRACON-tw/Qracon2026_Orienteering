@@ -11,6 +11,7 @@ import sessionKeywordData from '../data/session-keywords.json';
 import { request as apiRequest } from './checkin-api';
 import { initNotifications, mountNotificationBox } from './notify';
 import { autoStartTour, startTour } from './tour';
+import { showAchievement } from './achievement';
 import { essentials } from '../data/tutorial';
 import { agendaDetailHtml, agendaListHtml, bindAgendaControls, realmSessionsHtml, type AgendaEntry } from './agenda-view';
 import realmAgendaData from '../data/realm-agenda.json';
@@ -340,11 +341,23 @@ async function loadQuizAttempts(token: string) {
 }
 // Poster collection (2026-12-01): a topic unlocks when its poster tag is tapped; a PART when all its topics are.
 let posterScans: Set<string> = new Set();
+// After the event closes (admin switch 會後成果回顧) every full poster is shown, scanned or not.
+let postEventOpen = false;
 async function loadPosterScans(token: string) {
   try {
     const response = await apiRequest('/api/me/posters', token);
     if (response.ok) posterScans = new Set(await response.json() as string[]);
   } catch { /* keep previous */ }
+  try {
+    const status = await fetch(new URL('/api/post-event/status', API_BASE_URL), { cache: 'no-store', credentials: 'omit' });
+    if (status.ok) postEventOpen = Boolean((await status.json()).enabled);
+  } catch { /* keep previous */ }
+}
+// The full exhibition poster of a topic: shown once its poster was scanned (everyone after the event).
+function posterPreviewHtml(entryId: string) {
+  if (!/^(0[1-9]|1[0-5])$/.test(entryId) || !(posterScans.has(entryId) || postEventOpen)) return '';
+  const src = `${import.meta.env.BASE_URL}posters/${entryId}.webp`;
+  return `<section class="guide-poster"><h4>完整海報</h4><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="第 ${entryId} 張海報完整內容" loading="lazy" /></a><p>點圖片可以放大查看。</p></section>`;
 }
 function guideTopics(partId: string) {
   return quantumGuideEntries.filter((entry) => entry.parent === partId).map((entry) => entry.id as string);
@@ -618,7 +631,22 @@ async function loadParticipantProfile(token: string): Promise<ProfileLoadResult>
 async function refreshCompactProfile(token: string) {
   const result = await loadParticipantProfile(token);
   if (readSessionToken() !== token) return;
-  if ('profile' in result) syncProfileEntry();
+  if ('profile' in result) {
+    syncProfileEntry();
+    announceLevelUp(result.profile.displayName, result.profile.level, result.profile.lotteryTicketCount);
+  }
+}
+// A higher level than the one last seen on this phone pops up once (the first look only records the level).
+const LEVEL_RANK = ['Q', 'S', 'SS', 'SSS'];
+function announceLevelUp(name: string, level: string, tickets: number) {
+  try {
+    const key = `qracon.level.seen:${name}`;
+    const seen = localStorage.getItem(key);
+    localStorage.setItem(key, level);
+    if (seen && LEVEL_RANK.indexOf(level) > LEVEL_RANK.indexOf(seen)) {
+      showAchievement({ title: `升級了！現在是 ${level} 級`, body: `你的探索等級從 ${seen} 升到 ${level}，抽獎券共 ${tickets} 張。繼續探索，把更多小島點亮吧。`, badge: level });
+    }
+  } catch { /* storage unavailable: skip the popup */ }
 }
 
 function renderProfilePanel(errorMessage = '', statusMessage = '', pending = false) {
@@ -1140,7 +1168,7 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
   }
 
   function renderDetail(name: string, label: string, art: string, body: string, status = '', artClasses = '', tone = '') {
-    panel.innerHTML = `<div class="catalog-detail" id="catalog-detail" tabindex="-1"><button type="button" class="catalog-back" data-gallery-back>← 返回圖鑑</button><article><div class="catalog-detail-art${artClasses}"${tone}>${art}</div><div class="catalog-detail-copy"><p class="eyebrow">${esc(label)}</p><h3 id="catalog-detail-title">${esc(name)}</h3>${status}${body}</div></article></div>`;
+    panel.innerHTML = `<div class="catalog-detail" id="catalog-detail" tabindex="-1"><button type="button" class="catalog-back" data-gallery-back>← 返回圖鑑</button><article><div class="catalog-detail-art${artClasses}"${tone}>${art}</div><div class="catalog-detail-copy"><p class="eyebrow">${esc(label)}</p><h3 id="catalog-detail-title">${esc(name)}</h3>${status}${body}</div></article><button type="button" class="catalog-back catalog-back-bottom" data-gallery-back>← 返回圖鑑</button></div>`;
     panel.querySelector<HTMLElement>('#catalog-detail')?.focus({ preventScroll: true });
   }
 
@@ -1219,7 +1247,7 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
         const lockedBody = entry.parent
           ? '<p>找到會場的這張海報，用手機掃描海報上的 QR Code 即可解鎖。</p>'
           : `<p>收集本篇章全部 ${topics.length} 張海報即可解鎖（已收集 ${topics.filter((id) => posterScans.has(id)).length}／${topics.length}）。</p>`;
-        renderDetail(entry.title, entry.parent ? '海報主題' : '篇章', quantumGuideArt(entry.id, false), open ? quantumGuideBody(entry) : lockedBody, demoCategoryStatus(open ? 'unlocked' : 'locked'));
+        renderDetail(entry.title, entry.parent ? '海報主題' : '篇章', quantumGuideArt(entry.id, false), (open ? quantumGuideBody(entry) : lockedBody) + posterPreviewHtml(entry.id), demoCategoryStatus(open ? 'unlocked' : 'locked'));
       }
       return;
     }
@@ -1861,7 +1889,18 @@ void (async () => {
   if (!poster || !opener) return;
   pendingGuideEntry = poster;
   show('量子圖鑑', opener);
-  if (gain) content.insertAdjacentHTML('afterbegin', `<p class="auth-status poster-gain" role="status">收集到新海報！+${esc(gain)} QXP</p>`);
+  if (gain) {
+    content.insertAdjacentHTML('afterbegin', `<p class="auth-status poster-gain" role="status">收集到新海報！+${esc(gain)} QXP</p>`);
+    // Popup for the new poster, and for the chapter it completes (all of a chapter's posters collected).
+    const entry = quantumGuideEntries.find(({ id }) => id === poster);
+    void loadPosterScans(token).then(() => {
+      showAchievement({ title: '收集到新海報！', body: `${entry?.title ?? '海報'}\n+${gain} QXP，已加入量子圖鑑。`, badge: '＋' + gain });
+      const chapter = entry?.parent ? quantumGuideEntries.find(({ id }) => id === entry.parent) : null;
+      if (chapter && guideTopics(chapter.id).every((id) => posterScans.has(id))) {
+        showAchievement({ title: `解鎖篇章：${chapter.title}`, body: '這個篇章的海報全部收集完成，篇章介紹已解鎖。', badge: '★' });
+      }
+    });
+  }
 })();
 
 // Lottery: an attendee's phone shows a full-screen "you won" once per draw, and keeps checking every 15 s.

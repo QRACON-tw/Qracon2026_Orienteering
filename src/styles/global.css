@@ -373,3 +373,18 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .tour.is-wide .tour-hole{width:0!important;height:0!important;outline:none}
 .tour.is-wide .tour-card{max-height:calc(100vh - 32px);overflow:auto}
 .tour-body{white-space:pre-line}
+.guide-poster{margin-top:18px;padding-top:14px;border-top:2px solid #111}
+.guide-poster h4{margin:0 0 10px}
+.guide-poster img{display:block;width:100%;height:auto;border:2px solid #111;background:#fff}
+.guide-poster p{margin:8px 0 0;font-size:.82rem;color:#555}
+.catalog-back-bottom{margin:14px 0 4px}
+.notify-offer-actions{display:flex;gap:8px;justify-content:flex-end}
+.notify-offer-actions button{min-height:46px;padding:0 18px;border:2px solid #111;background:#fff;color:#111;font:inherit;font-weight:900}
+.notify-offer-actions .notify-offer-go{background:#111;color:#fff}
+.achievement-card{text-align:center;grid-template-rows:auto auto auto auto auto}
+.achievement-badge{margin:0 auto;width:84px;height:84px;display:grid;place-items:center;border:3px solid #111;border-radius:50%;background:#111;color:#fff;font-size:2.4rem;line-height:1;animation:achievement-pop .5s ease-out}
+.achievement-card h2{margin:0;font-size:1.5rem;font-weight:900}
+.achievement-body{margin:0;line-height:1.7;white-space:pre-line}
+.achievement-card button{min-height:48px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
+@keyframes achievement-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.achievement-badge{animation:none}}

@@ -140,7 +140,59 @@ export async function mountNotificationBox(root: ParentNode) {
   }));
 }
 
+// First visit: walk the person straight into allowing notifications (the browser asks only after a tap, so this
+// card carries the button). Shown once per device unless forced (the tour's last step forces it).
+const OFFERED_KEY = 'qracon.notify.offered';
+const TOUR_DONE_KEY = 'qracon.tour.done';
+let offering = false;
+export async function offerPush(force = false) {
+  if (offering || !readToken()) return;
+  try { if (!force && localStorage.getItem(OFFERED_KEY) === '1') return; } catch { /* offer anyway */ }
+  const state = await pushState();
+  if (state === 'on' || state === 'unsupported' || (state === 'denied' && !force)) return;
+  offering = true;
+  try { localStorage.setItem(OFFERED_KEY, '1'); } catch { /* ignore */ }
+  const overlay = document.createElement('div');
+  overlay.className = 'notice-popup notify-offer';
+  overlay.setAttribute('role', 'alertdialog');
+  overlay.setAttribute('aria-labelledby', 'notify-offer-title');
+  const copy = state === 'off'
+    ? '工作坊候補遞補、活動開始前的提醒和大會公告，都會直接跳到手機上，不用一直開著遊戲。按下「開啟通知」後，請在跳出的視窗選「允許」。'
+    : STATE_COPY[state].text;
+  overlay.innerHTML = `<div class="notice-popup-card"><p class="eyebrow">NOTIFICATION / 通知</p><div class="notice-popup-list"><article><h2 id="notify-offer-title">開啟通知，才不會錯過重要消息</h2><p class="notify-offer-text"></p></article></div><div class="notify-offer-actions"><button type="button" class="notify-offer-later">稍後再說</button>${state === 'off' ? '<button type="button" class="notify-offer-go">開啟通知</button>' : ''}</div></div>`;
+  const text = overlay.querySelector<HTMLElement>('.notify-offer-text')!;
+  text.textContent = copy;
+  const finish = () => { overlay.remove(); offering = false; };
+  overlay.querySelector('.notify-offer-later')!.addEventListener('click', finish);
+  overlay.querySelector<HTMLButtonElement>('.notify-offer-go')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    button.disabled = true;
+    try {
+      const next = await enablePush();
+      text.textContent = next === 'on' ? '✓ 已開啟。這支手機之後會收到候補遞補、活動提醒與大會通知。' : STATE_COPY[next].text;
+    } catch { text.textContent = '開啟失敗，請稍後到「個人檔案」最下方的「通知」再試一次。'; }
+    button.hidden = true;
+    (overlay.querySelector('.notify-offer-later') as HTMLElement).textContent = '完成';
+  });
+  document.body.append(overlay);
+}
+function autoOffer() {
+  const busy = () => document.hidden || document.querySelector('.tour, .notice-popup, .nickname-gate, .lottery-win') || document.querySelector('dialog[open]');
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    if (++tries > 90) { window.clearInterval(timer); return; }
+    try { if (localStorage.getItem(OFFERED_KEY) === '1') { window.clearInterval(timer); return; } } catch { /* keep trying */ }
+    if (!readToken() || busy()) return;
+    let tourDone = true;
+    try { tourDone = localStorage.getItem(TOUR_DONE_KEY) === '1'; } catch { /* treat as done */ }
+    if (!tourDone) return;
+    window.clearInterval(timer);
+    void offerPush(false);
+  }, 4000);
+}
+
 export function initNotifications() {
+  autoOffer();
   window.setTimeout(() => void poll(), 3000);
   window.setInterval(() => void poll(), 20_000);
   window.setTimeout(() => void resync(), 5000);
