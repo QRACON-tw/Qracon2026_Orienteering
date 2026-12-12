@@ -50,6 +50,9 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .cover{align-content:center;gap:28px}
       .cover img.mark{width:680px;height:auto}
       .cover .lead{max-width:1060px}
+      .closing{align-content:center;justify-items:start}
+      .closing-qr{width:380px;height:380px;border-radius:8px;margin-top:12px}
+      .slide.is-on .closing-qr{animation:pop .9s .3s both}
       .cover-cat{position:absolute!important;right:110px;bottom:70px;width:520px;height:auto}
       .qr{width:560px;height:560px}
       .qr svg{width:100%;height:100%;display:block}
@@ -246,6 +249,13 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <p class="kicker">GROUP PHOTO / 大合照</p>
         <h1>大合照</h1>
         <p class="lead">請各位貴賓向中間靠攏。</p>
+        <img class="cover-cat" src={cat} alt="" />
+      </section>
+
+      <section class="slide cover closing">
+        <img class="mark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" />
+        <p class="kicker">第四屆學生量子電腦年會 / 2026.12.13 SUN</p>
+        <img class="closing-qr" src={`${base}opening/feedback-qr.png`} alt="QR code" />
         <img class="cover-cat" src={cat} alt="" />
       </section>
 
