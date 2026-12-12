@@ -242,7 +242,8 @@ function participationBlock(heading: string, state: MapIsland['participation'], 
       return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${enabled ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
     }).join('')}</ul>`
     : '';
-  return `<section class="participation-card" data-participation="${state}"><header><h4>${esc(heading)}</h4>${status.label ? `<span class="participation-state"><i aria-hidden="true"></i>${kind === 'talk' ? (state === 'participated' ? '已簽到' : '尚未簽到') : status.label}</span>` : ''}</header>${stamps}</section>`;
+  const hint = kind === 'talk' ? `<p class="participation-hint">${state === 'participated' ? '已簽到！點下面的項目就能開始使用。' : '簽到後，下面三項就會開放。'}</p>` : '';
+  return `<section class="participation-card" data-participation="${state}"><header><h4>${esc(heading)}</h4>${status.label ? `<span class="participation-state"><i aria-hidden="true"></i>${kind === 'talk' ? (state === 'participated' ? '已簽到' : '尚未簽到') : status.label}</span>` : ''}</header>${hint}${stamps}</section>`;
 }
 // Related agenda entries for activity islands that have both a rules demo and a play session.
 const islandRelated: Record<string, string[]> = {
@@ -269,6 +270,15 @@ function renderMapIslandDetail(island: MapIsland) {
         : '活動參與紀錄待主辦單位確認。';
   return `<article class="map-island-detail">${art}<p class="eyebrow">${esc(island.kind.toUpperCase())} / QRACON 2026</p><h3>${esc(island.title)}</h3>${participation}<p class="map-island-detail-note">${esc(description)}</p></article>`;
 }
+// A short visible name under each island, so players can tell what it is without opening it.
+const ISLAND_CAPTION: Record<string, string> = {
+  lab: '實驗室參訪', workshop: 'NVIDIA 工作坊', 'game-cat': '量子貓遊樂場', 'game-tic-tac-toe': '量子圈圈叉叉', 'game-logic-gates': '量子邏輯閘',
+};
+function islandCaption(island: MapIsland, agendaTitle?: string) {
+  if (ISLAND_CAPTION[island.id]) return ISLAND_CAPTION[island.id];
+  const base = (agendaTitle ?? island.title).split(/[：:｜|—]/)[0].trim();
+  return [...base].length > 9 ? `${[...base].slice(0, 9).join('')}…` : base;
+}
 function mapIslandButton(island: MapIsland) {
   const state = participationCopy[island.participation];
   const number = island.ordinal ? `<span class="map-island-number" aria-hidden="true">${esc(island.ordinal)}</span>` : '';
@@ -278,7 +288,7 @@ function mapIslandButton(island: MapIsland) {
   const ariaLabel = `${title}${time ? `，${time}` : ''}${state.label ? `，${state.label}` : ''}。開啟島嶼資訊`;
   const image2d = `${import.meta.env.BASE_URL}${island.image2d}`;
   const image3d = `${import.meta.env.BASE_URL}${island.image3d}`;
-  return `<button class="map-island" type="button" data-map-island-id="${esc(island.id)}" data-kind="${island.kind}" data-u="${island.u}" data-v="${island.v}" data-size="${island.size}" data-participation="${island.participation}" data-image2d="${esc(image2d)}" data-image3d="${esc(image3d)}"${island.ordinal ? ` data-ordinal="${esc(island.ordinal)}"` : ''}${island.agendaId ? ` data-agenda-id="${esc(island.agendaId)}"` : ''} aria-label="${esc(ariaLabel)}"><img class="map-island-art" src="${esc(image2d)}" alt="" draggable="false" /><span class="map-island-status" aria-hidden="true">${state.icon}</span>${number}</button>`;
+  return `<button class="map-island" type="button" data-map-island-id="${esc(island.id)}" data-kind="${island.kind}" data-u="${island.u}" data-v="${island.v}" data-size="${island.size}" data-participation="${island.participation}" data-image2d="${esc(image2d)}" data-image3d="${esc(image3d)}"${island.ordinal ? ` data-ordinal="${esc(island.ordinal)}"` : ''}${island.agendaId ? ` data-agenda-id="${esc(island.agendaId)}"` : ''} aria-label="${esc(ariaLabel)}"><img class="map-island-art" src="${esc(image2d)}" alt="" draggable="false" /><span class="map-island-status" aria-hidden="true">${state.icon}</span>${number}<span class="map-island-caption" aria-hidden="true">${esc(islandCaption(island, agendaEntry?.title))}</span></button>`;
 }
 // The lab island is shown to everyone it concerns (own session / booking / staff status view); syncLabIsland() decides.
 const visibleMapIslands = mapIslands.filter((island) => !island.registrationGroup || island.id === 'lab' || isRegisteredFor(island.registrationGroup));
