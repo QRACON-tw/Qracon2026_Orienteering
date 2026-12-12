@@ -225,10 +225,13 @@ const talkStamps = [
   { label: '個人心得', action: 'reflection', record: 'reflections' as const, icon: '<path d="M6 4.5h9l3 3v12H6v-15ZM9 11h6M9 14.5h6M9 7.5h3" />' },
 ];
 // The three stamps (問答／共編筆記／個人心得) of one talk; they open after the person has checked in to it.
+// 問答 only opens after the staff pressed 閉幕 (the quiz endpoint reports status "open" then); the other two open at check-in.
+const quizOpenStations = new Set<string>();
+const stampEnabled = (action: string, stationId: string, checkedIn: boolean) => checkedIn && (action !== 'quiz' || quizOpenStations.has(stationId) || Boolean(activityRecord?.quizzes.includes(stationId)));
 function talkStampsHtml(stationId: string, checkedIn: boolean) {
   return `<ul class="participation-stamps">${talkStamps.map((stamp) => {
     const done = Boolean(activityRecord?.[stamp.record].includes(stationId));
-    return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${checkedIn ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
+    return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${stampEnabled(stamp.action, stationId, checkedIn) ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
   }).join('')}</ul>`;
 }
 function participationBlock(heading: string, state: MapIsland['participation'], kind: ParticipationKind = 'other', stationId = '') {
@@ -238,11 +241,11 @@ function participationBlock(heading: string, state: MapIsland['participation'], 
   const stamps = kind === 'talk'
     ? `<ul class="participation-stamps">${talkStamps.map((stamp) => {
       const done = Boolean(stationId && activityRecord?.[stamp.record].includes(stationId));
-      const enabled = Boolean(stationId) && state === 'participated';
+      const enabled = Boolean(stationId) && stampEnabled(stamp.action, stationId, state === 'participated');
       return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${enabled ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
     }).join('')}</ul>`
     : '';
-  const hint = kind === 'talk' ? `<p class="participation-hint">${state === 'participated' ? '已簽到！點下面的項目就能開始使用。' : '簽到後，下面三項就會開放。'}</p>` : '';
+  const hint = kind === 'talk' ? `<p class="participation-hint">${state === 'participated' ? '已簽到！共編筆記和個人心得現在就能用；問答要等議程閉幕後才開放。' : '簽到後，共編筆記和個人心得就會開放；問答在議程閉幕後開放。'}</p>` : '';
   return `<section class="participation-card" data-participation="${state}"><header><h4>${esc(heading)}</h4>${status.label ? `<span class="participation-state"><i aria-hidden="true"></i>${kind === 'talk' ? (state === 'participated' ? '已簽到' : '尚未簽到') : status.label}</span>` : ''}</header>${hint}${stamps}</section>`;
 }
 // Related agenda entries for activity islands that have both a rules demo and a play session.
@@ -1913,6 +1916,14 @@ async function refreshActivity() {
   try {
     const response = await apiRequest('/api/me/activity', token);
     activityRecord = response.ok ? await response.json() : activityRecord;
+    // Which of the checked-in sessions already have their quiz open (閉幕 pressed).
+    await Promise.all((activityRecord?.checkins ?? []).map(async (id) => {
+      try {
+        const quiz = await apiRequest(`/api/stations/${encodeURIComponent(id)}/quiz`, token);
+        const view = quiz.ok ? await quiz.json() : null;
+        if (view?.status === 'open') quizOpenStations.add(id); else quizOpenStations.delete(id);
+      } catch { /* leave the last known state */ }
+    }));
   } catch { /* keep the last known record */ }
 }
 let stopNotes: (() => void) | null = null;
