@@ -26,7 +26,7 @@ function angleFor(index: number) {
 function layout() {
   if (!items || items.hidden) return;
   const order = (button: HTMLButtonElement) => Number(button.dataset.dockOrder ?? 50);
-  // Index 0 sits at the lower end of the arc: 說明, 公告, 掃描簽到, 圖鑑 (top) are shown first, the rest are reached by turning.
+  // Index 0 sits at the lower end of the arc: 說明, 議程, 掃描簽到, 圖鑑 (top) are shown first, the rest are reached by turning.
   buttons = [...items.querySelectorAll<HTMLButtonElement>(':scope > button')].filter((button) => !button.hidden).sort((a, b) => order(a) - order(b));
   if (!loops()) offset = Math.min(Math.max(offset, 0), maxOffset());
   const spread = buttons.length > 1 && maxOffset() === 0 ? ARC / (buttons.length - 1) : STEP;

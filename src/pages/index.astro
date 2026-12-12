@@ -12,8 +12,8 @@ const regions = [
   { number: '02', name: '解構量子', sub: '原理與運作', islandId: 'realm-2' },
   { number: '03', name: '連結量子', sub: '應用與未來', islandId: 'realm-3' },
 ];
-// Order along the dock's arc from its lower end up (lower first): 說明, 公告, 掃描簽到, 圖鑑 are the four shown when it opens, so 圖鑑 is on top and 掃描簽到 second from the top. Staff entries sit at 50.
-const dockOrder: Record<string, number> = { '說明': 1, '公告': 2, '量子圖鑑': 4, '議程': 60, '任務': 61 };
+// Order along the dock's arc from its lower end up (lower first): 說明, 議程, 掃描簽到, 圖鑑 are the four shown when it opens, so 圖鑑 is on top and 掃描簽到 second from the top. Staff entries sit at 50.
+const dockOrder: Record<string, number> = { '說明': 1, '議程': 2, '量子圖鑑': 4, '公告': 60, '任務': 61 };
 const menu = [
   { label: '議程', icon: 'calendar' },
   { label: '任務', icon: 'checklist', member: true },
