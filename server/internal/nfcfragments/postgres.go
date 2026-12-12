@@ -97,7 +97,7 @@ func (s postgresStore) collection(ctx context.Context, userID UserID) (Collectio
 	err = tx.QueryRowContext(ctx, `
 		SELECT id
 		FROM users
-		WHERE id = $1 AND role = 'attendee' AND status = 'active'`, string(userID)).Scan(&activeAttendeeID)
+		WHERE id = $1 AND role IN ('attendee','worker','admin') AND status = 'active'`, string(userID)).Scan(&activeAttendeeID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return CollectionSnapshot{}, ErrUnknownUser
 	}

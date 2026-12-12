@@ -29,7 +29,8 @@ async function run(panel: HTMLElement) {
     if (session.status === 401) return false;
     if (!session.ok) throw new Error('session');
     const { role } = await session.json();
-    const staff = role === 'worker' || role === 'admin';
+    // Staff check in exactly like attendees (2026-12-13); only the lottery leaves them out.
+    const staff = false;
     const response = staff
       ? await request(`/api/stations/by-code/${code}`, token)
       : await request('/api/checkins', token, { code, receipt });

@@ -497,7 +497,7 @@ function refreshSessionRole(token: string): Promise<SessionRole | null> {
 async function startSession(token: string) {
   const role = await refreshSessionRole(token);
   void refreshCompactProfile(token);
-  if (role === 'attendee') void refreshCheckins(token);
+  if (role === 'attendee' || role === 'worker' || role === 'admin') void refreshCheckins(token);
   if (dialog.open && isProfileDialog() && readSessionToken() === token) renderProfilePanel();
 }
 
@@ -1430,7 +1430,7 @@ async function refreshCheckins(token: string) {
 
 function refreshVisibleCheckins() {
   const token = readSessionToken();
-  if (token && currentRole() === 'attendee') void refreshCheckins(token);
+  if (token && currentRole() !== null && currentRole() !== 'unknown') void refreshCheckins(token);
 }
 
 window.addEventListener('pageshow', (event) => {

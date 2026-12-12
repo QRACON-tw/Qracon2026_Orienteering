@@ -52,7 +52,8 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 		})
 	}
 	staff := []string{"worker", "admin"}
-	attendee := []string{"attendee"}
+	// Staff accounts take part exactly like attendees (2026-12-13); only the lottery excludes them.
+	attendee := []string{"attendee", "worker", "admin"}
 	// One wildcard pattern serves every station sub-resource because
 	// /api/stations/by-code/{code} would otherwise conflict in ServeMux.
 	register("GET /api/stations/{id}/{action}", []string{"attendee", "worker", "admin"}, func(w http.ResponseWriter, r *http.Request) {

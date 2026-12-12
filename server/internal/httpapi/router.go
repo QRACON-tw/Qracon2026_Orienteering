@@ -161,7 +161,7 @@ func NewRouter(options RouterOptions) http.Handler {
 		resultsHandler = options.Authentication.RequireRoles([]string{"attendee"}, resultsHandler)
 		publicAnnouncementsHandler = options.Authentication.RequireRoles([]string{"attendee", "worker", "admin"}, publicAnnouncementsHandler)
 		staffAnnouncementsHandler = options.Authentication.RequireRoles([]string{"worker", "admin"}, staffAnnouncementsHandler)
-		nfcCollectionHandler = options.Authentication.RequireRoles([]string{"attendee"}, nfcCollectionHandler)
+		nfcCollectionHandler = options.Authentication.RequireRoles([]string{"attendee", "worker", "admin"}, nfcCollectionHandler)
 		avatarCatalogHandler = options.Authentication.RequireRoles([]string{"attendee", "worker", "admin"}, avatarCatalogHandler)
 		avatarHandler = options.Authentication.RequireRoles([]string{"attendee", "worker", "admin"}, avatarHandler)
 		mux.Handle("/api/auth/login", auth.NewLoginHandler(options.Authentication))

@@ -28,7 +28,7 @@ func (h *handler) checkin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var eligible bool
-	err = tx.QueryRowContext(ctx, "SELECT role='attendee' AND status='active' FROM users WHERE id=$1 FOR UPDATE", user).Scan(&eligible)
+	err = tx.QueryRowContext(ctx, "SELECT role IN ('attendee','worker','admin') AND status='active' FROM users WHERE id=$1 FOR UPDATE", user).Scan(&eligible)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !eligible) {
 		failure(w, http.StatusForbidden, "participant_unavailable")
 		return

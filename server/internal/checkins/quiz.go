@@ -181,7 +181,7 @@ func (h *handler) attachResults(ctx context.Context, user, station string, quest
 
 // beginAttendeeTx opens a scoring transaction and checks the caller may earn QXP.
 func (h *handler) beginAttendeeTx(w http.ResponseWriter, r *http.Request) (*sql.Tx, string, time.Time, time.Time, bool) {
-	return h.beginScoringTx(w, r, "attendee")
+	return h.beginScoringTx(w, r, "attendee", "worker", "admin")
 }
 
 // beginScoringTx is beginAttendeeTx for features that more roles may take part in (poster collection).
