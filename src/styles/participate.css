@@ -43,12 +43,3 @@
 .reception-qr video{width:100%;max-height:300px;object-fit:cover;border:2px solid #111;background:#111}
 .reception-qr video[hidden]{display:none}
 .participate [data-super-only][hidden]{display:none!important}
-.addon-form{display:grid;gap:10px;padding:12px;border:2px solid #111;background:#f8f8f6}
-.addon-form[hidden],.addon-made[hidden]{display:none}
-.addon-form label{display:grid;gap:4px;font-weight:800}
-.addon-form input[type="text"],.addon-form input:not([type]),.addon-form input[type="email"]{min-height:44px;padding:0 10px;border:2px solid #111;background:#fff;font:inherit}
-.addon-form .addon-check{display:flex;align-items:center;gap:8px}
-.addon-form .addon-check input{width:22px;height:22px}
-.addon-made{display:grid;gap:10px;justify-items:center;text-align:center}
-.addon-qr{width:min(100%,320px)}
-.addon-qr svg{width:100%;height:auto}
