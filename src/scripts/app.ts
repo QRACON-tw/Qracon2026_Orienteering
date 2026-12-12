@@ -1227,9 +1227,10 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
       : demoCategoryStatus(demoState);
     const label = isBadge ? badgeKind === 'achievement' ? '成就' : '探索徽章' : concept?.session ? '議程' : entry.id === 'nfc-collector' ? '會場碎片' : '知識類別';
     const fragmentStatus = entry.id === 'nfc-collector' || entry.id === 'nfc-full-set'
-      ? '<section class="catalog-detail-block"><h4>目前狀態</h4><p>碎片蒐集進行中：找到會場的 QR Code，用輪盤的「掃描簽到」或手機相機掃描就會收集。</p></section>'
+      ? '<section class="catalog-detail-block" data-fragment-status><h4>目前狀態</h4><p>碎片蒐集進行中：找到會場的 QR Code，用輪盤的「掃描簽到」或手機相機掃描就會收集。</p></section>'
       : '';
     renderDetail(entry.name, label, artFor(entry, concealArt), body + fragmentStatus + record, detailStatus, detailArtState + (concealArt ? ' is-name-only' : ''), toneAttr(isBadge ? undefined : conceptTone(entry.id)));
+    if (fragmentStatus) void fillFragmentProgress();
   }
 
   if (catalogClickHandler) panel.removeEventListener('click', catalogClickHandler);
@@ -1861,6 +1862,21 @@ async function renderActivityPanel() {
   content.innerHTML = `<div class="activity-list"><h3 class="activity-heading">可進行任務</h3>${open.map(groupHtml).join('') || '<p>全部完成了！</p>'}${done.length ? `<h3 class="activity-heading is-done">已完成任務</h3>${done.map(groupHtml).join('')}` : ''}${token ? '' : '<p class="activity-note">登入後會標示你已完成的項目。</p>'}</div>`;
 }
 
+// Venue fragments: show the player's own count (N/13) with a dot meter.
+const fragmentMeter = (count: number) => `${'●'.repeat(count)}${'○'.repeat(Math.max(0, 13 - count))}`;
+async function fillFragmentProgress() {
+  const token = readSessionToken();
+  if (!token) return;
+  try {
+    const response = await apiRequest('/api/me/nfc-fragments', token);
+    if (!response.ok) return;
+    const data = await response.json() as { collectedCount: number; fragments: { fragmentId: number }[] };
+    const count = data.collectedCount ?? data.fragments.length;
+    const slot = content.querySelector('[data-fragment-status] p');
+    if (slot) slot.innerHTML = `已收集 <strong>${count} / 13</strong> 枚碎片${count >= 11 ? '，「會場尋寶者」已達成' : `，再 ${11 - count} 枚取得「會場尋寶者」`}<br><span class="fragment-meter" aria-hidden="true">${fragmentMeter(count)}</span>`;
+  } catch { /* keep the generic text */ }
+}
+
 // Participation stamps → feature pages inside the dialog, each with a back button to the island.
 let activityRecord: ActivityRecord | null = null;
 async function refreshActivity() {
@@ -1939,8 +1955,8 @@ void (async () => {
     const awards = (params.get('awards') ?? '').split(',').filter(Boolean);
     history.replaceState(null, '', location.pathname);
     showAchievement(isNew
-      ? { title: `找到第 ${count} 枚會場碎片`, body: `已收集 ${count}／13 枚碎片${Number(points) > 0 ? `，+${points} QXP` : ''}。${count < 11 ? `再找 ${11 - count} 枚就能取得「會場尋寶者」徽章。` : ''}`, badge: `${count}/13` }
-      : { title: '這枚碎片已經收集過了', body: `目前共收集 ${count}／13 枚碎片。`, badge: `${count}/13` });
+      ? { title: `找到第 ${count} 枚會場碎片`, body: `${fragmentMeter(count)}\n已收集 ${count}／13 枚${Number(points) > 0 ? `，+${points} QXP` : ''}\n${count < 11 ? `再找 ${11 - count} 枚就能取得「會場尋寶者」徽章。` : count < 13 ? `再找 ${13 - count} 枚解鎖「碎片全收集」。` : '全部集齊了！'}`, badge: `${count}/13` }
+      : { title: '這枚碎片已經收集過了', body: `${fragmentMeter(count)}\n目前共收集 ${count}／13 枚碎片。`, badge: `${count}/13` });
     if (awards.includes('nfc-collector')) showAchievement({ title: '取得「會場尋寶者」徽章', body: '你已經集到 11 枚會場碎片。集齊 13 枚還有「碎片全收集」成就。', badge: '★' });
     if (awards.includes('nfc-full-set')) showAchievement({ title: '解鎖「碎片全收集」成就', body: '13 枚會場碎片全部到手，太厲害了！', badge: '13/13' });
     return;

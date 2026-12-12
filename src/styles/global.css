@@ -398,3 +398,4 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .card-tasks li.is-done{color:#4d6b4d}
 .card-tasks-link{margin-top:10px;min-height:40px;padding:0 12px;border:2px solid #111;background:#fff;font:inherit;font-weight:900}
 .notify-offer-text{white-space:pre-line;text-align:left}
+.fragment-meter{letter-spacing:.12em;font-size:.9rem}
