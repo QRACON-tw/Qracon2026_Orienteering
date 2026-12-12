@@ -1,6 +1,7 @@
 // Interactive tour: dims the map page, spotlights one element at a time and explains it. Starts once by itself
 // after a first login and can be replayed from the 說明 panel.
 import { tourSteps } from '../data/tutorial';
+import { enableFromTap } from './notify';
 
 const DONE_KEY = 'qracon.tour.done';
 let running = false;
@@ -55,7 +56,7 @@ export function startTour() {
     title.textContent = step.title;
     body.textContent = step.body;
     prev.hidden = index === 0;
-    next.textContent = index === tourSteps.length - 1 ? '前往開啟通知' : '下一步';
+    next.textContent = index === tourSteps.length - 1 ? '開啟通知' : '下一步';
     place();
     next.focus();
   }
@@ -65,7 +66,7 @@ export function startTour() {
     window.removeEventListener('resize', place);
     document.removeEventListener('keydown', onKey);
     root.remove();
-    if (openProfile) void import('./notify').then((m) => m.offerPush(true));
+    if (openProfile) enableFromTap();
   }
   const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
   prev.addEventListener('click', () => { index = Math.max(0, index - 1); show(); });

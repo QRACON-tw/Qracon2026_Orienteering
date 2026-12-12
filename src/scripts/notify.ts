@@ -97,7 +97,7 @@ async function resync() {
 
 const STATE_COPY: Record<PushState, { text: string; button?: string }> = {
   unsupported: { text: '這個瀏覽器不支援手機推播，仍會在打開遊戲時看到站內通知。建議改用 Chrome（Android）或 Safari（iPhone）。' },
-  'ios-install': { text: 'iPhone 要先把網站加到主畫面才能收推播：Safari 點下方「分享」→「加入主畫面」，再從主畫面的圖示打開遊戲，回到這裡就能開啟通知。' },
+  'ios-install': { text: 'iPhone 的限制：網頁沒辦法自己加到主畫面，要手動做一次才能收通知。\n1. 用 Safari 打開，點下方的「分享」圖示（方框加向上箭頭）\n2. 往下滑，點「加入主畫面」，再點「加入」\n3. 回到主畫面，點新出現的 QRACON 圖示打開遊戲，再按一次「開啟通知」' },
   denied: { text: '通知被瀏覽器封鎖了。請到手機「設定」→ 該瀏覽器或網站 → 通知，改成「允許」，再回來重新整理。' },
   off: { text: '開啟後，候補遞補、工作坊開始前提醒與大會通知會直接出現在手機上，不用一直開著遊戲。', button: '開啟推播通知' },
   on: { text: '✓ 已開啟。這支手機會收到候補遞補、活動提醒與大會通知。', button: '關閉推播' },
@@ -145,6 +145,15 @@ export async function mountNotificationBox(root: ParentNode) {
 const OFFERED_KEY = 'qracon.notify.offered';
 const TOUR_DONE_KEY = 'qracon.tour.done';
 let offering = false;
+// Called straight from the tour's last tap: the permission prompt must start inside that tap, so no awaiting first.
+export function enableFromTap() {
+  if (!readToken()) return;
+  if ((isIos() && !standalone()) || !('Notification' in window) || Notification.permission !== 'default') { void offerPush(true); return; }
+  void enablePush().then((state) => {
+    if (state === 'on') void import('./achievement').then(({ showAchievement }) => showAchievement({ title: '通知已開啟', body: '這支手機之後會收到工作坊候補遞補、活動提醒和大會公告。', badge: '✓' }));
+    else void offerPush(true);
+  }).catch(() => void offerPush(true));
+}
 export async function offerPush(force = false) {
   if (offering || !readToken()) return;
   try { if (!force && localStorage.getItem(OFFERED_KEY) === '1') return; } catch { /* offer anyway */ }
