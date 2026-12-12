@@ -496,3 +496,7 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
   .qr-sheet-badges .qr-tile-badge{break-inside:avoid}
   .qr-sheet-posters .qr-tile-top{font-size:7.4cqw}
 }
+
+.signup-broadcast{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,3fr) auto;margin:12px 0;align-items:center}
+.signup-broadcast select{box-sizing:border-box;min-height:38px;padding:0 8px;border:1.5px solid #000;border-radius:6px;font:inherit;background:#fff}
+@media(max-width:900px){.signup-broadcast{grid-template-columns:1fr}}

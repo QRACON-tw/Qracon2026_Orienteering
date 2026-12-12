@@ -539,17 +539,30 @@ if (feature && nav && consolePanel) {
   const sBox = sPanel.querySelector<HTMLElement>('[data-signup-events]')!;
   const sStatus = sPanel.querySelector<HTMLElement>('[data-signups-status]')!;
   sPanel.querySelector<HTMLAnchorElement>('[data-signup-link]')!.href = `${base}signup/`;
-  type SEvent = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; place: string; capacity: number; taken: number; opensAt: string; closesAt?: string; note: string; open: boolean };
-  type SPerson = { event: string; userId: string; name: string; nickname: string; account: string; email: string; source: string; at: string };
+  type SEvent = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; place: string; capacity: number; taken: number; waitlistCapacity: number; waitlisted: number; opensAt: string; closesAt?: string; note: string; open: boolean };
+  type SPerson = { event: string; userId: string; name: string; nickname: string; account: string; email: string; source: string; status: string; at: string };
   const hm = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
   const toLocal = (iso?: string) => (iso ? new Date(new Date(iso).getTime() + 8 * 3600_000).toISOString().slice(0, 16) : '');
   const fromLocal = (v: string) => (v ? new Date(`${v}:00+08:00`).toISOString() : null);
   const SOURCE: Record<string, string> = { site: '報名網站', game: '遊戲內', admin: '後台' };
+  const PSTATUS: Record<string, string> = { confirmed: '正取', waitlist: '候補', no_show: '沒來' };
   async function signupCall(path: string, body: object) {
     const r = await request(path, readToken(), body).catch(() => null);
     if (!r?.ok) { const { error } = await r?.json().catch(() => ({})) ?? {}; sStatus.textContent = error === 'participant_unavailable' ? '找不到這個帳號。' : error === 'already_in_group' ? '這個人已報名同類型的其他場次。' : '操作失敗，請重試。'; return false; }
     return true;
   }
+  sPanel.querySelector<HTMLFormElement>('[data-notify-form]')!.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const form = ev.currentTarget as HTMLFormElement;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const audience = field('audience').value;
+    if (audience === 'all' && !confirm('要發送給「全部參加者」嗎？每個人的手機都會收到。')) return;
+    const r = await request('/api/admin/notify', readToken(), { audience, title: field('title').value, body: field('body').value }).catch(() => null);
+    if (!r?.ok) { sStatus.textContent = '發送失敗，請檢查標題與內文長度。'; return; }
+    const { recipients } = await r.json() as { recipients: number };
+    sStatus.textContent = `已發送給 ${recipients} 人（站內通知；已開啟推播的手機會同時收到）。`;
+    field('title').value = ''; field('body').value = '';
+  });
   async function loadSignups() {
     sStatus.textContent = '讀取中…';
     try {
@@ -565,34 +578,52 @@ if (feature && nav && consolePanel) {
           <details class="signup-edit"><summary>編輯場次資訊</summary><form>
             <label>名稱<input name="title" required /></label><label>地點<input name="place" /></label>
             <label>開始<input name="startsAt" type="datetime-local" /></label><label>結束<input name="endsAt" type="datetime-local" /></label>
-            <label>名額<input name="capacity" type="number" min="0" required /></label><label>開放報名<input name="opensAt" type="datetime-local" required /></label>
+            <label>名額<input name="capacity" type="number" min="0" required /></label><label>候補名額<input name="waitlist" type="number" min="0" required /></label><label>開放報名<input name="opensAt" type="datetime-local" required /></label>
             <label>截止報名<input name="closesAt" type="datetime-local" /></label><label class="wide">說明<input name="note" /></label>
             <button class="admin-action" type="submit">儲存</button></form></details>
-          <table class="console-table signup-table"><thead><tr><th>姓名</th><th>暱稱</th><th>Email</th><th>來源</th><th>時間</th><th></th></tr></thead><tbody></tbody></table>
+          <table class="console-table signup-table"><thead><tr><th>姓名</th><th>暱稱</th><th>Email</th><th>狀態</th><th>來源</th><th>時間</th><th></th></tr></thead><tbody></tbody></table>
           <form class="signup-add"><input name="account" placeholder="輸入帳號（KKTIX-… 或 MANUAL-…）手動加入" required /><button class="admin-secondary" type="submit">加入</button></form>`;
         card.querySelector('.signup-kind')!.textContent = e.kind === 'lab' ? '實驗室參訪' : '工作坊';
         card.querySelector('h3')!.textContent = e.title;
         card.querySelector('.signup-when')!.textContent = `${when}${e.place ? `・${e.place}` : ''}${e.open ? '・報名中' : '・未開放報名'}`;
-        card.querySelector('.signup-count')!.textContent = `${e.taken}／${e.capacity}`;
+        card.querySelector('.signup-count')!.textContent = `${e.taken}／${e.capacity}${e.waitlistCapacity ? `・候補 ${e.waitlisted}／${e.waitlistCapacity}` : ''}`;
         const form = card.querySelector<HTMLFormElement>('.signup-edit form')!;
         const f = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
         f('title').value = e.title; f('place').value = e.place; f('startsAt').value = toLocal(e.startsAt); f('endsAt').value = toLocal(e.endsAt);
-        f('capacity').value = String(e.capacity); f('opensAt').value = toLocal(e.opensAt); f('closesAt').value = toLocal(e.closesAt); f('note').value = e.note;
+        f('capacity').value = String(e.capacity); f('waitlist').value = String(e.waitlistCapacity); f('opensAt').value = toLocal(e.opensAt); f('closesAt').value = toLocal(e.closesAt); f('note').value = e.note;
         form.addEventListener('submit', async (ev) => {
           ev.preventDefault();
-          if (await signupCall(`/api/admin/signup-events/${encodeURIComponent(e.id)}`, { title: f('title').value, place: f('place').value, startsAt: fromLocal(f('startsAt').value), endsAt: fromLocal(f('endsAt').value), capacity: Number(f('capacity').value), opensAt: fromLocal(f('opensAt').value), closesAt: fromLocal(f('closesAt').value), note: f('note').value })) { await loadSignups(); sStatus.textContent = `已更新「${f('title').value}」。`; }
+          if (await signupCall(`/api/admin/signup-events/${encodeURIComponent(e.id)}`, { title: f('title').value, place: f('place').value, startsAt: fromLocal(f('startsAt').value), endsAt: fromLocal(f('endsAt').value), capacity: Number(f('capacity').value), waitlistCapacity: Number(f('waitlist').value), opensAt: fromLocal(f('opensAt').value), closesAt: fromLocal(f('closesAt').value), note: f('note').value })) { await loadSignups(); sStatus.textContent = `已更新「${f('title').value}」。`; }
         });
         const body = card.querySelector('tbody')!;
-        body.replaceChildren(...(list.length ? list.map((p) => {
+        // Waitlist people are listed in the order they will be promoted.
+        const order = { confirmed: 0, waitlist: 1, no_show: 2 } as Record<string, number>;
+        list.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3));
+        body.replaceChildren(...(list.length ? list.map((p, i) => {
           const tr = document.createElement('tr');
-          for (const v of [p.name, p.nickname || '-', p.email || '-', SOURCE[p.source] ?? p.source, hm.format(new Date(p.at))]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+          const rank = p.status === 'waitlist' ? ` 第 ${list.filter((q, j) => q.status === 'waitlist' && j <= i).length} 位` : '';
+          for (const v of [p.name, p.nickname || '-', p.email || '-', `${PSTATUS[p.status] ?? p.status}${rank}`, SOURCE[p.source] ?? p.source, hm.format(new Date(p.at))]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
           const td = document.createElement('td');
+          if (p.status === 'confirmed') {
+            const absent = document.createElement('button');
+            absent.type = 'button'; absent.className = 'activity-delete'; absent.textContent = '沒來';
+            absent.addEventListener('click', async () => {
+              const next = e.waitlisted > 0 ? `會釋出名額並通知候補第一位。` : '候補名單目前沒有人。';
+              if (!confirm(`標記「${p.name}」沒來？${next}`)) return;
+              const r = await request('/api/admin/signups/no-show', readToken(), { event: e.id, userId: p.userId }).catch(() => null);
+              if (!r?.ok) { sStatus.textContent = '操作失敗，請重試。'; return; }
+              const { promoted } = await r.json() as { promoted: number };
+              await loadSignups();
+              sStatus.textContent = promoted ? `已標記沒來，並通知候補遞補 ${promoted} 人。` : '已標記沒來。';
+            });
+            td.append(absent, ' ');
+          }
           const del = document.createElement('button');
           del.type = 'button'; del.className = 'activity-delete'; del.textContent = '移除';
           del.addEventListener('click', async () => { if (confirm(`將「${p.name}」從「${e.title}」移除？`) && await signupCall('/api/admin/signups', { event: e.id, userId: p.userId, remove: true })) { await loadSignups(); sStatus.textContent = `已移除「${p.name}」。`; } });
           td.append(del); tr.append(td);
           return tr;
-        }) : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="6">尚無報名。</td>' })]));
+        }) : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="7">尚無報名。</td>' })]));
         card.querySelector<HTMLFormElement>('.signup-add')!.addEventListener('submit', async (ev) => {
           ev.preventDefault();
           const input = (ev.currentTarget as HTMLFormElement).elements.namedItem('account') as HTMLInputElement;
@@ -600,6 +631,10 @@ if (feature && nav && consolePanel) {
         });
         return card;
       }));
+      const pick = sPanel.querySelector<HTMLSelectElement>('[data-notify-form] select')!;
+      const prev = pick.value;
+      pick.replaceChildren(new Option('全部參加者', 'all'), ...events.flatMap((e) => [new Option(`${e.title}・正取`, `event:${e.id}`), ...(e.waitlistCapacity ? [new Option(`${e.title}・候補`, `event:${e.id}:waitlist`)] : [])]));
+      if ([...pick.options].some((o) => o.value === prev)) pick.value = prev;
       sStatus.textContent = '';
     } catch {
       sStatus.textContent = '無法讀取報名資料。';

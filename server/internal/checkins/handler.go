@@ -38,6 +38,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 		return
 	}
 	h := &handler{db: db, key: key, authentication: authentication}
+	go h.reminderLoop()
 	register := func(pattern string, roles []string, fn http.HandlerFunc) {
 		var endpoint http.Handler = fn
 		if len(roles) > 0 {
@@ -117,6 +118,12 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("GET /api/admin/signups", []string{"admin"}, h.adminSignups)
 	register("POST /api/admin/signups", []string{"admin"}, h.adminSignupChange)
 	register("POST /api/admin/signup-events/{id}", []string{"admin"}, h.adminSignupEvent)
+	register("POST /api/admin/signups/no-show", []string{"admin"}, h.adminNoShow)
+	register("POST /api/admin/notify", []string{"admin"}, h.adminNotify)
+	register("GET /api/push/key", nil, h.pushKey)
+	register("POST /api/me/push", []string{"attendee", "worker", "admin"}, h.pushSubscribe)
+	register("GET /api/me/notifications", []string{"attendee", "worker", "admin"}, h.myNotifications)
+	register("POST /api/me/notifications", []string{"attendee", "worker", "admin"}, h.myNotifications)
 	register("GET /api/games/{game}", attendee, h.onlineGameStatus)
 	register("POST /api/games/{game}/report", attendee, h.onlineGameReport)
 	register("GET /api/me/nickname", attendee, h.myNickname)

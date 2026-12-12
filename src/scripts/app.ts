@@ -9,6 +9,7 @@ import { qrSvg } from './qr-svg';
 import { startNotes } from './notes-sync';
 import sessionKeywordData from '../data/session-keywords.json';
 import { request as apiRequest } from './checkin-api';
+import { initNotifications, mountNotificationBox } from './notify';
 import { agendaDetailHtml, agendaListHtml, bindAgendaControls, realmSessionsHtml, type AgendaEntry } from './agenda-view';
 import realmAgendaData from '../data/realm-agenda.json';
 import { conceptTone, toneAttr } from './category-tone';
@@ -643,6 +644,7 @@ function renderParticipantProfile(profile: ParticipantProfile, token: string, re
   content.innerHTML = `<div class="profile-panel panel-intro"><p class="eyebrow">YOUR PROFILE / 個人檔案</p><div class="profile-identity"><img class="profile-avatar ${avatarThemeClasses[displayAvatarId]}" src="${avatarImageUrl(displayAvatarId)}" alt=""><div><h3>${displayName}${roleTag()}</h3><p>${school}</p></div></div><section class="profile-stat identity-section"><div class="profile-stat-heading"><strong>我的身分 QR Code</strong></div><div class="identity-qr" data-identity-qr><p class="avatar-loading" role="status">正在產生…</p></div></section><section class="profile-stat avatar-section"><div class="profile-stat-heading"><strong>冒險頭像</strong><span>選擇一款 QRACON 貓咪</span></div><div class="avatar-picker" id="avatar-picker" aria-live="polite"><p class="avatar-loading" role="status">正在載入頭像目錄…</p></div></section><section class="profile-stat"><div class="profile-stat-heading exploration-level-heading"><strong>探索等級</strong>${levelStamp(profile.level)}</div><p>累積 <strong>${number(profile.qxp)} QXP</strong></p><p id="profile-xp-progress-label">下一張抽獎券 ${number(profile.qxpTowardNextTicket)}／150 QXP</p><progress max="150" value="${profile.qxpTowardNextTicket}" aria-labelledby="profile-xp-progress-label"></progress></section><div class="profile-ticket"><span>目前抽獎券</span><strong>${number(profile.lotteryTicketCount)} 張</strong></div><section class="profile-stat"><div class="profile-stat-heading"><strong>學習心得</strong><span>匯出本人心得</span></div><div class="export-actions"><button class="task-retry" type="button" data-export="pdf">下載 PDF</button><button class="task-retry" type="button" data-export="md">下載 MD</button></div><p class="auth-status" role="status" data-export-status></p></section>${statusMessage ? `<p class="auth-status" role="status">${esc(statusMessage)}</p>` : ''}</div>`;
   void refreshIdentityQr(token);
   void renderAvatarPicker(token, requestSequence, currentAvatarId);
+  void mountNotificationBox(content);
 }
 
 
@@ -1933,6 +1935,8 @@ void (async () => {
     return;
   }
 })();
+
+initNotifications();
 
 // New announcements pop up on the phone (checked on load and every 30 s); each is shown once per device.
 void (() => {

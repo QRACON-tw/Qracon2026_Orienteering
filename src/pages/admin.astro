@@ -96,6 +96,12 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <h2 id="signups-title">工作坊與實驗室</h2>
           <p>工作坊在報名網站（<a data-signup-link target="_blank">/signup/</a>）提前報名、先到先贏；實驗室參訪當天在大地遊戲彈窗報名，每人限一場。後台加人或移除不受名額與時間限制。</p>
           <div data-signup-events class="signup-events"></div>
+          <form class="signup-add signup-broadcast" data-notify-form>
+            <select name="audience" aria-label="通知對象"></select>
+            <input name="title" maxlength="40" placeholder="通知標題（40 字內）" required />
+            <input name="body" maxlength="200" placeholder="內文（200 字內，可留空）" />
+            <button class="admin-secondary" type="submit">發送站內通知＋推播</button>
+          </form>
           <p class="admin-feature-status" data-signups-status role="status" aria-live="polite"></p>
         </section>
         <section class="admin-feature" data-accounts-panel data-admin-section="accounts" aria-labelledby="accounts-title" hidden>

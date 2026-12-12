@@ -338,3 +338,14 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .lab-ticket dl div{display:flex;justify-content:space-between;gap:12px}.lab-ticket dt{color:#555;font-weight:700}.lab-ticket dd{margin:0;font-weight:900;text-align:right}
 .lab-rules{margin:0;padding:0 0 0 1.2em;display:grid;gap:4px;font-size:.9rem}
 .lab-confirm-actions{display:grid;gap:8px}.lab-confirm-actions .auth-submit,.lab-confirm-actions .lab-link{width:100%;justify-self:stretch;text-align:center}
+
+/* Notifications box in the profile panel */
+.notify-box{display:grid;gap:10px;margin-top:18px;padding:14px;border:2px solid #111;background:#fff}
+.notify-box h4{margin:0;font-size:1.05rem}
+.notify-state{margin:0;line-height:1.6}
+.notify-toggle{min-height:46px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900}
+.notify-toggle[data-state="on"]{background:#fff;color:#111}
+.notify-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.notify-list li{display:grid;gap:2px;padding-top:8px;border-top:1px solid #ccc}
+.notify-list span{line-height:1.5}
+.notify-list time{font-size:.8rem;color:#555}

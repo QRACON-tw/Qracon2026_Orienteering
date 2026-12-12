@@ -24,15 +24,19 @@ type signupEvent struct {
 	Place    string     `json:"place"`
 	Capacity int        `json:"capacity"`
 	Taken    int        `json:"taken"`
-	OpensAt  time.Time  `json:"opensAt"`
-	ClosesAt *time.Time `json:"closesAt,omitempty"`
-	Note     string     `json:"note"`
-	Open     bool       `json:"open"`
+	// WaitlistCapacity seats may queue once Taken reaches Capacity; Waitlisted is how many are queued now.
+	WaitlistCapacity int        `json:"waitlistCapacity"`
+	Waitlisted       int        `json:"waitlisted"`
+	OpensAt          time.Time  `json:"opensAt"`
+	ClosesAt         *time.Time `json:"closesAt,omitempty"`
+	Note             string     `json:"note"`
+	Open             bool       `json:"open"`
 }
 
 func (h *handler) loadSignupEvents(ctx context.Context) ([]signupEvent, error) {
 	rows, err := h.db.QueryContext(ctx, `SELECT e.id, e.kind, e.grp, e.title, e.starts_at, e.ends_at, e.place, e.capacity,
-			(SELECT count(*) FROM signups s WHERE s.event_id=e.id), e.opens_at, e.closes_at, e.note,
+			(SELECT count(*) FROM signups s WHERE s.event_id=e.id AND s.status='confirmed'), e.waitlist_capacity,
+			(SELECT count(*) FROM signups s WHERE s.event_id=e.id AND s.status='waitlist'), e.opens_at, e.closes_at, e.note,
 			CASE WHEN e.kind='lab' THEN (e.starts_at IS NULL OR clock_timestamp() < e.starts_at - interval '15 minutes')
 				ELSE clock_timestamp() >= e.opens_at AND (e.closes_at IS NULL OR clock_timestamp() < e.closes_at) END
 		FROM signup_events e ORDER BY e.position, e.id`)
@@ -44,7 +48,7 @@ func (h *handler) loadSignupEvents(ctx context.Context) ([]signupEvent, error) {
 	for rows.Next() {
 		var e signupEvent
 		var starts, ends, closes sql.NullTime
-		if err := rows.Scan(&e.ID, &e.Kind, &e.Group, &e.Title, &starts, &ends, &e.Place, &e.Capacity, &e.Taken, &e.OpensAt, &closes, &e.Note, &e.Open); err != nil {
+		if err := rows.Scan(&e.ID, &e.Kind, &e.Group, &e.Title, &starts, &ends, &e.Place, &e.Capacity, &e.Taken, &e.WaitlistCapacity, &e.Waitlisted, &e.OpensAt, &closes, &e.Note, &e.Open); err != nil {
 			return nil, err
 		}
 		if starts.Valid {
@@ -77,62 +81,84 @@ type signupFailure string
 
 func (e signupFailure) Error() string { return string(e) }
 
-// signUp adds or removes one person's sign-up, enforcing the window, capacity and one-per-group.
+// signUp adds or removes one person's sign-up, enforcing the window, capacity and one-per-group. When the
+// event is full a sign-up joins the waitlist (if it has room); a freed seat goes to the first person waiting.
 func (h *handler) signUp(ctx context.Context, user, eventID, source string, cancel, force bool) error {
 	tx, err := h.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	var grp, kind string
-	var capacity, taken int
+	var grp, kind, title string
+	var capacity, waitCapacity, taken, waiting int
 	var open bool
 	var lockedUser string
 	if err := tx.QueryRowContext(ctx, `SELECT id FROM users WHERE id=$1 AND status='active' FOR UPDATE`, user).Scan(&lockedUser); err != nil {
 		return err
 	}
-	err = tx.QueryRowContext(ctx, `SELECT grp, kind, capacity,
+	err = tx.QueryRowContext(ctx, `SELECT grp, kind, title, capacity, waitlist_capacity,
 			CASE WHEN kind='lab' THEN (starts_at IS NULL OR clock_timestamp() < starts_at - interval '15 minutes')
 				ELSE clock_timestamp() >= opens_at AND (closes_at IS NULL OR clock_timestamp() < closes_at) END
-		FROM signup_events e WHERE id=$1 FOR UPDATE`, eventID).Scan(&grp, &kind, &capacity, &open)
+		FROM signup_events e WHERE id=$1 FOR UPDATE`, eventID).Scan(&grp, &kind, &title, &capacity, &waitCapacity, &open)
 	if errors.Is(err, sql.ErrNoRows) {
 		return signupFailure("event_unavailable")
 	}
 	if err != nil {
 		return err
 	}
-	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM signups WHERE event_id=$1`, eventID).Scan(&taken); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE status='confirmed'), count(*) FILTER (WHERE status='waitlist')
+		FROM signups WHERE event_id=$1`, eventID).Scan(&taken, &waiting); err != nil {
 		return err
 	}
 	if !open && !force {
 		return signupFailure("signup_closed")
 	}
 	if cancel {
-		res, err := tx.ExecContext(ctx, `DELETE FROM signups WHERE event_id=$1 AND user_id=$2`, eventID, user)
+		var was string
+		err := tx.QueryRowContext(ctx, `DELETE FROM signups WHERE event_id=$1 AND user_id=$2 RETURNING status`, eventID, user).Scan(&was)
+		if errors.Is(err, sql.ErrNoRows) {
+			return signupFailure("not_signed_up")
+		}
 		if err != nil {
 			return err
 		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			return signupFailure("not_signed_up")
+		var promoted []promotion
+		if was == "confirmed" {
+			if promoted, err = promoteWaitlist(ctx, tx, eventID, title); err != nil {
+				return err
+			}
 		}
-		return tx.Commit()
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+		h.pushPromotions(promoted)
+		return nil
 	}
-	var mine string
-	err = tx.QueryRowContext(ctx, `SELECT event_id FROM signups WHERE user_id=$1 AND grp=$2`, user, grp).Scan(&mine)
+	var mine, mineStatus string
+	err = tx.QueryRowContext(ctx, `SELECT event_id, status FROM signups WHERE user_id=$1 AND grp=$2`, user, grp).Scan(&mine, &mineStatus)
 	if err == nil {
 		if mine == eventID {
-			return tx.Commit() // already signed up for this one
+			return tx.Commit() // already signed up (or waiting) for this one
 		}
 		return signupFailure("already_in_group")
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
+	status := "confirmed"
 	if taken >= capacity && !force {
-		return signupFailure("event_full")
+		if waitCapacity <= 0 || waiting >= waitCapacity {
+			return signupFailure("event_full")
+		}
+		status = "waitlist"
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO signups(event_id,grp,user_id,source) VALUES($1,$2,$3,$4)`, eventID, grp, user, source); err != nil {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO signups(event_id,grp,user_id,source,status) VALUES($1,$2,$3,$4,$5)`, eventID, grp, user, source, status); err != nil {
 		return err
+	}
+	if status == "waitlist" {
+		if err := addNotification(ctx, tx, user, "waitlist", "已加入候補", fmt.Sprintf("「%s」目前額滿，你是候補第 %d 位。有名額時會立刻通知你，請保持開啟通知。", title, waiting+1)); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -175,6 +201,7 @@ type siteTicket struct {
 	Label      string   `json:"label"`
 	TicketType string   `json:"ticketType"`
 	Signups    []string `json:"signups"`
+	Waitlist   []string `json:"waitlist"`
 	userID     string
 }
 
@@ -183,7 +210,8 @@ func (h *handler) ticketsFor(ctx context.Context, email, order string) ([]siteTi
 		return []siteTicket{}, nil
 	}
 	rows, err := h.db.QueryContext(ctx, `SELECT k.user_id, k.ticket_type,
-			COALESCE((SELECT array_to_string(array_agg(event_id ORDER BY event_id), ',') FROM signups s WHERE s.user_id=k.user_id), '')
+			COALESCE((SELECT array_to_string(array_agg(event_id ORDER BY event_id), ',') FROM signups s WHERE s.user_id=k.user_id AND s.status<>'no_show'), ''),
+			COALESCE((SELECT array_to_string(array_agg(event_id ORDER BY event_id), ',') FROM signups s WHERE s.user_id=k.user_id AND s.status='waitlist'), '')
 		FROM kktix_tickets k JOIN users u ON u.id=k.user_id AND u.status='active'
 		WHERE lower(k.email)=lower($1) AND k.order_no=$2 ORDER BY length(k.kktix_id), k.kktix_id`, strings.TrimSpace(email), strings.TrimSpace(order))
 	if err != nil {
@@ -193,14 +221,18 @@ func (h *handler) ticketsFor(ctx context.Context, email, order string) ([]siteTi
 	out := []siteTicket{}
 	for rows.Next() {
 		var t siteTicket
-		var list string
-		if err := rows.Scan(&t.userID, &t.TicketType, &list); err != nil {
+		var list, waiting string
+		if err := rows.Scan(&t.userID, &t.TicketType, &list, &waiting); err != nil {
 			return nil, err
 		}
 		t.Index = len(out) + 1
 		t.Signups = []string{}
+		t.Waitlist = []string{}
 		if list != "" {
 			t.Signups = strings.Split(list, ",")
+		}
+		if waiting != "" {
+			t.Waitlist = strings.Split(waiting, ",")
 		}
 		out = append(out, t)
 	}
@@ -299,20 +331,21 @@ func (h *handler) mySignups(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT event_id, grp FROM signups WHERE user_id=$1`, user)
+	rows, err := h.db.QueryContext(r.Context(), `SELECT event_id, grp, status FROM signups WHERE user_id=$1 AND status<>'no_show'`, user)
 	if err != nil {
 		internal(w)
 		return
 	}
 	defer rows.Close()
 	type mine struct {
-		Event string `json:"event"`
-		Group string `json:"group"`
+		Event  string `json:"event"`
+		Group  string `json:"group"`
+		Status string `json:"status"`
 	}
 	out := []mine{}
 	for rows.Next() {
 		var m mine
-		if rows.Scan(&m.Event, &m.Group) == nil {
+		if rows.Scan(&m.Event, &m.Group, &m.Status) == nil {
 			out = append(out, m)
 		}
 	}
@@ -335,9 +368,10 @@ func (h *handler) adminSignups(w http.ResponseWriter, r *http.Request) {
 		Account  string    `json:"account"`
 		Email    string    `json:"email"`
 		Source   string    `json:"source"`
+		Status   string    `json:"status"`
 		At       time.Time `json:"at"`
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT s.event_id, u.id, u.display_name, u.nickname, u.ticket_number, COALESCE(k.email,''), s.source, s.created_at
+	rows, err := h.db.QueryContext(r.Context(), `SELECT s.event_id, u.id, u.display_name, u.nickname, u.ticket_number, COALESCE(k.email,''), s.source, s.status, s.created_at
 		FROM signups s JOIN users u ON u.id=s.user_id LEFT JOIN kktix_tickets k ON k.user_id=u.id ORDER BY s.created_at`)
 	if err != nil {
 		internal(w)
@@ -347,7 +381,7 @@ func (h *handler) adminSignups(w http.ResponseWriter, r *http.Request) {
 	people := []person{}
 	for rows.Next() {
 		var p person
-		if rows.Scan(&p.Event, &p.UserID, &p.Name, &p.Nickname, &p.Account, &p.Email, &p.Source, &p.At) == nil {
+		if rows.Scan(&p.Event, &p.UserID, &p.Name, &p.Nickname, &p.Account, &p.Email, &p.Source, &p.Status, &p.At) == nil {
 			people = append(people, p)
 		}
 	}
@@ -388,6 +422,8 @@ func (h *handler) adminSignupEvent(w http.ResponseWriter, r *http.Request) {
 		EndsAt   *time.Time `json:"endsAt"`
 		Place    string     `json:"place"`
 		Capacity int        `json:"capacity"`
+		// Waitlist is optional: omit it to keep the current waitlist size.
+		Waitlist *int       `json:"waitlistCapacity"`
 		OpensAt  time.Time  `json:"opensAt"`
 		ClosesAt *time.Time `json:"closesAt"`
 		Note     string     `json:"note"`
@@ -395,12 +431,19 @@ func (h *handler) adminSignupEvent(w http.ResponseWriter, r *http.Request) {
 	if !decodeLimit(w, r, &in, 4096) {
 		return
 	}
-	if strings.TrimSpace(in.Title) == "" || in.Capacity < 0 || in.OpensAt.IsZero() {
+	if strings.TrimSpace(in.Title) == "" || in.Capacity < 0 || in.OpensAt.IsZero() || (in.Waitlist != nil && *in.Waitlist < 0) {
 		failure(w, http.StatusBadRequest, "invalid_event")
 		return
 	}
-	res, err := h.db.ExecContext(r.Context(), `UPDATE signup_events SET title=$2, starts_at=$3, ends_at=$4, place=$5, capacity=$6, opens_at=$7, closes_at=$8, note=$9 WHERE id=$1`,
-		r.PathValue("id"), strings.TrimSpace(in.Title), in.StartsAt, in.EndsAt, strings.TrimSpace(in.Place), in.Capacity, in.OpensAt, in.ClosesAt, strings.TrimSpace(in.Note))
+	tx, err := h.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		internal(w)
+		return
+	}
+	defer tx.Rollback()
+	res, err := tx.ExecContext(r.Context(), `UPDATE signup_events SET title=$2, starts_at=$3, ends_at=$4, place=$5, capacity=$6, opens_at=$7, closes_at=$8, note=$9,
+			waitlist_capacity=COALESCE($10, waitlist_capacity) WHERE id=$1`,
+		r.PathValue("id"), strings.TrimSpace(in.Title), in.StartsAt, in.EndsAt, strings.TrimSpace(in.Place), in.Capacity, in.OpensAt, in.ClosesAt, strings.TrimSpace(in.Note), in.Waitlist)
 	if err != nil {
 		internal(w)
 		return
@@ -409,5 +452,12 @@ func (h *handler) adminSignupEvent(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusNotFound, "event_unavailable")
 		return
 	}
+	// A larger capacity frees seats for the people waiting.
+	promoted, err := promoteWaitlist(r.Context(), tx, r.PathValue("id"), strings.TrimSpace(in.Title))
+	if err != nil || tx.Commit() != nil {
+		internal(w)
+		return
+	}
+	h.pushPromotions(promoted)
 	respond(w, http.StatusOK, map[string]bool{"ok": true})
 }
