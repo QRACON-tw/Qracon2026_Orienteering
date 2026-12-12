@@ -63,3 +63,12 @@
 #encyclopedia-content .catalog-detail-copy > .catalog-status {
   margin-bottom: 14px;
 }
+
+/* Posters fill their catalog cell (the 120px square sizing is for the line-art badges). */
+.catalog-card .catalog-art:has(> img.quantum-guide-image){display:block;padding:0}
+.catalog-card .catalog-art img.quantum-guide-image.field-illustration{display:block;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:cover}
+
+/* 量子圖鑑: edge-to-edge sheet, tighter gutters */
+dialog:has(#encyclopedia-content){width:100vw;max-width:100vw;height:100svh;max-height:100svh;margin:0;border-width:0;box-shadow:none}
+dialog:has(#encyclopedia-content) .dialog-content{padding:10px 8px}
+dialog:has(#encyclopedia-content) .tabs{margin-top:8px}

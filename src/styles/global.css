@@ -366,3 +366,6 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .guide-actions{display:flex;gap:10px;margin:12px 0}
 .guide-actions button,.guide-actions a{flex:1;display:grid;place-items:center;min-height:46px;border:2px solid #111;background:#111;color:#fff;font:inherit;font-weight:900;text-decoration:none}
 .guide-actions a{background:#fff;color:#111}
+
+.brand-logo{display:block;height:46px;width:auto;max-width:56vw}
+.masthead-centered .brand-stacked{gap:0}

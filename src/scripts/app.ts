@@ -409,7 +409,6 @@ function syncMenuAuth(signedIn: boolean) {
 function syncStaffEntries() {
   const role = currentStaffRole();
   document.querySelectorAll<HTMLButtonElement>('[data-staff-entry]').forEach((entry) => {
-    if (entry.hasAttribute('data-agenda-only')) { entry.hidden = sessionRole?.agenda !== true; return; }
     if (entry.hasAttribute('data-super-only')) { entry.hidden = !isSuperAdmin(); return; }
     entry.hidden = !(role === 'admin' || (role === 'worker' && entry.dataset.staffEntry !== 'admin' && !entry.hasAttribute('data-admin-only')));
   });

@@ -36,7 +36,7 @@ const menu = [
   <body class="mobile-app map-page" style={`--catalog-atlas: url("${base}catalog/field-guide-atlas.webp"); --catalog-atlas-v2: url("${base}catalog/field-guide-atlas-v2.webp"); --catalog-nfc-collector: url("${base}catalog/nfc-fragment-badge-v2.webp"); --catalog-nfc-completion: url("${base}catalog/nfc-full-collection-journal.webp");`}>
     <a class="skip" href="#map">跳至地圖</a>
     <header class="masthead masthead-centered">
-      <a class="brand brand-stacked" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><strong>QRACON</strong><span aria-hidden="true"><span>2026 /</span><span>ORIENTEERING</span></span></a>
+      <a class="brand brand-stacked" href={base} aria-label="QRACON 2026 量子冒險地圖首頁"><img class="brand-logo" src={`${base}brand/qracon-wordmark.webp`} alt="QRACON 2026" width="1200" height="325" /></a>
     </header>
     <main id="map">
       <h1 class="sr-only">量子冒險地圖</h1>
@@ -69,10 +69,6 @@ const menu = [
         <button type="button" class="dock-staff" data-staff-entry="cards" data-super-only data-staff-href={`${base}worker/cards/`} hidden>
           <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h5M7 14h3M16 9.5a3 3 0 0 1 0 5M18 8a5.5 5.5 0 0 1 0 8" /></svg>
           <span>吊牌寫卡</span>
-        </button>
-        <button type="button" class="dock-staff" data-staff-entry="agenda" data-agenda-only data-staff-href={`${base}admin/?view=agenda`} hidden>
-          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="1.5" /><path d="M7.5 3v4M16.5 3v4M8 11h8m-8 4h5" /></svg>
-          <span>議程與抽獎</span>
         </button>
         <button type="button" class="dock-staff" data-staff-entry="reception" data-staff-href={`${base}worker/reception/`} hidden>
           <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M7 10h4M7 14h6M16 10.5a2 2 0 1 1 0 3" /></svg>
