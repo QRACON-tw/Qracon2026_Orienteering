@@ -74,3 +74,9 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr p{margin:0;padding:1.2vh 1.6vh 1.4vh;text-align:center;font-size:max(1.1rem,1.7vw);display:flex;justify-content:center;align-items:baseline;gap:.9vw;color:#fff}
 .finale-qr span{margin:0;color:#c9c9c9}
 @media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:26vh}.finale-qr img{width:20vh;height:20vh}}
+
+/* v7: larger QR for the back of the hall */
+.finale-side .finale-cat{max-height:36vh;margin-bottom:-1.8vh}
+.finale-qr img{width:36vh;height:36vh}
+.finale-qr p{font-size:max(1.2rem,2vw)}
+@media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:22vh}.finale-qr img{width:28vh;height:28vh}}
