@@ -29,6 +29,7 @@
 [data-poster].is-done{background:#dbe6d5}
 .participate-claim{margin-top:14px;padding:12px;border:2px solid #111;background:#f8f8f6;font-weight:900}.participate-claim:empty{display:none}
 .card-writer-loop{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}.card-writer-list{display:grid;gap:4px;padding-left:1.5em;font-family:ui-monospace,monospace;font-size:1.05rem}
+.reception-diet{margin:12px 0}.reception-diet h2{margin:0 0 6px;font-size:1rem}.reception-diet ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}.reception-diet li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1.5px solid #111;font-weight:700}.reception-diet li.is-none{border-style:dashed;color:#555}.reception-diet .diet-pick{display:flex;gap:6px}.reception-diet button{min-width:64px;padding:8px 14px;font:inherit;font-weight:800;border:2px solid #111;background:#fff;color:#111}.reception-diet button[aria-pressed=true]{background:#111;color:#fff}.reception-diet .diet-warn{color:#b00020;font-size:.85rem}
 .reception-group{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}
 .reception-group li{padding:8px 12px;border:1.5px dashed #111;font-weight:700}
 .reception-group li.is-bound{border-style:solid;background:#111;color:#fff}

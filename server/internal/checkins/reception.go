@@ -456,6 +456,8 @@ type receptionView struct {
 	// ticket in turn: 「請感應卡片 1/3」.
 	Group       []groupTicket `json:"group"`
 	Replacement string        `json:"replacement,omitempty"`
+	Lunch       bool          `json:"lunch"`
+	Diet        string        `json:"diet,omitempty"`
 }
 
 type groupTicket struct {
@@ -464,16 +466,18 @@ type groupTicket struct {
 	UserID      string `json:"userId"`
 	TicketType  string `json:"ticketType"`
 	Card        string `json:"card,omitempty"`
+	Lunch       bool   `json:"lunch"`
+	Diet        string `json:"diet,omitempty"`
 }
 
 func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, error) {
 	v := receptionView{UserID: user}
 	var card sql.NullString
 	var bound sql.NullTime
-	err := h.db.QueryRowContext(r.Context(), `SELECT u.display_name, COALESCE(k.email,''), COALESCE(k.ticket_type,'帳號 '||u.ticket_number), c.serial, c.bound_at
+	err := h.db.QueryRowContext(r.Context(), `SELECT u.display_name, COALESCE(k.email,''), COALESCE(k.ticket_type,'帳號 '||u.ticket_number), c.serial, c.bound_at, COALESCE(u.lunch_eligible, COALESCE(k.lunch_voucher, false) OR (position('含餐' in COALESCE(k.ticket_type, ''))>0 AND position('不含餐' in COALESCE(k.ticket_type, ''))=0)), COALESCE(u.diet,'')
 		FROM users u LEFT JOIN kktix_tickets k ON k.user_id=u.id
 		LEFT JOIN nfc_cards c ON c.user_id=u.id AND c.status='active'
-		WHERE u.id=$1 AND u.role='attendee' AND u.status='active' AND cardinality(u.teams)=0`, user).Scan(&v.Name, &v.Email, &v.TicketType, &card, &bound)
+		WHERE u.id=$1 AND u.role='attendee' AND u.status='active' AND cardinality(u.teams)=0`, user).Scan(&v.Name, &v.Email, &v.TicketType, &card, &bound, &v.Lunch, &v.Diet)
 	v.Card = card.String
 	if bound.Valid {
 		v.BoundAt = &bound.Time
@@ -482,7 +486,7 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 		return v, err
 	}
 	v.Group = []groupTicket{}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT k.user_id, k.ticket_type, COALESCE(c.serial,''), COALESCE(u.nickname,'')
+	rows, err := h.db.QueryContext(r.Context(), `SELECT k.user_id, k.ticket_type, COALESCE(c.serial,''), COALESCE(u.nickname,''), COALESCE(u.lunch_eligible, COALESCE(k.lunch_voucher, false) OR (position('含餐' in COALESCE(k.ticket_type, ''))>0 AND position('不含餐' in COALESCE(k.ticket_type, ''))=0)), COALESCE(u.diet,'')
 		FROM kktix_tickets k JOIN users u ON u.id=k.user_id AND u.status='active' AND u.role='attendee' AND cardinality(u.teams)=0
 		LEFT JOIN nfc_cards c ON c.user_id=k.user_id AND c.status='active'
 		WHERE k.order_no<>'' AND k.order_no=(SELECT order_no FROM kktix_tickets WHERE user_id=$1)
@@ -493,7 +497,7 @@ func (h *handler) receptionByUser(r *http.Request, user string) (receptionView, 
 	defer rows.Close()
 	for rows.Next() {
 		var g groupTicket
-		if err := rows.Scan(&g.UserID, &g.TicketType, &g.Card, &g.Nickname); err != nil {
+		if err := rows.Scan(&g.UserID, &g.TicketType, &g.Card, &g.Nickname, &g.Lunch, &g.Diet); err != nil {
 			return v, err
 		}
 		v.Group = append(v.Group, g)
@@ -702,4 +706,29 @@ func (h *handler) newCard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, http.StatusCreated, map[string]string{"serial": serial})
+}
+
+// receptionDiet records an attendee's lunch box choice (meat / vegetarian) while checking them in.
+func (h *handler) receptionDiet(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		UserID string `json:"userId"`
+		Diet   string `json:"diet"` // meat | veg | "" clears it
+	}
+	if !decodeLimit(w, r, &in, 1024) {
+		return
+	}
+	if in.Diet != "meat" && in.Diet != "veg" && in.Diet != "" {
+		failure(w, http.StatusBadRequest, "invalid_diet")
+		return
+	}
+	res, err := h.db.ExecContext(r.Context(), `UPDATE users SET diet=NULLIF($2,'') WHERE id=$1 AND role='attendee' AND status='active'`, in.UserID, in.Diet)
+	if err != nil {
+		internal(w)
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		failure(w, http.StatusNotFound, "ticket_unavailable")
+		return
+	}
+	respond(w, http.StatusOK, map[string]string{"userId": in.UserID, "diet": in.Diet})
 }

@@ -75,3 +75,88 @@ func (h *handler) overview(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, map[string]int{"attendees": attendees, "interacted": interacted})
 }
+
+// lunchMeatReserved is how many meat lunch boxes were ordered; meat boxes beyond it must be bought extra.
+const lunchMeatReserved = 184
+
+// lunchStats counts lunch boxes by choice for the admin: attendees holding a lunch ticket (and staff who were
+// given a choice), against the meat boxes reserved.
+func (h *handler) lunchStats(w http.ResponseWriter, r *http.Request) {
+	type group struct {
+		Lunch int `json:"lunch"`
+		Meat  int `json:"meat"`
+		Veg   int `json:"veg"`
+		Unset int `json:"unset"`
+	}
+	var out struct {
+		Reserved     int   `json:"reservedMeat"`
+		Attendees    group `json:"attendees"`
+		Staff        group `json:"staff"`
+		Meat         int   `json:"meat"`
+		Veg          int   `json:"veg"`
+		Unset        int   `json:"unset"`
+		MeatOver     int   `json:"meatOver"`
+		MeatLeft     int   `json:"meatLeft"`
+		Received     int   `json:"received"`
+		ReceivedMeat int   `json:"receivedMeat"`
+		ReceivedVeg  int   `json:"receivedVeg"`
+	}
+	rows, err := h.db.QueryContext(r.Context(), `
+		SELECT cardinality(u.teams)>0 AS staff, COALESCE(u.diet,''),
+			EXISTS(SELECT 1 FROM participation_logs p WHERE p.user_id=u.id AND p.target='lunch'),
+			COALESCE(u.lunch_eligible, COALESCE(k.lunch_voucher, false) OR (position('含餐' in COALESCE(k.ticket_type, ''))>0 AND position('不含餐' in COALESCE(k.ticket_type, ''))=0))
+		FROM users u LEFT JOIN kktix_tickets k ON k.user_id=u.id
+		WHERE u.role='attendee' AND u.status='active'`)
+	if err != nil {
+		internal(w)
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var staff, got, lunch bool
+		var diet string
+		if rows.Scan(&staff, &diet, &got, &lunch) != nil {
+			internal(w)
+			return
+		}
+		// Staff only count when they were given a choice (their lunch is arranged separately).
+		if !lunch && !(staff && diet != "") {
+			continue
+		}
+		g := &out.Attendees
+		if staff {
+			g = &out.Staff
+		}
+		g.Lunch++
+		switch diet {
+		case "meat":
+			g.Meat++
+		case "veg":
+			g.Veg++
+		default:
+			g.Unset++
+		}
+		if got {
+			out.Received++
+			if diet == "meat" {
+				out.ReceivedMeat++
+			} else if diet == "veg" {
+				out.ReceivedVeg++
+			}
+		}
+	}
+	if rows.Err() != nil {
+		internal(w)
+		return
+	}
+	out.Reserved = lunchMeatReserved
+	out.Meat = out.Attendees.Meat + out.Staff.Meat
+	out.Veg = out.Attendees.Veg + out.Staff.Veg
+	out.Unset = out.Attendees.Unset + out.Staff.Unset
+	if out.Meat > lunchMeatReserved {
+		out.MeatOver = out.Meat - lunchMeatReserved
+	} else {
+		out.MeatLeft = lunchMeatReserved - out.Meat
+	}
+	respond(w, http.StatusOK, out)
+}

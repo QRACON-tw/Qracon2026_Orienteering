@@ -99,14 +99,15 @@ type participantSummary struct {
 	Counts      map[string]int `json:"counts"`
 	LunchAt     *time.Time     `json:"lunchReceivedAt,omitempty"`
 	LunchTicket bool           `json:"lunchTicket"`
+	Diet        string         `json:"diet,omitempty"`
 }
 
 func (h *handler) summary(r *http.Request, user, target string) (participantSummary, error) {
 	s := participantSummary{UserID: user, Counts: map[string]int{}}
 	var lunch sql.NullTime
 	err := h.db.QueryRowContext(r.Context(), `SELECT COALESCE(u.display_name,''), u.ticket_number,
-			(SELECT min(created_at) FROM participation_logs WHERE user_id=u.id AND target='lunch'), COALESCE(u.lunch_eligible, COALESCE(k.lunch_voucher, false) OR (position('含餐' in COALESCE(k.ticket_type, ''))>0 AND position('不含餐' in k.ticket_type)=0))
-		FROM users u LEFT JOIN kktix_tickets k ON k.user_id=u.id WHERE u.id=$1 AND u.status='active'`, user).Scan(&s.DisplayName, &s.Ticket, &lunch, &s.LunchTicket)
+			(SELECT min(created_at) FROM participation_logs WHERE user_id=u.id AND target='lunch'), COALESCE(u.lunch_eligible, COALESCE(k.lunch_voucher, false) OR (position('含餐' in COALESCE(k.ticket_type, ''))>0 AND position('不含餐' in k.ticket_type)=0)), COALESCE(u.diet,'')
+		FROM users u LEFT JOIN kktix_tickets k ON k.user_id=u.id WHERE u.id=$1 AND u.status='active'`, user).Scan(&s.DisplayName, &s.Ticket, &lunch, &s.LunchTicket, &s.Diet)
 	if err != nil {
 		return s, err
 	}

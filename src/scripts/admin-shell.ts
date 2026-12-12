@@ -270,8 +270,21 @@ if (feature && nav && consolePanel) {
     pStatus.textContent = q ? `符合 ${shown.length}／${participants.length} 人。` : `共 ${participants.length} 人。`;
   }
   let participantsSeq = 0;
+  // 便當統計: 葷／素 against the 184 meat boxes reserved; meat beyond that must be bought extra.
+  const lunchStats = pPanel.querySelector<HTMLElement>('[data-lunch-stats]')!;
+  async function loadLunchStats() {
+    try {
+      const r = await request('/api/admin/lunch-stats', readToken());
+      if (!r.ok) throw new Error('lunch');
+      const d = await r.json() as { reservedMeat: number; attendees: { lunch: number; meat: number; veg: number; unset: number }; staff: { lunch: number; meat: number; veg: number; unset: number }; meat: number; veg: number; unset: number; meatOver: number; meatLeft: number; received: number; receivedMeat: number; receivedVeg: number };
+      const staff = d.staff.lunch ? `（含工作人員 ${d.staff.lunch} 人：葷 ${d.staff.meat}、素 ${d.staff.veg}、未選 ${d.staff.unset}）` : '';
+      const budget = d.meatOver > 0 ? `葷食超過預留 ${d.reservedMeat} 份 ${d.meatOver} 份，需額外購買。` : `葷食預留 ${d.reservedMeat} 份，還剩 ${d.meatLeft} 份。`;
+      lunchStats.textContent = `便當統計：有餐券 ${d.attendees.lunch} 人 ＋ 工作人員 ${d.staff.lunch} 人；葷 ${d.meat}、素 ${d.veg}、尚未選擇 ${d.unset}${staff}。${budget}已領取 ${d.received}（葷 ${d.receivedMeat}、素 ${d.receivedVeg}）。`;
+    } catch { lunchStats.textContent = ''; }
+  }
   async function loadParticipants() {
     const seq = ++participantsSeq;
+    void loadLunchStats();
     pStatus.textContent = '讀取中…';
     try {
       const response = await request('/api/admin/participants', readToken());

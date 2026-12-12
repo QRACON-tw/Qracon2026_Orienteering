@@ -3,8 +3,8 @@
 // phone's own NFC, which opens /b/<serial>; badge-tap.ts sends it back here as ?card=… while a bind is pending.
 import { base, readToken, request } from './checkin-api';
 
-type GroupTicket = { replacement?: string; nickname?: string; userId: string; ticketType: string; card?: string };
-type View = { replacement?: string; userId: string; name: string; email: string; ticketType: string; card?: string; boundAt?: string; group?: GroupTicket[] };
+type GroupTicket = { replacement?: string; nickname?: string; userId: string; ticketType: string; card?: string; lunch?: boolean; diet?: string };
+type View = { lunch?: boolean; diet?: string; replacement?: string; userId: string; name: string; email: string; ticketType: string; card?: string; boundAt?: string; group?: GroupTicket[] };
 const PENDING_KEY = 'qracon.reception.pending';
 const ERRORS: Record<string, string> = {
   code_expired: '個人 QR Code 已過期，請重新掃描。',
@@ -28,6 +28,8 @@ const bindHint = $('[data-bind-hint]');
 const startNfc = $<HTMLButtonElement>('[data-start-nfc]');
 const result = $('[data-result]');
 const groupList = $<HTMLOListElement>('[data-group]');
+const dietBox = $('[data-diet]');
+const dietList = $<HTMLUListElement>('[data-diet-list]');
 const prompt = $('[data-prompt]');
 // iPhone opens each card tap in a new tab, so the pending bind (and the staff token it needs) is kept in
 // localStorage for 2 minutes, then cleared on bind, 「下一位」 or expiry.
@@ -105,8 +107,44 @@ function render(view: View) {
     if (g.card) li.className = 'is-bound';
     return li;
   }));
+  renderDiet(view);
   stepTicket.hidden = true;
   stepBind.hidden = false;
+}
+
+// 午餐便當: everyone holding a lunch ticket picks 葷 or 素 here; the choice is saved per person right away.
+function renderDiet(view: View) {
+  const group = view.group ?? [];
+  const people = group.length > 1
+    ? group.map((g, i) => ({ id: g.userId, label: `#${String(i + 1).padStart(2, '0')} ${g.ticketType}`, lunch: g.lunch === true, diet: g.diet ?? '' }))
+    : [{ id: view.userId, label: view.ticketType || view.name, lunch: view.lunch === true, diet: view.diet ?? '' }];
+  dietBox.hidden = !people.some((p) => p.lunch);
+  dietList.replaceChildren(...people.map((p) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = p.lunch ? p.label : `${p.label}（無餐券）`;
+    li.append(name);
+    if (!p.lunch) { li.className = 'is-none'; return li; }
+    const pick = document.createElement('span');
+    pick.className = 'diet-pick';
+    for (const [value, text] of [['meat', '葷'], ['veg', '素']] as const) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String(p.diet === value));
+      b.addEventListener('click', async () => {
+        const next = p.diet === value ? '' : value;
+        const r = await request('/api/worker/reception/diet', token, { userId: p.id, diet: next }).catch(() => null);
+        if (!r?.ok) { result.textContent = '便當選擇沒有存成功，請再按一次。'; return; }
+        p.diet = next;
+        if (group.length > 1) { const g = group.find((x) => x.userId === p.id); if (g) g.diet = next; } else view.diet = next;
+        for (const sib of pick.querySelectorAll('button')) sib.setAttribute('aria-pressed', String((sib.textContent === '葷' ? 'meat' : 'veg') === next));
+      });
+      pick.append(b);
+    }
+    li.append(pick);
+    return li;
+  }));
 }
 
 function startQueue(view: View) {

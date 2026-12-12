@@ -2,7 +2,7 @@
 // lanyard (Android, Web NFC in-page) or rotating identity QR (iPhone / no Web NFC), then record the action.
 import { readToken, request } from './checkin-api';
 
-type Summary = { userId: string; displayName: string; ticketNumber: string; counts: Record<string, number>; lunchReceivedAt?: string; lunchTicket?: boolean };
+type Summary = { userId: string; displayName: string; ticketNumber: string; counts: Record<string, number>; lunchReceivedAt?: string; lunchTicket?: boolean; diet?: string };
 type Action = { action: string; label: string; max: number; ladder: number[] };
 
 const ACTIONS: Record<string, Action[]> = {
@@ -239,7 +239,8 @@ function renderPerson() {
     button.disabled = full;
     const next = item.ladder[Math.min(count, item.ladder.length - 1)];
     if (target === 'lunch') {
-      button.textContent = noTicket ? '無餐券' : full ? '已領取' : '可領取';
+      const dietText = person!.diet === 'meat' ? '葷食' : person!.diet === 'veg' ? '素食' : '未選葷素';
+      button.textContent = noTicket ? '無餐券' : full ? '已領取' : `可領取・${dietText}`;
       if (full && person!.lunchReceivedAt) button.insertAdjacentHTML('beforeend', `<small>${new Date(person!.lunchReceivedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} 已領取</small>`);
     } else {
       button.textContent = full ? `${item.label}（已達上限）` : item.label;
