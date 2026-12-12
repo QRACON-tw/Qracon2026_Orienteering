@@ -32,7 +32,8 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       h1,h2{margin:0;font-weight:900;line-height:1.15}
       h1{font-size:150px}
       h2{margin-top:10px;font-size:92px;padding-bottom:22px;border-bottom:6px solid var(--ink)}
-      p{margin:0}
+      p{margin:0;line-break:strict}
+      .seg{display:inline-block}
       .lead{margin-top:34px;font-size:50px;line-height:1.55;font-weight:700;max-width:1500px}
       .card{background:var(--card);border:4px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:34px 40px}
       .row{display:grid;gap:44px}
@@ -49,6 +50,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .slide.cover.is-on{display:grid}
       .cover{align-content:center;gap:28px}
       .cover img.mark{width:680px;height:auto}
+      .cover .lead{max-width:1060px}
       .cover-cat{position:absolute!important;right:110px;bottom:70px;width:520px;height:auto}
       .qr{width:560px;height:560px}
       .qr svg{width:100%;height:100%;display:block}
@@ -83,18 +85,18 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <img class="mark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" />
         <p class="kicker">HOW TO PLAY / 大地遊戲教學</p>
         <h1>量子冒險啟程</h1>
-        <p class="lead">12/13 一整天，把每一場講座變成一段冒險。<br />幾分鐘看完，就能開始累積 QXP。</p>
+        <p class="lead">12/13 一整天，把每一場講座變成一段冒險。幾分鐘看完，就能開始累積 QXP。</p>
         <img class="cover-cat" src={cat} alt="" />
       </section>
 
       <section class="slide">
         <p class="kicker">THE GAME / 這是什麼遊戲</p>
         <h2>聽講座，累積 QXP，換抽獎券</h2>
-        <div class="row cols4" style="margin-top:70px">
-          <div class="card center"><div><p class="big">① 聽講座</p><p class="mid">每一場都是一座小島</p></div></div>
-          <div class="card center"><div><p class="big">② 掃 QR</p><p class="mid">簽到、海報都能得分</p></div></div>
-          <div class="card center"><div><p class="big">③ 得 QXP</p><p class="mid">累積就會升級</p></div></div>
-          <div class="card center accent"><div><p class="big">④ 抽獎券</p><p class="mid">每 150 QXP 換一張</p></div></div>
+        <div class="row cols4" style="margin-top:60px;gap:30px">
+          <div class="card center" style="padding:22px 18px"><div><p class="big">① 聽講座</p><p class="mid">每場都是一座島</p></div></div>
+          <div class="card center" style="padding:22px 18px"><div><p class="big">② 掃 QR</p><p class="mid">簽到、海報得分</p></div></div>
+          <div class="card center" style="padding:22px 18px"><div><p class="big">③ 得 QXP</p><p class="mid">累積就會升級</p></div></div>
+          <div class="card center accent" style="padding:22px 18px"><div><p class="big">④ 抽獎券</p><p class="mid">150 QXP 換一張</p></div></div>
         </div>
         <p class="lead" style="margin-top:60px">不用一次全玩，挑你有興趣的場次就好。</p>
       </section>
@@ -122,7 +124,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
               <div class="card" style="padding:20px 30px"><p class="big">02 解構量子　<span class="mid">原理與運作</span></p></div>
               <div class="card" style="padding:20px 30px"><p class="big">03 連結量子　<span class="mid">應用與未來</span></p></div>
             </div>
-            <p class="lead" style="margin-top:28px;font-size:38px">點小島看議程與你的參與紀錄。<br />單指拖曳轉動地圖，兩指開合縮放。<br />簽到越多，大島的顏色就恢復越多。</p>
+            <p class="lead" style="margin-top:28px;font-size:38px">點小島看議程與你的參與紀錄。單指拖曳轉動地圖，兩指開合縮放。簽到越多，大島的顏色就恢復越多。</p>
           </div>
           <div class="shots"><img class="shot" src={`${base}tutorial/map.webp`} alt="" /> <img class="shot" src={`${base}tutorial/island.webp`} alt="" /></div>
         </div>
@@ -149,7 +151,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
             <div class="step"><span class="num">1</span><p class="big">輪盤轉到「掃描簽到」</p></div>
             <div class="step"><span class="num">2</span><p class="big">對準講堂螢幕上的 QR</p></div>
             <div class="step"><span class="num">3</span><p class="big">看到「已留下足跡」就完成</p></div>
-            <p class="mid" style="font-size:34px">QR 每 30 秒更新，截圖無效。<br />開始前 3 分鐘到結束後 3 分鐘可簽到。</p>
+            <p class="mid" style="font-size:34px">QR 每 30 秒更新，截圖無效。開始前 3 分鐘到結束後 3 分鐘可簽到。</p>
           </div>
           <img class="shot wide" src={`${base}tutorial/display.webp`} alt="" style="width:560px;height:auto;border-radius:10px" /> <img class="shot" src={`${base}tutorial/scan.webp`} alt="" />
         </div>
@@ -163,7 +165,6 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
             <div class="step"><span class="num">1</span><p class="big">點左上角「個人檔案」</p></div>
             <div class="step"><span class="num">2</span><p class="big">往下滑到最下面的「通知」</p></div>
             <div class="step"><span class="num">3</span><p class="big">按「開啟推播通知」，選「允許」</p></div>
-            <p class="mid">iPhone 要先「加入主畫面」，下一頁有教學。</p>
           </div>
           <div class="shots"><img class="shot" src={`${base}tutorial/notify.webp`} alt="" /></div>
         </div>
@@ -176,7 +177,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
           <div class="card">
             <h3>iPhone（Safari）</h3>
             <p class="warn">要先「加入主畫面」才收得到推播</p>
-            <ol><li>用 Safari 打開大地遊戲</li><li>點「分享」→「加入主畫面」→「新增」</li><li>從主畫面的 QRACON 圖示打開並登入</li><li>個人檔案 → 通知 → 開啟 → 允許</li></ol>
+            <ol><li>用 Safari 打開大地遊戲</li><li>點「分享」→「加入主畫面」→「新增」</li><li>從主畫面的 QRACON 圖示打開，並登入</li><li>個人檔案 → 通知 → 開啟 → 允許</li></ol>
           </div>
           <div class="card">
             <h3>Android（Chrome）</h3>
@@ -188,11 +189,11 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">MORE POINTS / 更多得分方式</p>
         <h2>問答、心得、海報</h2>
-        <div class="row" style="grid-template-columns:1fr auto;margin-top:46px;align-items:center;gap:60px">
-          <div class="row" style="gap:26px">
-            <div class="card"><p class="big">問答</p><p class="mid">講座結束時，閉幕畫面開放作答。答對得 QXP，每場有上限。</p></div>
-            <div class="card"><p class="big">心得與共筆</p><p class="mid">寫下學習心得，依字數分級，最高 10 QXP，還能匯出 PDF。</p></div>
-            <div class="card accent"><p class="big">掃海報 QR</p><p class="mid">每張第一次掃描 +10 QXP。海報展在學人會館二樓走廊。</p></div>
+        <div class="row" style="grid-template-columns:1fr auto;margin-top:34px;align-items:center;gap:60px">
+          <div class="row" style="gap:18px">
+            <div class="card" style="padding:22px 36px"><p class="big">問答</p><p class="mid">講座結束時，閉幕畫面開放作答。答對得 QXP，每場有上限。</p></div>
+            <div class="card" style="padding:22px 36px"><p class="big">心得與共筆</p><p class="mid">寫下學習心得，依字數分級，最高 10 QXP，還能匯出 PDF。</p></div>
+            <div class="card accent" style="padding:22px 36px"><p class="big">掃海報 QR</p><p class="mid">每張第一次掃描 +10 QXP。海報展在學人會館二樓走廊。</p></div>
           </div>
           <div class="shots"><img class="shot" src={`${base}tutorial/quiz.webp`} alt="" /></div>
         </div>
@@ -201,10 +202,10 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">ACTIVITIES / 場外活動</p>
         <h2>遊戲、實驗室、工作坊</h2>
-        <div class="row cols3" style="margin-top:60px">
-          <div class="card"><p class="big">量子遊戲</p><p class="mid">多功能會議室 (1)：量子圈圈叉叉、量子邏輯閘。多功能會議室 (3)：遊戲體驗專區。</p></div>
-          <div class="card"><p class="big">實驗室參訪</p><p class="mid">當天在遊戲內報名，每人限一場，全程不可攝影，需簽保密同意書。</p></div>
-          <div class="card"><p class="big">NVIDIA 工作坊</p><p class="mid">15:15 多功能會議室 (2)。額滿可候補，有缺額會通知你。</p></div>
+        <div class="row cols3" style="margin-top:50px;gap:30px">
+          <div class="card" style="padding:22px 28px"><p class="big">量子遊戲</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">多功能會議室 (1)：量子圈圈叉叉、量子邏輯閘。多功能會議室 (3)：遊戲體驗專區。</p></div>
+          <div class="card" style="padding:22px 28px"><p class="big">實驗室參訪</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">當天在遊戲內報名，每人限一場，全程不可攝影，需簽保密同意書。</p></div>
+          <div class="card" style="padding:22px 28px"><p class="big">NVIDIA 工作坊</p><p class="mid" style="font-size:34px;line-height:1.4;margin-top:8px">15:15 多功能會議室 (2)。額滿可候補，有缺額會通知你。</p></div>
         </div>
       </section>
 
@@ -213,7 +214,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         <h2>每 150 QXP 換一張抽獎券</h2>
         <div class="row" style="grid-template-columns:1fr auto;margin-top:36px;align-items:center;gap:60px">
           <div>
-            <p class="lead" style="margin-top:0">升級還會額外加送抽獎券。<br />計分到 <strong>12/13 17:00</strong> 截止。</p>
+            <p class="lead" style="margin-top:0">升級還會額外加送抽獎券。計分到 <strong>12/13 17:00</strong> 截止。</p>
             <div class="row cols4" style="margin-top:30px;gap:14px">
               {ranks.map(([r, q, t]) => <div class={`card rank${r === 'SSS' ? ' accent' : ''}`}><strong>{r}</strong><span>累積 {q} QXP</span><span>額外 {t} 張</span></div>)}
             </div>
@@ -245,6 +246,20 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
         const params = new URLSearchParams(location.search);
         const stage = document.getElementById('stage');
         const slides = [...stage.querySelectorAll('.slide')];
+        // Wrap text at phrase boundaries (after 。，、；：！？→) so lines only ever wrap between phrases, never inside one,
+        // and no manual line breaks are needed: the browser fills each line and moves whole phrases down.
+        const split = (el) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+          for (const node of nodes) {
+            const parts = node.textContent.match(/[^，。、；：！？）」→]*[，。、；：！？）」→]*/g).filter(Boolean);
+            if (parts.length < 2) continue;
+            const frag = document.createDocumentFragment();
+            parts.forEach((t) => { const span = document.createElement('span'); span.className = 'seg'; span.textContent = t; frag.append(span); });
+            node.replaceWith(frag);
+          }
+        };
+        stage.querySelectorAll('.lead,.big,.mid,.card p,.two li,.step p').forEach(split);
         const count = document.getElementById('count');
         const bar = document.getElementById('bar');
         if (params.has('print')) {
