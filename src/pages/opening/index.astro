@@ -107,6 +107,8 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .nt{display:grid;grid-template-columns:76px 1fr;gap:24px;align-items:center;padding:10px 0}
       .nt .num{width:76px;height:76px;font-size:46px}
       .nt p{font-size:38px;line-height:1.5;font-weight:700;text-wrap:balance}
+      .slide>.body{position:absolute;left:110px;right:110px;top:300px;bottom:96px;display:flex;flex-direction:column;justify-content:center}
+      .slide>.body>*:first-child{margin-top:0!important}
       body.is-print .foot .ctl{display:none}
       body.is-print *{animation:none!important}
       @page{size:1920px 1080px;margin:0}
@@ -125,17 +127,20 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">ABOUT / 學生量子電腦年會</p>
         <h2>學生自主籌辦，邁入第四屆</h2>
+        <div class="body">
         <div class="row cols3 st" style="margin-top:190px;gap:30px">
           <div class="card center" style="padding:30px 20px"><div><p class="big">學術研究</p><p class="mid" style="font-size:36px">量子科技的交流與融合</p></div></div>
           <div class="card center" style="padding:30px 20px"><div><p class="big">產業應用</p><p class="mid" style="font-size:36px">與產業界專家互動</p></div></div>
           <div class="card center accent" style="padding:30px 20px"><div><p class="big">教育推廣</p><p class="mid" style="font-size:36px">提供學生分享知識的平台</p></div></div>
         </div>
         <p class="lead" style="margin-top:80px">核心精神：三人行，必有我師。</p>
+        </div>
       </section>
 
       <section class="slide">
         <p class="kicker">Q.R.A.C.O.N / 年會的六個字母</p>
         <h2>QRACON 代表什麼</h2>
+        <div class="body">
         <div class="steps st" style="gap:26px;margin-top:70px">
           <div class="tl2"><span class="pill">Q</span><p class="big">Quality：高品質演講</p></div>
           <div class="tl2"><span class="pill">R</span><p class="big">Recreational：寓教於樂的遊戲</p></div>
@@ -144,11 +149,13 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
           <div class="tl2"><span class="pill">O</span><p class="big">Optimising：透過海報和遊戲促進量子教育</p></div>
           <div class="tl2"><span class="pill">N</span><p class="big">Narrowing：縮短高中與大學端的隔閡</p></div>
         </div>
+        </div>
       </section>
 
       <section class="slide">
         <p class="kicker">THEME / 今年主題</p>
         <h2>薛丁格的貓：量子冒險者</h2>
+        <div class="body">
         <div class="row cols2" style="margin-top:50px;gap:50px;align-items:center">
           <div>
             <p class="mid" style="font-size:40px">1935 年，奧地利物理學家薛丁格提出的思想實驗：一隻貓被放在封閉的箱子裡，在觀測之前，貓同時處於「生」與「死」兩種可能的狀態。</p>
@@ -159,22 +166,26 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
             <div class="card accent" style="padding:20px 34px"><p class="big">機率</p><p class="mid" style="font-size:34px">結果由機率決定</p></div>
           </div>
         </div>
+        </div>
       </section>
 
       <section class="slide">
         <p class="kicker">THIS YEAR / 觀測視角反轉</p>
         <h2>你是被貓觀測的量子態</h2>
+        <div class="body">
         <div class="steps st" style="gap:26px;margin-top:50px">
           <div class="step"><span class="num">1</span><p class="big">會眾化身為「被」薛丁格的貓觀測的量子態</p></div>
           <div class="step"><span class="num">2</span><p class="big">經歷一連串量子冒險</p></div>
           <div class="step"><span class="num">3</span><p class="big">年會尾聲，揭露冒險與觀測結果</p></div>
           <div class="step"><span class="num">4</span><p class="big">冒險等級，對應最終被貓觀測到的量子態</p></div>
         </div>
+        </div>
       </section>
 
       <section class="slide">
         <p class="kicker">ORGANIZERS / 主辦與協辦</p>
         <h2>感謝所有支持量子教育的單位</h2>
+        <div class="body">
         <div class="card accent st" style="margin-top:44px;padding:22px 36px"><p class="big">主辦：EntangleTech 前瞻量子教育平台</p></div>
         <div class="row cols2 st" style="margin-top:30px;gap:18px 24px">
           <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">中央研究院南部院區</p></div>
@@ -184,6 +195,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
           <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">量子產業技術推動辦公室</p></div>
           <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">亞州大學 AI 量子研究中心</p></div>
           <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">臺灣大學 IBM 量子電腦中心</p></div>
+        </div>
         </div>
       </section>
 
@@ -204,6 +216,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide">
         <p class="kicker">TODAY / 今天可以做什麼</p>
         <h2>演講之外，還有這些</h2>
+        <div class="body">
         <div class="ev st" style="margin-top:36px;gap:20px">
           <div class="card" style="padding:20px 32px"><p class="big" style="font-size:42px">精彩演講與對談</p><p class="mid" style="font-size:32px;margin-top:4px">量子理論、硬體晶片、錯誤更正、雲端平台、軟體編譯、產業升學</p></div>
           <div class="card" style="padding:20px 32px"><p class="big" style="font-size:42px">2 樓走廊</p><p class="mid" style="font-size:32px;margin-top:4px">量子海報展與桌長分享</p></div>
@@ -211,11 +224,13 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
           <div class="card accent" style="padding:20px 32px"><p class="big" style="font-size:42px">下午場外遊戲</p><p class="mid" style="font-size:32px;margin-top:4px">多功能會議室 (1)，歡迎參加</p></div>
           <div class="card" style="padding:20px 32px;grid-column:1/-1"><p class="big" style="font-size:42px">QC-Fab &amp; QC-Test 量子實驗室參訪</p><p class="mid" style="font-size:32px;margin-top:4px">請到大地遊戲網站報名，先到先得。參訪前 10 分鐘，在關鍵中心演講廳前集合。</p></div>
         </div>
+        </div>
       </section>
 
       <section class="slide">
         <p class="kicker">NOTICE / 場內提醒</p>
         <h2>活動開始前，請注意</h2>
+        <div class="body">
         <div class="row cols2 st" style="margin-top:130px;gap:56px 60px">
           <div class="nt"><span class="num">1</span><p>禁止錄音，拍照請關閉閃光燈。</p></div>
           <div class="nt"><span class="num">2</span><p>請將手機轉至靜音或震動。</p></div>
@@ -223,6 +238,7 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
           <div class="nt"><span class="num">4</span><p>其餘演講廳室內禁止飲食。</p></div>
           <div class="nt"><span class="num">5</span><p>參與大地遊戲可得抽獎券，閉幕式抽獎。</p></div>
           <div class="nt"><span class="num">6</span><p>請填寫活動回饋表單，留下寶貴意見。</p></div>
+        </div>
         </div>
       </section>
 
