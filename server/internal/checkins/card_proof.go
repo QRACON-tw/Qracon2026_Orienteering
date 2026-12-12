@@ -58,12 +58,11 @@ func (h *handler) cardVerify(w http.ResponseWriter, r *http.Request) {
 	if !decodeLimit(w, r, &in, 2048) {
 		return
 	}
-	m := cardURL.FindStringSubmatch(strings.ToUpper(strings.TrimSpace(in.Card)))
-	if m == nil {
+	serial, ok := parseCardInput(in.Card)
+	if !ok {
 		failure(w, http.StatusBadRequest, "invalid_card")
 		return
 	}
-	serial := m[1]
 	var kind, status string
 	var bound, repeat bool
 	err := h.db.QueryRowContext(r.Context(), `SELECT kind, status, user_id IS NOT NULL, verified_at IS NOT NULL FROM nfc_cards WHERE serial=$1`, serial).Scan(&kind, &status, &bound, &repeat)
@@ -93,4 +92,17 @@ func (h *handler) cardStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, http.StatusOK, counts)
+}
+
+// parseCardInput pulls the 10-character serial out of what a tag carries: the card URL (…/b/?c=SERIAL), or a
+// bare serial. The URL is matched as written (its "?c=" is lowercase); only a bare serial is upper-cased.
+func parseCardInput(raw string) (string, bool) {
+	text := strings.TrimSpace(raw)
+	if m := cardURL.FindStringSubmatch(text); m != nil {
+		return m[1], true
+	}
+	if m := cardURL.FindStringSubmatch(strings.ToUpper(text)); m != nil && !strings.ContainsAny(text, "/?&=") {
+		return m[1], true
+	}
+	return "", false
 }
