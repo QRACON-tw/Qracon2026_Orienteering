@@ -2,14 +2,14 @@
   "source": "QRACON Website/main src/data/agenda.ts",
   "sourceCommit": "0168492496177b908ed43e433802fde4a4b21870",
   "localOverrides": {
-    "basis": "官網 Website/main（src/data/sessions.ts、side-program.ts，commit 0168492，依 1116 議程表）；使用者 2026-11-30 確認官網與議程表一致",
+    "basis": "官網 Website/main（src/data/sessions.ts、side-program.ts，commit 0168492，依 1116 議程表）；使用者 2026-11-30 確認官網與議程表一致；2026-12-12 起以使用者提供的最新議程總表圖為準（規則展示 09:00–12:45、遊戲體驗專區併入合作夥伴專區 12:45–15:45、新增合作夥伴專區與學人會館二樓走廊項目、移除自由交流、補量子之旅講者與黃亦得講題「介紹」）",
     "changed": [
       "quantum-lab-tour-1",
       "quantum-lab-tour-2",
       "quantum-lab-tour-3",
       "quantum-lab-tour-4"
     ],
-    "excluded": "暫定項目（合作夥伴專區、量子電腦工作坊 NVIDIA）與內部空間（工人休息室、器材室）依使用者指示不列入；2 樓咖啡廳攤位（入口拱門、海報展示、桌長分享、茶點區、配件區）依使用者指示暫時移除，待確認",
+    "excluded": "內部空間（工人休息室、器材室）不列入；2 樓咖啡廳攤位（入口拱門、海報展示、桌長分享、茶點區、配件區）依使用者指示暫時移除，待確認",
     "audience": "量子實驗室參訪四梯次標為 audience=registered、group=quantum-lab-tour：只顯示給有登記的人，四梯次合計只算一項（使用者 2026-11-29 指示）"
   },
   "entries": [
@@ -28,8 +28,8 @@
     },
     {
       "id": "rules-quantum-tic-tac-toe",
-      "from": "08:00",
-      "to": "12:15",
+      "from": "09:00",
+      "to": "12:45",
       "title": "規則展示：量子圈圈叉叉",
       "type": "規則展示",
       "speaker": "",
@@ -41,12 +41,12 @@
     },
     {
       "id": "rules-quantum-gates",
-      "from": "08:00",
-      "to": "12:15",
+      "from": "09:00",
+      "to": "12:45",
       "title": "規則展示：量子邏輯閘",
       "type": "規則展示",
       "speaker": "",
-      "place": "多功能會議室（3）",
+      "place": "多功能會議室（1）",
       "abstract": "",
       "note": "",
       "kind": "program",
@@ -64,6 +64,32 @@
       "note": "",
       "kind": "session",
       "hasDetails": true
+    },
+    {
+      "id": "partner-zone",
+      "from": "09:00",
+      "to": "12:45",
+      "title": "合作夥伴專區",
+      "type": "展示",
+      "speaker": "",
+      "place": "多功能會議室（3）",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false
+    },
+    {
+      "id": "corridor-exchange-am",
+      "from": "09:00",
+      "to": "13:45",
+      "title": "會眾交流區＋海報展",
+      "type": "展示",
+      "speaker": "",
+      "place": "學人會館二樓走廊",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false
     },
     {
       "id": "opening-kickoff",
@@ -228,7 +254,7 @@
       "title": "場外遊戲：量子邏輯閘",
       "type": "場外遊戲",
       "speaker": "",
-      "place": "多功能會議室（3）",
+      "place": "多功能會議室（1）",
       "abstract": "",
       "note": "",
       "kind": "program",
@@ -261,6 +287,19 @@
       "hasDetails": true
     },
     {
+      "id": "corridor-table-leaders",
+      "from": "13:45",
+      "to": "15:15",
+      "title": "桌長交流時間",
+      "type": "活動",
+      "speaker": "",
+      "place": "學人會館二樓走廊",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false
+    },
+    {
       "id": "quantum-lab-tour-1",
       "from": "14:00",
       "to": "14:20",
@@ -290,12 +329,12 @@
     },
     {
       "id": "game-experience",
-      "from": "14:15",
-      "to": "14:30",
-      "title": "遊戲體驗專區",
+      "from": "12:45",
+      "to": "15:45",
+      "title": "合作夥伴專區＋遊戲體驗專區",
       "type": "體驗活動",
       "speaker": "郭姝妤",
-      "place": "多功能會議室（2）",
+      "place": "多功能會議室（3）",
       "abstract": "",
       "note": "",
       "kind": "program",
@@ -307,10 +346,10 @@
       "to": "15:00",
       "title": "量子之旅：學習量子心路歷程",
       "type": "演講",
-      "speaker": "",
+      "speaker": "青年百億分享",
       "place": "關鍵中心演講廳",
       "abstract": "",
-      "note": "青年百億分享",
+      "note": "",
       "kind": "session",
       "hasDetails": true
     },
@@ -354,19 +393,6 @@
       "note": "",
       "kind": "session",
       "hasDetails": false
-    },
-    {
-      "id": "free-chat",
-      "from": "15:00",
-      "to": "15:15",
-      "title": "自由交流",
-      "type": "活動",
-      "speaker": "",
-      "place": "多功能會議室（2）",
-      "abstract": "",
-      "note": "",
-      "kind": "session",
-      "hasDetails": true
     },
     {
       "id": "quantum-lab-tour-3",
@@ -440,6 +466,19 @@
       "group": "nvidia-workshop"
     },
     {
+      "id": "corridor-rest-pm",
+      "from": "15:15",
+      "to": "17:15",
+      "title": "會眾休息區＋海報展",
+      "type": "展示",
+      "speaker": "",
+      "place": "學人會館二樓走廊",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false
+    },
+    {
       "id": "break-1545",
       "from": "15:45",
       "to": "16:00",
@@ -498,7 +537,7 @@
       "title": "閉幕",
       "type": "典禮",
       "speaker": "",
-      "place": "全體",
+      "place": "國際會議廳",
       "abstract": "",
       "note": "全體會眾至兩大演講廳參加閉幕。",
       "kind": "session",
