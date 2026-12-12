@@ -2,11 +2,12 @@
 // lanyard (Android, Web NFC in-page) or rotating identity QR (iPhone / no Web NFC), then record the action.
 import { readToken, request } from './checkin-api';
 
-type Summary = { userId: string; displayName: string; ticketNumber: string; counts: Record<string, number>; lunchReceivedAt?: string; lunchTicket?: boolean; diet?: string };
+type Summary = { userId: string; displayName: string; ticketNumber: string; counts: Record<string, number>; lunchReceivedAt?: string; lunchTicket?: boolean; diet?: string; signup?: string };
 type Action = { action: string; label: string; max: number; ladder: number[] };
 
 const ACTIONS: Record<string, Action[]> = {
   lunch: [{ action: 'receive', label: '可領取', max: 1, ladder: [0] }],
+  'nvidia-workshop': [{ action: 'checkin', label: '登記到場', max: 1, ladder: [0] }],
   'lunch-addon': [{ action: 'purchase', label: '登記加購餐券', max: 1, ladder: [0] }],
   'game-tic-tac-toe': [
     { action: 'first', label: '首次參與', max: 1, ladder: [15] },
@@ -23,6 +24,8 @@ const ERRORS: Record<string, string> = {
   super_only: '只有總管理員可以登記餐券加購。',
   already_has_lunch: '這位已經有餐券了，不需要加購。',
   self_not_allowed: '不能幫自己登錄，請找其他工作人員。',
+  not_signed_up: '這位沒有報名 NVIDIA 工作坊。',
+  not_confirmed: '這位是候補或已標記沒來，不是正取，不能報到。',
   invalid_action: '這個項目不能登錄此動作。',
 };
 
@@ -231,6 +234,18 @@ function renderPerson() {
       addon.addEventListener('click', () => void record(item, addon));
       return addon;
     }
+    if (target === 'nvidia-workshop') {
+      const done = (person!.counts.checkin ?? 0) > 0;
+      const seat = person!.signup;
+      const blocked = !done && seat !== 'confirmed';
+      const checkin = document.createElement('button');
+      checkin.type = 'button';
+      checkin.disabled = done || blocked;
+      checkin.textContent = done ? '已到場' : seat === 'waitlist' ? '候補中，尚未遞補' : seat === 'no_show' ? '已標記沒來' : !seat ? '沒有報名此工作坊' : item.label;
+      if (!done && !blocked) checkin.insertAdjacentHTML('beforeend', '<small>正取・不計分</small>');
+      checkin.addEventListener('click', () => void record(item, checkin));
+      return checkin;
+    }
     const count = target === 'lunch' ? (person!.lunchReceivedAt ? 1 : 0) : person!.counts[item.action] ?? 0;
     const noTicket = target === 'lunch' && person!.lunchTicket === false && !person!.lunchReceivedAt;
     const full = noTicket || (item.max > 0 && count >= item.max);
@@ -260,13 +275,13 @@ async function record(item: Action, button: HTMLButtonElement) {
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({ error: '' }));
       result.textContent = ERRORS[error] ?? '登錄失敗，請重試。';
-      if (error !== 'lunch_already_received' && error !== 'limit_reached' && error !== 'already_has_lunch') button.disabled = false;
+      if (error !== 'lunch_already_received' && error !== 'limit_reached' && error !== 'already_has_lunch' && error !== 'not_confirmed' && error !== 'not_signed_up') button.disabled = false;
       return;
     }
     const body = await response.json();
     person = body.participant;
     renderPerson();
-    result.textContent = target === 'lunch' ? '已發放午餐。' : target === 'lunch-addon' ? '已登記餐券加購，這位現在可以領午餐。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
+    result.textContent = target === 'lunch' ? '已發放午餐。' : target === 'lunch-addon' ? '已登記餐券加購，這位現在可以領午餐。' : target === 'nvidia-workshop' ? '已登記到場。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
   } catch {
     result.textContent = '連線中斷，請重試。';
     button.disabled = false;

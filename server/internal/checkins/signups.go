@@ -361,17 +361,19 @@ func (h *handler) adminSignups(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type person struct {
-		Event    string    `json:"event"`
-		UserID   string    `json:"userId"`
-		Name     string    `json:"name"`
-		Nickname string    `json:"nickname"`
-		Account  string    `json:"account"`
-		Email    string    `json:"email"`
-		Source   string    `json:"source"`
-		Status   string    `json:"status"`
-		At       time.Time `json:"at"`
+		Event     string    `json:"event"`
+		UserID    string    `json:"userId"`
+		Name      string    `json:"name"`
+		Nickname  string    `json:"nickname"`
+		Account   string    `json:"account"`
+		Email     string    `json:"email"`
+		Source    string    `json:"source"`
+		Status    string    `json:"status"`
+		At        time.Time `json:"at"`
+		CheckedIn bool      `json:"checkedIn"`
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT s.event_id, u.id, u.display_name, u.nickname, u.ticket_number, COALESCE(k.email,''), s.source, s.status, s.created_at
+	rows, err := h.db.QueryContext(r.Context(), `SELECT s.event_id, u.id, u.display_name, u.nickname, u.ticket_number, COALESCE(k.email,''), s.source, s.status, s.created_at,
+		EXISTS(SELECT 1 FROM participation_logs l WHERE l.user_id=u.id AND l.target=s.event_id AND l.action='checkin')
 		FROM signups s JOIN users u ON u.id=s.user_id LEFT JOIN kktix_tickets k ON k.user_id=u.id ORDER BY s.created_at`)
 	if err != nil {
 		internal(w)
@@ -381,7 +383,7 @@ func (h *handler) adminSignups(w http.ResponseWriter, r *http.Request) {
 	people := []person{}
 	for rows.Next() {
 		var p person
-		if rows.Scan(&p.Event, &p.UserID, &p.Name, &p.Nickname, &p.Account, &p.Email, &p.Source, &p.Status, &p.At) == nil {
+		if rows.Scan(&p.Event, &p.UserID, &p.Name, &p.Nickname, &p.Account, &p.Email, &p.Source, &p.Status, &p.At, &p.CheckedIn) == nil {
 			people = append(people, p)
 		}
 	}

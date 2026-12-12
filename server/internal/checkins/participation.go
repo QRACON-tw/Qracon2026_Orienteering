@@ -31,6 +31,10 @@ var gameRules = map[string]map[string]participationRule{
 	},
 }
 
+// workshopTarget: on-site check-in for the NVIDIA workshop. It only records attendance (no QXP) and is limited
+// to people holding a confirmed seat, so the no-show list can be built from who did not check in.
+const workshopTarget = "nvidia-workshop"
+
 var questionRule = participationRule{rule: "lecture_question", ladder: []int{15, 10}}
 
 func (p participationRule) points(count int) int {
@@ -51,6 +55,9 @@ func (h *handler) ruleFor(r *http.Request, target, action string) (participation
 	}
 	if target == lunchAddonTarget {
 		return participationRule{ladder: []int{0}, max: 1}, action == "purchase", nil
+	}
+	if target == workshopTarget {
+		return participationRule{ladder: []int{0}, max: 1}, action == "checkin", nil
 	}
 	if actions, ok := gameRules[target]; ok {
 		rule, ok := actions[action]
@@ -100,6 +107,7 @@ type participantSummary struct {
 	LunchAt     *time.Time     `json:"lunchReceivedAt,omitempty"`
 	LunchTicket bool           `json:"lunchTicket"`
 	Diet        string         `json:"diet,omitempty"`
+	Signup      string         `json:"signup,omitempty"` // seat status for the workshop target: confirmed | waitlist | no_show
 }
 
 func (h *handler) summary(r *http.Request, user, target string) (participantSummary, error) {
@@ -113,6 +121,9 @@ func (h *handler) summary(r *http.Request, user, target string) (participantSumm
 	}
 	if lunch.Valid {
 		s.LunchAt = &lunch.Time
+	}
+	if target == workshopTarget {
+		_ = h.db.QueryRowContext(r.Context(), `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, workshopTarget, user).Scan(&s.Signup)
 	}
 	rows, err := h.db.QueryContext(r.Context(), "SELECT action, count(*) FROM participation_logs WHERE user_id=$1 AND target=$2 GROUP BY action", user, target)
 	if err != nil {
@@ -216,6 +227,22 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 	if in.Target == lunchAddonTarget && lunchTicket {
 		failure(w, http.StatusConflict, "already_has_lunch")
 		return
+	}
+	if in.Target == workshopTarget {
+		var status string
+		err := tx.QueryRowContext(ctx, `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, workshopTarget, in.UserID).Scan(&status)
+		if errors.Is(err, sql.ErrNoRows) {
+			failure(w, http.StatusConflict, "not_signed_up")
+			return
+		}
+		if err != nil {
+			internal(w)
+			return
+		}
+		if status != "confirmed" {
+			failure(w, http.StatusConflict, "not_confirmed")
+			return
+		}
 	}
 	var count int
 	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM participation_logs WHERE user_id=$1 AND target=$2 AND action=$3", in.UserID, in.Target, in.Action).Scan(&count); err != nil {

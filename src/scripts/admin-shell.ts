@@ -565,7 +565,7 @@ if (feature && nav && consolePanel) {
   const sStatus = sPanel.querySelector<HTMLElement>('[data-signups-status]')!;
   sPanel.querySelector<HTMLAnchorElement>('[data-signup-link]')!.href = `${base}signup/`;
   type SEvent = { id: string; kind: string; title: string; startsAt?: string; endsAt?: string; place: string; capacity: number; taken: number; waitlistCapacity: number; waitlisted: number; opensAt: string; closesAt?: string; note: string; open: boolean };
-  type SPerson = { event: string; userId: string; name: string; nickname: string; account: string; email: string; source: string; status: string; at: string };
+  type SPerson = { event: string; userId: string; name: string; nickname: string; account: string; email: string; source: string; status: string; at: string; checkedIn?: boolean };
   const hm = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
   const toLocal = (iso?: string) => (iso ? new Date(new Date(iso).getTime() + 8 * 3600_000).toISOString().slice(0, 16) : '');
   const fromLocal = (v: string) => (v ? new Date(`${v}:00+08:00`).toISOString() : null);
@@ -627,7 +627,7 @@ if (feature && nav && consolePanel) {
         body.replaceChildren(...(list.length ? list.map((p, i) => {
           const tr = document.createElement('tr');
           const rank = p.status === 'waitlist' ? ` 第 ${list.filter((q, j) => q.status === 'waitlist' && j <= i).length} 位` : '';
-          for (const v of [p.name, p.nickname || '-', p.email || '-', `${PSTATUS[p.status] ?? p.status}${rank}`, SOURCE[p.source] ?? p.source, hm.format(new Date(p.at))]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+          for (const v of [p.name, p.nickname || '-', p.email || '-', `${PSTATUS[p.status] ?? p.status}${rank}${p.checkedIn ? '・已到' : ''}`, SOURCE[p.source] ?? p.source, hm.format(new Date(p.at))]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
           const td = document.createElement('td');
           if (p.status === 'confirmed') {
             const absent = document.createElement('button');

@@ -35,9 +35,9 @@ func (h *handler) listActivity(w http.ResponseWriter, r *http.Request) {
 			FROM quiz_attempts qa JOIN stations s ON s.id=qa.station_id
 			UNION ALL
 			SELECT CASE WHEN p.target='game-logic-gates' AND p.actor_id=p.user_id THEN 'qgate' ELSE 'participation' END, p.id, p.user_id,
-				CASE WHEN p.target='lunch' THEN '午餐' WHEN p.target='lunch-addon' THEN '餐券加購' WHEN p.target LIKE 'game-%' THEN '遊戲' ELSE '講座提問' END,
+				CASE WHEN p.target='lunch' THEN '午餐' WHEN p.target='lunch-addon' THEN '餐券加購' WHEN p.target='nvidia-workshop' THEN '工作坊報到' WHEN p.target LIKE 'game-%' THEN '遊戲' ELSE '講座提問' END,
 				CASE p.target WHEN 'lunch' THEN '領取午餐' WHEN 'game-tic-tac-toe' THEN '量子圈圈叉叉' WHEN 'game-logic-gates' THEN '量子邏輯閘'
-					WHEN 'game-playground' THEN 'Quantum Cat''s Playground' ELSE COALESCE((SELECT name FROM stations WHERE id=p.target), p.target) END
+					WHEN 'game-playground' THEN 'Quantum Cat''s Playground' WHEN 'nvidia-workshop' THEN 'NVIDIA 工作坊到場' ELSE COALESCE((SELECT name FROM stations WHERE id=p.target), p.target) END
 					|| CASE WHEN p.target='game-logic-gates' AND p.actor_id=p.user_id THEN '・過關'
 						ELSE CASE p.action WHEN 'win' THEN '・戰勝敵人' WHEN 'first' THEN '・首次' WHEN 'complete' THEN '・完成運算' ELSE '' END END,
 				p.created_at,
