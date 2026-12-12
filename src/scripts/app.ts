@@ -1923,7 +1923,9 @@ async function openParticipationFeature(action: string, stationId: string) {
   if (action === 'notes') {
     content.innerHTML = `${backButton}<section class="reflection"><p class="eyebrow">NOTES / 共編筆記</p><h3>${name}</h3><label class="sr-only" for="island-notes">共編筆記內容</label><textarea id="island-notes" rows="14" readonly></textarea><p class="reflection-message" role="status" data-notes-status>載入中…</p></section>`;
     const status = content.querySelector<HTMLElement>('[data-notes-status]')!;
-    stopNotes = startNotes(stationId, token, content.querySelector<HTMLTextAreaElement>('#island-notes')!, (text) => { status.textContent = text; });
+    const notesField = content.querySelector<HTMLTextAreaElement>('#island-notes')!;
+    void import('./notes-view').then(({ enhanceNotes }) => enhanceNotes(notesField));
+    stopNotes = startNotes(stationId, token, notesField, (text) => { status.textContent = text; });
     return;
   }
   content.innerHTML = `${backButton}<section class="reflection"><p class="eyebrow">QUIZ / 問答遊戲</p><h3>${name}</h3><p class="reflection-message" role="status">載入中…</p></section>`;

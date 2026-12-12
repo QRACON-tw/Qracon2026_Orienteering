@@ -1,5 +1,6 @@
 import { base, readToken, request } from './checkin-api';
 import { startNotes } from './notes-sync';
+import { enhanceNotes } from './notes-view';
 
 const prefix = `${base}c/`;
 const path = location.pathname;
@@ -58,7 +59,11 @@ async function run(panel: HTMLElement) {
       // 開幕 (display state start) pairs check-in with notes; 閉幕 (end) pairs it with the quiz.
       const closing = result.displayState === 'end';
       notes.hidden = closing;
-      if (!closing) startNotes(result.stationId, token, notes.querySelector<HTMLTextAreaElement>('[data-notes-body]')!, (text) => { notesStatus.textContent = text; });
+      if (!closing) {
+        const field = notes.querySelector<HTMLTextAreaElement>('[data-notes-body]')!;
+        enhanceNotes(field);
+        startNotes(result.stationId, token, field, (text) => { notesStatus.textContent = text; });
+      }
       if (closing) void openQuiz(token, result.stationId);
     }
     return true;

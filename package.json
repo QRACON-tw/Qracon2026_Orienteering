@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "astro": "7.4.13",
+    "dompurify": "3.5.1",
     "jsqr": "1.4.0",
+    "marked": "18.4.1",
     "qrcode-generator": "^1.4.4",
     "three": "0.187.0",
     "yjs": "13.6.27"
