@@ -22,7 +22,7 @@ export async function handlePosterTap(): Promise<boolean> {
     const session = await request('/api/auth/session', token).catch(() => null);
     if (session?.ok) role = (await session.json()).role;
   }
-  if (role === 'attendee') {
+  if (role === 'attendee' || role === 'worker' || role === 'admin') {
     const result = await collectPoster(serial, token).catch(() => null);
     location.replace(result ? `${base}?poster=${result.posterId}${result.first ? `&gain=${result.points}` : ''}` : `${base}?poster-error=1`);
     return true;

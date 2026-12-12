@@ -36,7 +36,7 @@ func (h *handler) scanPoster(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	tx, user, now, cutoff, ok := h.beginAttendeeTx(w, r)
+	tx, user, now, cutoff, ok := h.beginScoringTx(w, r, "attendee", "worker", "admin")
 	if !ok {
 		return
 	}

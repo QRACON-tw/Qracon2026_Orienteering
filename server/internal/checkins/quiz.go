@@ -178,6 +178,11 @@ func (h *handler) attachResults(ctx context.Context, user, station string, quest
 
 // beginAttendeeTx opens a scoring transaction and checks the caller may earn QXP.
 func (h *handler) beginAttendeeTx(w http.ResponseWriter, r *http.Request) (*sql.Tx, string, time.Time, time.Time, bool) {
+	return h.beginScoringTx(w, r, "attendee")
+}
+
+// beginScoringTx is beginAttendeeTx for features that more roles may take part in (poster collection).
+func (h *handler) beginScoringTx(w http.ResponseWriter, r *http.Request, roles ...string) (*sql.Tx, string, time.Time, time.Time, bool) {
 	ctx := r.Context()
 	user, _ := auth.SessionIdentity(r)
 	tx, err := h.db.BeginTx(ctx, nil)
@@ -198,7 +203,7 @@ func (h *handler) beginAttendeeTx(w http.ResponseWriter, r *http.Request) (*sql.
 		return fail(0, "")
 	}
 	var eligible bool
-	err = tx.QueryRowContext(ctx, "SELECT role='attendee' AND status='active' FROM users WHERE id=$1 FOR UPDATE", user).Scan(&eligible)
+	err = tx.QueryRowContext(ctx, "SELECT role = ANY(string_to_array($2, ',')) AND status='active' FROM users WHERE id=$1 FOR UPDATE", user, strings.Join(roles, ",")).Scan(&eligible)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !eligible) {
 		return fail(http.StatusForbidden, "participant_unavailable")
 	}

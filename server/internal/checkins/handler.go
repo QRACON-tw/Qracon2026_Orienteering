@@ -129,8 +129,10 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("POST /api/games/{game}/report", attendee, h.onlineGameReport)
 	register("GET /api/me/nickname", attendee, h.myNickname)
 	register("POST /api/me/nickname", attendee, h.myNickname)
-	register("POST /api/posters/scan", attendee, h.scanPoster)
-	register("GET /api/me/posters", attendee, h.myPosters)
+	// Staff and admins collect posters too (testing the guide and scoring on the real flow).
+	posterRoles := []string{"attendee", "worker", "admin"}
+	register("POST /api/posters/scan", posterRoles, h.scanPoster)
+	register("GET /api/me/posters", posterRoles, h.myPosters)
 	register("GET /api/admin/poster-tags", []string{"admin"}, h.posterTags)
 	register("POST /api/admin/poster-tags", []string{"admin"}, h.posterTags)
 	register("POST /api/worker/reception/lookup", staff, h.receptionLookup)
