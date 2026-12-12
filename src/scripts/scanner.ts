@@ -20,7 +20,7 @@ if (overlay && entry) {
       const url = new URL(text.trim());
       if (url.origin !== location.origin) return null;
       const prefix = `${base}c/`;
-      if (url.pathname.startsWith(prefix) && url.pathname.length > prefix.length) return url;
+      if (url.pathname.startsWith(prefix) && (url.pathname.length > prefix.length || url.searchParams.has('k'))) return url;
       // Poster QR codes (…/p/?t=SERIAL) are accepted too; the poster page handles the collection and sign-in.
       const poster = `${base}p/`;
       if (url.pathname.startsWith(`${base}b/`)) return url;

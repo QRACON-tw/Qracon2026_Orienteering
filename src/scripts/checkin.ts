@@ -3,7 +3,7 @@ import { startNotes } from './notes-sync';
 
 const prefix = `${base}c/`;
 const path = location.pathname;
-const code = path.startsWith(prefix) ? path.slice(prefix.length).replace(/\/$/, '') : '';
+const code = new URLSearchParams(location.search).get('k') ?? (path.startsWith(prefix) ? path.slice(prefix.length).replace(/\/$/, '') : '');
 const panel = document.querySelector<HTMLElement>('[data-checkin-panel]');
 if (panel && path.startsWith(prefix)) {
   panel.hidden = false;

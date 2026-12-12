@@ -70,7 +70,7 @@ async function loadDisplay() {
     ended = station.displayState === 'end';
     render(station);
     stamp.textContent = ended ? '已結束' : station.status === 'open' ? '簽到開放中' : station.status === 'closed' ? '簽到已截止' : '即將開始';
-    qrBox.innerHTML = station.code ? qrSvg(`${location.origin}${base}c/${station.code}`, `掃描簽到：${station.name}`) : '';
+    qrBox.innerHTML = station.code ? qrSvg(`${location.origin}${base}c/?k=${station.code}`, `掃描簽到：${station.name}`) : '';
     if (!station.code) qrBox.textContent = station.status === 'closed' ? '簽到已截止' : '簽到尚未開放';
     window.setTimeout(loadDisplay, Math.max(500, station.refreshMs + 100));
   } catch {
