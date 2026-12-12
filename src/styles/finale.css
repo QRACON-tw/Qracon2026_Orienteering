@@ -64,3 +64,13 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-qr img{background:#fff;padding:1.2vh;box-sizing:content-box}
 .finale-qr p{color:#fff}
 .finale-qr span{color:#c9c9c9}
+
+/* v6: the cat stands on the QR block; 回饋表單 sits underneath as a label bar */
+.finale-side{gap:0}
+.finale-side .finale-cat{max-height:44vh;position:relative;z-index:2;margin-bottom:-2.2vh}
+.finale-qr{flex-direction:column;align-items:stretch;gap:0;padding:0;background:#000;width:max-content}
+.finale-qr::after{display:none}
+.finale-qr img{width:26vh;height:26vh;margin:1.6vh 1.6vh 0;padding:1vh}
+.finale-qr p{margin:0;padding:1.2vh 1.6vh 1.4vh;text-align:center;font-size:max(1.1rem,1.7vw);display:flex;justify-content:center;align-items:baseline;gap:.9vw;color:#fff}
+.finale-qr span{margin:0;color:#c9c9c9}
+@media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:26vh}.finale-qr img{width:20vh;height:20vh}}
