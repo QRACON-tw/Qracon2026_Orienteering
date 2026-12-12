@@ -12,7 +12,7 @@ for (const part of quantumGuide) for (const [id, title] of part.topics) posterTi
 const li = (text: string, cls = '') => { const el = document.createElement('li'); el.textContent = text; if (cls) el.className = cls; return el; };
 
 async function load() {
-  if (!token) { status.textContent = '請感應你的吊牌開啟年會紀錄。'; return; }
+  if (!token) { status.textContent = '請掃描你的 QR 卡登入，開啟年會紀錄。'; return; }
   const r = await request('/api/me/recap', token).catch(() => null);
   if (!r?.ok) {
     const { error } = await r?.json().catch(() => ({})) ?? {};

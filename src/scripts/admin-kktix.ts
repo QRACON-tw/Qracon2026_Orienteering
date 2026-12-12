@@ -13,7 +13,7 @@ if (feature && panel) {
   panel.querySelector('[data-kktix-upload]')!.addEventListener('click', async () => {
     const chosen = file.files?.[0];
     if (!chosen) { status.textContent = '請先選擇 .xlsx 檔案。'; return; }
-    if (!confirm('新名單會完全取代舊名單：不在這份檔案裡的 KKTIX 參加者會被移除（帳號停用、吊牌失效）。確定匯入？')) return;
+    if (!confirm('新名單會完全取代舊名單：不在這份檔案裡的 KKTIX 參加者會被移除（帳號停用、QR 卡失效）。確定匯入？')) return;
     status.textContent = '匯入中…';
     try {
       const response = await fetch(new URL('/api/admin/kktix/import', apiOrigin()), {

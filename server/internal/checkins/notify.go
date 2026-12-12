@@ -374,49 +374,69 @@ func (h *handler) adminNotify(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusOK, map[string]int{"recipients": len(users)})
 }
 
-// reminderLoop sends the pre-event reminder 30 minutes before a workshop starts: confirmed people are told to
-// arrive on time, people on the waitlist to wait nearby. Each person is reminded once.
+// gatherPoint is where people sign up for an event meet before it starts.
+func gatherPoint(kind, place string) string {
+	switch kind {
+	case "workshop":
+		return "學人會館 2 樓 多功能會議室 2"
+	case "lab":
+		return "關鍵中心外面門口"
+	}
+	if place == "" {
+		return "活動現場"
+	}
+	return place
+}
+
+// reminderLoop reminds people signed up for a workshop or lab tour twice: 1 hour before the start, and 10 minutes
+// before, telling them where to gather. Waitlisted people are told to wait nearby. Each reminder is sent once.
 func (h *handler) reminderLoop() {
 	for {
 		time.Sleep(time.Minute)
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		rows, err := h.db.QueryContext(ctx, `UPDATE signups s SET reminded_at=clock_timestamp() FROM signup_events e
-			WHERE s.event_id=e.id AND e.kind='workshop' AND e.starts_at IS NOT NULL AND s.reminded_at IS NULL AND s.status IN ('confirmed','waitlist')
-				AND clock_timestamp() >= e.starts_at - interval '30 minutes' AND clock_timestamp() < COALESCE(e.ends_at, e.starts_at + interval '1 hour')
-			RETURNING s.user_id, s.status, e.title, e.place, e.starts_at`)
-		if err != nil {
-			slog.Warn("reminder pass failed", "error", err)
-			cancel()
+		h.sendReminders("reminded_at", "e.starts_at - interval '60 minutes'", "e.starts_at - interval '10 minutes'", false)
+		h.sendReminders("reminded10_at", "e.starts_at - interval '10 minutes'", "COALESCE(e.ends_at, e.starts_at + interval '1 hour')", true)
+	}
+}
+
+func (h *handler) sendReminders(column, from, until string, final bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	rows, err := h.db.QueryContext(ctx, `UPDATE signups s SET `+column+`=clock_timestamp() FROM signup_events e
+		WHERE s.event_id=e.id AND e.kind IN ('workshop','lab') AND e.starts_at IS NOT NULL AND s.`+column+` IS NULL AND s.status IN ('confirmed','waitlist')
+			AND clock_timestamp() >= `+from+` AND clock_timestamp() < `+until+`
+		RETURNING s.user_id, s.status, e.kind, e.title, e.place, e.starts_at`)
+	if err != nil {
+		slog.Warn("reminder pass failed", "error", err)
+		return
+	}
+	type due struct {
+		user, status, kind, title, place string
+		starts                           time.Time
+	}
+	var list []due
+	for rows.Next() {
+		var d due
+		if rows.Scan(&d.user, &d.status, &d.kind, &d.title, &d.place, &d.starts) == nil {
+			list = append(list, d)
+		}
+	}
+	rows.Close()
+	for _, d := range list {
+		at := d.starts.In(taipei).Format("15:04")
+		gather := gatherPoint(d.kind, d.place)
+		var title, body, kind string
+		switch {
+		case d.status == "waitlist":
+			title, body, kind = "候補提醒", fmt.Sprintf("「%s」%s 開始，你仍在候補。請到%s附近等候，有缺額會立刻通知你。", d.title, at, gather), "reminder-waitlist"
+		case final:
+			title, body, kind = "10 分鐘後開始，請到集合地點", fmt.Sprintf("「%s」%s 開始，請現在前往%s集合；逾時名額會釋出。", d.title, at, gather), "reminder-10"
+		default:
+			title, body, kind = "1 小時後開始", fmt.Sprintf("「%s」%s 開始，請預留時間，開始前 10 分鐘到%s集合。", d.title, at, gather), "reminder"
+		}
+		if err := addNotification(ctx, h.db, d.user, kind, title, body); err != nil {
+			slog.Warn("reminder not stored", "error", err)
 			continue
 		}
-		type due struct {
-			user, status, title, place string
-			starts                     time.Time
-		}
-		var list []due
-		for rows.Next() {
-			var d due
-			if rows.Scan(&d.user, &d.status, &d.title, &d.place, &d.starts) == nil {
-				list = append(list, d)
-			}
-		}
-		rows.Close()
-		for _, d := range list {
-			at := d.starts.In(taipei).Format("15:04")
-			place := d.place
-			if place == "" {
-				place = "活動現場"
-			}
-			title, body, kind := "工作坊即將開始", fmt.Sprintf("「%s」%s 在%s開始，請準時入場；逾時名額會釋出給候補。", d.title, at, place), "reminder"
-			if d.status == "waitlist" {
-				title, body, kind = "候補提醒", fmt.Sprintf("「%s」%s 開始，你仍在候補。請到%s附近等候，有缺額會立刻通知你。", d.title, at, place), "reminder-waitlist"
-			}
-			if err := addNotification(ctx, h.db, d.user, kind, title, body); err != nil {
-				slog.Warn("reminder not stored", "error", err)
-				continue
-			}
-			go h.sendPush(d.user, title, body, kind)
-		}
-		cancel()
+		go h.sendPush(d.user, title, body, kind)
 	}
 }

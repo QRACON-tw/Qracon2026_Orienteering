@@ -118,7 +118,7 @@ const concepts: ConceptEntry[] = [
   { id: 'session-quantum-biology', session: 'quantum-biology', name: '量子與生命', description: '大自然裡的量子效應，以及如何用參數化量子電路與資料編碼研究蛋白質與大腦。', art: 'quantum-life', disclosure: 'public' },
   { id: 'session-industry-and-study', session: 'industry-and-study', name: '量子產業與升學', description: '量子產業的現況與未來，以及想走進這個領域可以怎麼升學與準備。', art: 'cryptography', disclosure: 'public' },
   { id: 'session-quantum-radar', session: 'quantum-radar', name: '量子雷達', description: '利用量子糾纏與量子照明（訊號光與閒置光）偵測目標，並比較量子雷達與傳統雷達的差異。', art: 'sensing', disclosure: 'public' },
-  { id: 'nfc-collector', name: '會場尋寶者', description: '會場藏著 13 枚碎片，集齊其中任意 11 枚，就能把這一頁圖鑑補上。', howToGet: '蒐集 13 枚不同碎片中的任意 11 枚（11/13）。每張 NFC 探索卡各對應一枚碎片；重複感應同一卡只計一次。卡片名冊、型號與手機讀取方式待現場確認。', progressLabel: '碎片蒐集尚未開放', art: 'nfc-collector', disclosure: 'public' },
+  { id: 'nfc-collector', name: '會場尋寶者', description: '會場藏著 13 枚碎片，集齊其中任意 11 枚，就能把這一頁圖鑑補上。', howToGet: '蒐集 13 枚不同碎片中的任意 11 枚（11/13）。每張探索卡各對應一枚碎片；重複掃描同一卡只計一次。卡片名冊、型號與手機讀取方式待現場確認。', progressLabel: '碎片蒐集尚未開放', art: 'nfc-collector', disclosure: 'public' },
 ];
 const badges: BadgeEntry[] = [
   { id: 'first-steps', name: '初次啟程', description: '完成第一項探索，為這趟量子冒險留下印記。', howToGet: '完成一項已確認的任務。', art: 'spark', disclosure: 'public' },
@@ -129,7 +129,7 @@ const badges: BadgeEntry[] = [
   { id: 'quiz-trail', name: '答題旅人', description: '用每次回答記下自己的探索軌跡。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'quiz-trail', disclosure: 'public', progressLabel: '本期未開放' },
   { id: 'curious-explorer', name: '好奇觀察家', description: '持續參與探索，留意量子世界裡的小線索。', art: 'curious-explorer', disclosure: 'description-only' },
   { id: 'steady-steps', name: '知行並進', description: '讓實際探索和思考彼此相伴，逐步累積旅程成果。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'steady-steps', disclosure: 'public', progressLabel: '本期未開放' },
-  { id: 'nfc-full-set', name: '碎片全收集', description: '找齊全部 13 枚會場碎片，另外解鎖這項全收集成就。', howToGet: '集齊 13/13 枚不同碎片即可另外取得這項成就，不會多算一枚徽章。每張 NFC 探索卡各對應一枚碎片；重複感應同一卡只計一次。功能開放後，系統會記錄各碎片與成就門檻的取得方式及時間。卡片名冊、型號與手機讀取方式待現場確認。', art: 'nfc-completion', disclosure: 'public', kind: 'achievement', progressLabel: '碎片蒐集尚未開放' },
+  { id: 'nfc-full-set', name: '碎片全收集', description: '找齊全部 13 枚會場碎片，另外解鎖這項全收集成就。', howToGet: '集齊 13/13 枚不同碎片即可另外取得這項成就，不會多算一枚徽章。每張探索卡各對應一枚碎片；重複掃描同一卡只計一次。功能開放後，系統會記錄各碎片與成就門檻的取得方式及時間。卡片名冊、型號與手機讀取方式待現場確認。', art: 'nfc-completion', disclosure: 'public', kind: 'achievement', progressLabel: '碎片蒐集尚未開放' },
   { id: 'knowledge-book', name: '知識拾頁者', description: '以多次問答收藏沿途遇見的知識。', howToGet: '本期網站答題未開放，此徽章條件暫不啟用。', art: 'knowledge-book', disclosure: 'public', progressLabel: '本期未開放' },
   { id: 'cat-trail', name: '貓咪的祕密線索', description: '有些線索會在旅程中悄悄留下，等你回頭發現。', art: 'cat-trail', disclosure: 'description-only' },
 ];
@@ -612,7 +612,7 @@ function renderProfilePanel(errorMessage = '', statusMessage = '', pending = fal
     if (!pending && !errorMessage) void requestParticipantProfile(token, requestSequence);
     return;
   }
-  content.innerHTML = `<div class="profile-panel panel-intro"><p class="eyebrow">LOGIN / 登入</p><p>用手機背面碰一下 NFC 吊牌，即可登入。</p>${statusMessage ? `<p class="auth-status" role="status">${esc(statusMessage)}</p>` : ''}</div>`;
+  content.innerHTML = `<div class="profile-panel panel-intro"><p class="eyebrow">LOGIN / 登入</p><p>用手機相機掃描你的 QR 卡，即可登入。</p>${statusMessage ? `<p class="auth-status" role="status">${esc(statusMessage)}</p>` : ''}</div>`;
 }
 
 function isParticipantProfile(value: unknown): value is ParticipantProfile {
@@ -1194,7 +1194,7 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
         const open = guideUnlocked(entry.id);
         const topics = entry.parent ? [] : guideTopics(entry.id);
         const lockedBody = entry.parent
-          ? '<p>找到會場的這張海報，用手機感應海報上的 NFC 即可解鎖。</p>'
+          ? '<p>找到會場的這張海報，掃描海報上的 QR Code 即可解鎖。</p>'
           : `<p>收集本篇章全部 ${topics.length} 張海報即可解鎖（已收集 ${topics.filter((id) => posterScans.has(id)).length}／${topics.length}）。</p>`;
         renderDetail(entry.title, entry.parent ? '海報主題' : '篇章', quantumGuideArt(entry.id, false), open ? quantumGuideBody(entry) : lockedBody, demoCategoryStatus(open ? 'unlocked' : 'locked'));
       }
@@ -1827,7 +1827,7 @@ void (async () => {
   if (params.has('poster-login') && !token) {
     const login = document.querySelector<HTMLElement>('[data-panel="登入"]') ?? opener;
     if (login) show('登入', login);
-    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張海報。感應你的吊牌登入後就會自動收集。</p>');
+    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張海報。登入後就會自動收集。</p>');
     return;
   }
   if (!poster || !opener) return;

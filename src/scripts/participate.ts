@@ -1,5 +1,5 @@
-// Staff "登錄參與": pick a target (lunch, a game, or a talk for questions), read the attendee from their NFC
-// lanyard (Android, Web NFC in-page) or rotating identity QR (iPhone / no Web NFC), then record the action.
+// Staff "登錄參與": pick a target (lunch, a game, or a talk for questions), scan the attendee's rotating
+// identity QR, then record the action.
 import { readToken, request } from './checkin-api';
 
 type Summary = { userId: string; displayName: string; ticketNumber: string; counts: Record<string, number>; lunchReceivedAt?: string; lunchTicket?: boolean };
@@ -16,7 +16,7 @@ const ACTIONS: Record<string, Action[]> = {
 };
 const QUESTION: Action = { action: 'question', label: '登錄提問', max: 0, ladder: [15, 10] };
 const ERRORS: Record<string, string> = {
-  participant_unavailable: '讀不到這位參加者，請重新感應或掃描。',
+  participant_unavailable: '讀不到這位參加者，請重新掃描。',
   limit_reached: '已達登錄上限。',
   lunch_already_received: '已經領取過午餐。',
   no_lunch_ticket: '這位沒有餐券，不能領取午餐。',
@@ -38,17 +38,15 @@ const result = $('[data-result]');
 const claimResult = $('[data-claim-result]');
 
 const token = readToken('qracon.worker.session') || readToken();
-const hasNfc = 'NDEFReader' in window;
-let mode: 'nfc' | 'qr' = hasNfc ? 'nfc' : 'qr';
 let target = '';
 let person: Summary | null = null;
 let stopReading: (() => void) | null = null;
-// A card tapped with the phone's own NFC (badge-tap.ts) arrives as ?scan=<card URL>; it is used once the target
+// A card QR opened by the phone camera (badge-tap.ts) arrives as ?scan=<card URL>; it is used once the target
 // is chosen, so staff only pick what to register.
 let pendingScan = new URLSearchParams(location.search).get('scan') ?? '';
 if (pendingScan) {
   history.replaceState(null, '', location.pathname);
-  status.textContent = '已讀取吊牌，請選擇要登錄的項目。';
+  status.textContent = '已讀取 QR Code，請選擇要登錄的項目。';
 }
 
 function show(step: keyof typeof steps) {
@@ -74,8 +72,6 @@ document.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) =
 }));
 $('[data-change-target]').addEventListener('click', () => { stop(); show('target'); });
 $('[data-next]').addEventListener('click', () => { show('read'); void beginRead(); });
-switchReader.addEventListener('click', () => { stop(); mode = mode === 'nfc' ? 'qr' : 'nfc'; void beginRead(); });
-startReader.addEventListener('click', () => void beginRead(true));
 
 function stop() {
   stopReading?.();
@@ -83,43 +79,13 @@ function stop() {
   video.hidden = true;
 }
 
-async function beginRead(userGesture = false) {
+async function beginRead() {
   stop();
   result.textContent = '';
   if (target !== 'prize') claimResult.textContent = '';
-  switchReader.hidden = !hasNfc;
-  switchReader.textContent = mode === 'nfc' ? '改用 QR Code 掃描' : '改用 NFC 感應';
-  if (mode === 'nfc') await readNfc(userGesture);
-  else await readQr();
-}
-
-async function readNfc(userGesture: boolean) {
-  // Chrome needs a user gesture for the first NDEFReader.scan(); selecting the target counts as one.
+  switchReader.hidden = true;
   startReader.hidden = true;
-  readerHint.textContent = '請將參加者的吊牌靠近手機背面。';
-  try {
-    const Reader = (window as unknown as { NDEFReader: new () => { scan(o?: { signal?: AbortSignal }): Promise<void>; onreading: ((e: { message: { records: { recordType: string; data?: DataView }[] } }) => void) | null; onreadingerror: (() => void) | null } }).NDEFReader;
-    const reader = new Reader();
-    const abort = new AbortController();
-    stopReading = () => abort.abort();
-    await reader.scan({ signal: abort.signal });
-    reader.onreadingerror = () => { readerHint.textContent = '讀取失敗，請再感應一次。'; };
-    reader.onreading = (event) => {
-      for (const record of event.message.records) {
-        if ((record.recordType === 'url' || record.recordType === 'absolute-url' || record.recordType === 'text') && record.data) {
-          const text = new TextDecoder().decode(record.data);
-          stop();
-          void lookup(text);
-          return;
-        }
-      }
-      readerHint.textContent = '這張卡片沒有 QRACON 資料。';
-    };
-  } catch {
-    readerHint.textContent = userGesture ? '無法啟動 NFC，請確認已開啟 NFC 並允許權限。' : '點下方按鈕開始感應。';
-    startReader.textContent = '開始感應';
-    startReader.hidden = false;
-  }
+  await readQr();
 }
 
 async function readQr() {
@@ -186,7 +152,7 @@ async function claimPrize(scan: string) {
     const response = await request('/api/worker/lottery/claim', token, { scan });
     const body = await response.json().catch(() => ({}));
     claimResult.textContent = response.ok ? `✓ ${body.name} 領取「${body.prize}」，已驗證。`
-      : body.error === 'not_winner' ? '✗ 這張吊牌的主人沒有待領的獎品。' : '讀不到這張吊牌，請再感應一次。';
+      : body.error === 'not_winner' ? '✗ 這個 QR Code 的主人沒有待領的獎品。' : '讀不到這個 QR Code，請再掃描一次。';
   } catch {
     claimResult.textContent = '連線中斷，請重試。';
   }
