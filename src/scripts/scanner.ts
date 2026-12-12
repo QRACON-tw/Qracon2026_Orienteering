@@ -1,5 +1,5 @@
 // In-page QR scanner for station check-in codes. Uses the native BarcodeDetector where available and falls
-// back to jsQR (iOS Safari has no BarcodeDetector). Only same-site /c/<code> links are followed.
+// back to jsQR (iOS Safari has no BarcodeDetector). Only same-site /c/<code> (check-in) and /p/ (poster) links are followed.
 type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -18,8 +18,12 @@ if (overlay && entry) {
   const checkinTarget = (text: string) => {
     try {
       const url = new URL(text.trim());
+      if (url.origin !== location.origin) return null;
       const prefix = `${base}c/`;
-      return url.origin === location.origin && url.pathname.startsWith(prefix) && url.pathname.length > prefix.length ? url : null;
+      if (url.pathname.startsWith(prefix) && url.pathname.length > prefix.length) return url;
+      // Poster QR codes (…/p/?t=SERIAL) are accepted too; the poster page handles the collection and sign-in.
+      const poster = `${base}p/`;
+      return url.pathname.startsWith(poster) && /^[0-9A-HJKMNP-TV-Z]{10}$/.test(url.searchParams.get('t') ?? url.pathname.slice(poster.length).replace(/\/$/, '')) ? url : null;
     } catch {
       return null;
     }
@@ -77,7 +81,7 @@ if (overlay && entry) {
       return;
     }
     const decode = await makeDecoder();
-    status.textContent = '請將簽到 QR Code 對準框內';
+    status.textContent = '請將簽到或海報的 QR Code 對準框內';
     let warned = false;
     while (current === session) {
       try {
@@ -89,7 +93,7 @@ if (overlay && entry) {
             location.assign(target.href);
             return;
           }
-          if (!warned) { status.textContent = '這不是 QRACON 簽到 QR Code。'; warned = true; }
+          if (!warned) { status.textContent = '這不是 QRACON 的簽到或海報 QR Code。'; warned = true; }
         }
       } catch { /* a single bad frame is not fatal */ }
       await new Promise((resolve) => setTimeout(resolve, 200));
