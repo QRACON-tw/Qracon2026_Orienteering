@@ -102,6 +102,11 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       .ev .card{padding:28px 40px}
       .ev .big{font-size:48px}
       .ev .mid{font-size:36px;line-height:1.5;margin-top:6px}
+      .tl2{display:grid;grid-template-columns:130px 1fr;gap:28px;align-items:center}
+      .tl2 .pill{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:56px;line-height:1.1}
+      .nt{display:grid;grid-template-columns:76px 1fr;gap:24px;align-items:center;padding:10px 0}
+      .nt .num{width:76px;height:76px;font-size:46px}
+      .nt p{font-size:38px;line-height:1.5;font-weight:700;text-wrap:balance}
       body.is-print .foot .ctl{display:none}
       body.is-print *{animation:none!important}
       @page{size:1920px 1080px;margin:0}
@@ -112,145 +117,119 @@ const ranks = [['Q', '0', '+1'], ['S', '200', '+3'], ['SS', '600', '+5'], ['SSS'
       <section class="slide cover">
         <img class="mark" src={`${base}brand/qracon-wordmark.webp`} alt="2026 QRACON" />
         <p class="kicker">第四屆學生量子電腦年會 / 2026.12.13 SUN</p>
-        <h1>歡迎來到量子冒險</h1>
-        <p class="lead">薛丁格的貓｜量子冒險者。中央研究院南部院區，EntangleTech 前瞻量子教育平台主辦。</p>
+        <h1>歡迎蒞臨 QRACON</h1>
+        <p class="lead">薛丁格的貓｜量子冒險者。中央研究院南部院區。</p>
         <img class="cover-cat" src={cat} alt="" />
       </section>
 
       <section class="slide">
-        <p class="kicker">TODAY / 今天的年會</p>
-        <h2>第四屆，由學生主導</h2>
-        <div class="row cols4 st" style="margin-top:210px;gap:30px">
-          <div class="card rank"><strong>13</strong><span>場主要議程</span></div>
-          <div class="card rank"><strong>11</strong><span>位講者</span></div>
-          <div class="card rank"><strong>4</strong><span>間議程空間</span></div>
-          <div class="card rank accent"><strong>4</strong><span>梯實驗室參訪</span></div>
+        <p class="kicker">ABOUT / 學生量子電腦年會</p>
+        <h2>學生自主籌辦，邁入第四屆</h2>
+        <div class="row cols3 st" style="margin-top:90px;gap:30px">
+          <div class="card center" style="padding:30px 20px"><div><p class="big">學術研究</p><p class="mid" style="font-size:36px">量子科技的交流與融合</p></div></div>
+          <div class="card center" style="padding:30px 20px"><div><p class="big">產業應用</p><p class="mid" style="font-size:36px">與產業界專家互動</p></div></div>
+          <div class="card center accent" style="padding:30px 20px"><div><p class="big">教育推廣</p><p class="mid" style="font-size:36px">提供學生分享知識的平台</p></div></div>
         </div>
-        <p class="lead" style="margin-top:60px">讓量子科技的學術界、產業界與教育端，在同一天交流。</p>
+        <p class="lead" style="margin-top:70px">核心精神：三人行，必有我師。</p>
       </section>
 
       <section class="slide">
-        <p class="kicker">HISTORY / 歷屆</p>
-        <h2>從 2023 走到第四屆</h2>
-        <div class="ev st">
-          <div class="card"><p class="big">2023 首屆</p><p class="mid">08.26　國立臺灣科技大學</p><p class="mid">量子圖靈之初</p></div>
-          <div class="card"><p class="big">2024 第二屆</p><p class="mid">08.04　中研院社會人文館</p><p class="mid">找回初心向前推進</p></div>
-          <div class="card"><p class="big">2025 第三屆</p><p class="mid">08.23　中研院人文社會科學館</p><p class="mid">Planck 100 普朗克百年</p></div>
-          <div class="card accent"><p class="big">2026 第四屆</p><p class="mid">12.13　中研院南部院區</p><p class="mid">薛丁格的貓｜量子冒險者</p></div>
-        </div>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">SCHEDULE / 今日流程</p>
-        <h2>一天的節奏</h2>
-        <div class="steps st" style="gap:22px;margin-top:40px">
-          <div class="tl"><span class="pill">08:00</span><p class="big">報到，場外遊戲規則展示開放</p></div>
-          <div class="tl"><span class="pill">09:00</span><p class="big">開幕、量子冒險啟程</p></div>
-          <div class="tl"><span class="pill">09:30</span><p class="big">上午場：對談、量子退火、超導、高效能運算</p></div>
-          <div class="tl"><span class="pill">12:15</span><p class="big">午餐，12:45 起場外遊戲開放</p></div>
-          <div class="tl"><span class="pill">13:45</span><p class="big">下午場：錯誤更正、雲端量子電腦、量子軟體、產業</p></div>
-          <div class="tl"><span class="pill">16:45</span><p class="big">閉幕（16:30 起移動至閉幕場所）</p></div>
+        <p class="kicker">Q.R.A.C.O.N / 年會的六個字母</p>
+        <h2>QRACON 代表什麼</h2>
+        <div class="steps st" style="gap:12px;margin-top:34px">
+          <div class="tl2"><span class="pill">Q</span><p class="big">Quality：高品質演講</p></div>
+          <div class="tl2"><span class="pill">R</span><p class="big">Recreational：寓教於樂的遊戲</p></div>
+          <div class="tl2"><span class="pill">A</span><p class="big">Advocating：推廣量子比賽</p></div>
+          <div class="tl2"><span class="pill">C</span><p class="big">Competitions：促進教育的交流</p></div>
+          <div class="tl2"><span class="pill">O</span><p class="big">Optimising：透過海報和遊戲促進量子教育</p></div>
+          <div class="tl2"><span class="pill">N</span><p class="big">Narrowing：縮短高中與大學端的隔閡</p></div>
         </div>
       </section>
 
       <section class="slide">
-        <p class="kicker">MORNING / 上午場</p>
-        <h2>09:30 到 12:15</h2>
-        <div class="hd"><span>TIME</span><span>國際會議廳</span><span>關鍵中心演講廳</span></div>
-        <div class="steps st" style="gap:14px;margin-top:0">
-          <div class="tr"><span class="pill">09:30</span><div class="card"><p>開場嘉賓對談：量子計算如何影響我們的未來<small>柯忠廷、黃靜瑜</small></p></div><div></div></div>
-          <div class="tr"><span class="pill">10:10</span><div class="card"><p>從生活問題認識量子退火<small>歐家和</small></p></div><div></div></div>
-          <div class="tr"><span class="pill">11:00</span><div class="card"><p>超導量子電腦的進展與未來展望<small>柯忠廷</small></p></div><div class="card"><p>走進量子計算的世界<small>黃靜瑜</small></p></div></div>
-          <div class="tr"><span class="pill">11:45</span><div class="card"><p>邁向高效能量子運算的挑戰與未來展望<small>李泰岳</small></p></div><div></div></div>
-        </div>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">AFTERNOON / 下午場</p>
-        <h2>13:45 到 16:30</h2>
-        <div class="hd"><span>TIME</span><span>國際會議廳</span><span>關鍵中心演講廳</span></div>
-        <div class="steps st" style="gap:14px;margin-top:0">
-          <div class="tr"><span class="pill">13:45</span><div class="card"><p>量子錯誤更正<small>郭高岳</small></p></div><div class="card"><p>從遊戲認識量子<small>量子計算與通訊的互動學習　郭姝妤</small></p></div></div>
-          <div class="tr"><span class="pill">14:30</span><div class="card"><p>雲端量子電腦介紹<small>Amazon Braket &amp; Azure Quantum　黃亦得</small></p></div><div class="card"><p>量子之旅：學習量子心路歷程<small>講者待公布</small></p></div></div>
-          <div class="tr"><span class="pill">15:15</span><div class="card"><p>量子軟體編譯與電子設計自動化<small>江介宏</small></p></div><div class="card"><p>當量子遇見生命<small>讀懂大腦的量子把戲　陳麒升</small></p></div></div>
-          <div class="tr"><span class="pill">16:00</span><div class="card"><p>量子產業／升學 現況與未來<small>張仁瑀</small></p></div><div class="card"><p>量子雷達簡介<small>黃琮暐</small></p></div></div>
-        </div>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">SPEAKERS / 講者</p>
-        <h2>11 位講者</h2>
-        <div class="row cols4 st" style="margin-top:60px;gap:24px">
-          <div class="card nm"><p>柯忠廷</p></div><div class="card nm"><p>黃靜瑜</p></div><div class="card nm"><p>歐家和</p></div><div class="card nm"><p>李泰岳</p></div>
-          <div class="card nm"><p>郭高岳</p></div><div class="card nm"><p>郭姝妤</p></div><div class="card nm"><p>黃亦得</p></div><div class="card nm"><p>江介宏</p></div>
-          <div class="card nm"><p>陳麒升</p></div><div class="card nm"><p>張仁瑀</p></div><div class="card nm accent"><p>黃琮暐</p></div>
-        </div>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">BEYOND THE TALKS / 場外體驗</p>
-        <h2>遊戲、實驗室、海報</h2>
-        <div class="row cols3 st" style="margin-top:130px;gap:30px">
-          <div class="card" style="padding:28px 32px"><p class="big">量子遊戲</p><p class="mid" style="font-size:34px;margin-top:10px">量子圈圈叉叉</p><p class="mid" style="font-size:34px">量子邏輯閘</p><p class="mid" style="font-size:34px;margin-top:10px">08:00 起規則展示</p><p class="mid" style="font-size:34px">12:45–16:30 開放</p></div>
-          <div class="card" style="padding:28px 32px"><p class="big">實驗室參訪</p><p class="mid" style="font-size:34px;margin-top:10px">QC-Fab &amp; QC-Test</p><p class="mid" style="font-size:34px;margin-top:10px">14:00 起共四梯</p><p class="mid" style="font-size:34px">每梯 20 分鐘</p></div>
-          <div class="card" style="padding:28px 32px"><p class="big">海報與拱門</p><p class="mid" style="font-size:34px;margin-top:10px">海報展示</p><p class="mid" style="font-size:34px;margin-top:10px">2 樓咖啡廳</p><p class="mid" style="font-size:34px">量子冒險 &amp; 穿隧</p></div>
-        </div>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">THE GAME / 大地遊戲</p>
-        <h2>聽議程，累積 QXP，換抽獎券</h2>
-        <div class="row cols4 st" style="margin-top:220px;gap:30px">
-          <div class="card center" style="padding:26px 18px"><div><p class="big">① 聽議程</p><p class="mid">每場都是一座島</p></div></div>
-          <div class="card center" style="padding:26px 18px"><div><p class="big">② 掃 QR</p><p class="mid">簽到、海報得分</p></div></div>
-          <div class="card center" style="padding:26px 18px"><div><p class="big">③ 得 QXP</p><p class="mid">累積就會升級</p></div></div>
-          <div class="card center accent" style="padding:26px 18px"><div><p class="big">④ 抽獎券</p><p class="mid">150 QXP 換一張</p></div></div>
-        </div>
-        <p class="lead" style="margin-top:60px">不用一次全玩，挑你有興趣的場次就好。</p>
-      </section>
-
-      <section class="slide">
-        <p class="kicker">LEVEL UP / 升級與抽獎券</p>
-        <h2>每 150 QXP 換一張抽獎券</h2>
-        <div class="row" style="margin-top:60px;gap:40px">
-          <p class="lead" style="margin-top:0">升級還會額外加送抽獎券。計分到 <strong>12/13 17:00</strong> 截止。</p>
-          <div class="row cols4 st" style="gap:20px">
-            {ranks.map(([r, q, t]) => <div class={`card rank${r === 'SSS' ? ' accent' : ''}`}><strong>{r}</strong><span>累積 {q} QXP</span><span>額外 {t} 張</span></div>)}
+        <p class="kicker">THEME / 今年主題</p>
+        <h2>薛丁格的貓：量子冒險者</h2>
+        <div class="row cols2" style="margin-top:50px;gap:50px;align-items:center">
+          <div>
+            <p class="mid" style="font-size:40px">1935 年，奧地利物理學家薛丁格提出的思想實驗：一隻貓被放在封閉的箱子裡，在觀測之前，貓同時處於「生」與「死」兩種可能的狀態。</p>
+          </div>
+          <div class="row st" style="gap:18px">
+            <div class="card" style="padding:20px 34px"><p class="big">疊加</p><p class="mid" style="font-size:34px">同時處於多種可能</p></div>
+            <div class="card" style="padding:20px 34px"><p class="big">觀測</p><p class="mid" style="font-size:34px">看見，才有結果</p></div>
+            <div class="card accent" style="padding:20px 34px"><p class="big">機率</p><p class="mid" style="font-size:34px">結果由機率決定</p></div>
           </div>
         </div>
       </section>
 
       <section class="slide">
-        <p class="kicker">TAROT / 量子塔羅</p>
-        <h2>七張牌，七種量子態</h2>
-        <div class="row cols4 st" style="margin-top:50px;gap:22px">
-          <div class="card rank"><strong>愚者</strong><span>疊加</span></div><div class="card rank"><strong>戀人</strong><span>糾纏</span></div>
-          <div class="card rank"><strong>隱士</strong><span>測量</span></div><div class="card rank"><strong>命運之輪</strong><span>躍遷</span></div>
-          <div class="card rank"><strong>死神</strong><span>退相干</span></div><div class="card rank"><strong>塔</strong><span>淬火</span></div>
-          <div class="card rank accent"><strong>太陽</strong><span>相干光</span></div>
+        <p class="kicker">THIS YEAR / 觀測視角反轉</p>
+        <h2>你是被貓觀測的量子態</h2>
+        <div class="steps st" style="gap:26px;margin-top:50px">
+          <div class="step"><span class="num">1</span><p class="big">會眾化身為「被」薛丁格的貓觀測的量子態</p></div>
+          <div class="step"><span class="num">2</span><p class="big">經歷一連串量子冒險</p></div>
+          <div class="step"><span class="num">3</span><p class="big">年會尾聲，揭露冒險與觀測結果</p></div>
+          <div class="step"><span class="num">4</span><p class="big">冒險等級，對應最終被貓觀測到的量子態</p></div>
         </div>
-        <p class="lead" style="margin-top:40px;font-size:42px">60 秒抽一張，得到你的量子狀態觀測報告。娛樂用途，不預測任何事。</p>
       </section>
 
       <section class="slide">
-        <p class="kicker">TEAM / 籌備團隊</p>
-        <h2>感謝每一位組員</h2>
-        <div class="row cols4 st" style="margin-top:80px;gap:24px">
-          <div class="card"><p class="big">召組</p><p class="mid" style="font-size:34px">統籌方向與協調</p></div>
-          <div class="card"><p class="big">行銷組</p><p class="mid" style="font-size:34px">社群與報名推廣</p></div>
-          <div class="card"><p class="big">財務組</p><p class="mid" style="font-size:34px">預算與票務帳務</p></div>
-          <div class="card"><p class="big">設計組</p><p class="mid" style="font-size:34px">主視覺與網站</p></div>
-          <div class="card"><p class="big">議程組</p><p class="mid" style="font-size:34px">議程與講者邀請</p></div>
-          <div class="card"><p class="big">攝影組</p><p class="mid" style="font-size:34px">活動記錄</p></div>
-          <div class="card"><p class="big">機動組</p><p class="mid" style="font-size:34px">報到、動線、現場支援</p></div>
-          <div class="card accent center"><div><p class="big">EntangleTech</p><p class="mid" style="font-size:30px">前瞻量子教育平台</p></div></div>
+        <p class="kicker">ORGANIZERS / 主辦與協辦</p>
+        <h2>感謝所有支持量子教育的單位</h2>
+        <div class="card accent st" style="margin-top:44px;padding:22px 36px"><p class="big">主辦：EntangleTech 前瞻量子教育平台</p></div>
+        <div class="row cols2 st" style="margin-top:30px;gap:18px 24px">
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">中央研究院南部院區</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">中央研究院關鍵議題研究中心</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">國家量子資訊科學與工程頂尖研究中心</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">BTQ Technologies Corp</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">量子產業技術推動辦公室</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">亞州大學 AI 量子研究中心</p></div>
+          <div class="card" style="padding:16px 28px"><p class="mid" style="font-size:36px;font-weight:700">臺灣大學 IBM 量子電腦中心</p></div>
         </div>
       </section>
 
       <section class="slide cover">
-        <p class="kicker">LET’S BEGIN / 現在開始</p>
-        <h1>歡迎，量子冒險者</h1>
-        <p class="lead">09:30 開場嘉賓對談，國際會議廳。</p>
+        <p class="kicker">GUESTS / 貴賓</p>
+        <h1>歡迎蒞臨貴賓</h1>
+        <p class="lead">感謝各位貴賓蒞臨 2026 QRACON。</p>
+        <img class="cover-cat" src={cat} alt="" />
+      </section>
+
+      <section class="slide cover">
+        <p class="kicker">OPENING REMARKS / 致詞</p>
+        <h1>總召集人致詞</h1>
+        <p class="lead">第四屆學生量子電腦年會 總召集人　林恩慈</p>
+        <img class="cover-cat" src={cat} alt="" />
+      </section>
+
+      <section class="slide">
+        <p class="kicker">TODAY / 今天可以做什麼</p>
+        <h2>演講之外，還有這些</h2>
+        <div class="ev st" style="margin-top:36px;gap:20px">
+          <div class="card" style="padding:20px 32px"><p class="big" style="font-size:42px">精彩演講與對談</p><p class="mid" style="font-size:32px;margin-top:4px">量子理論、硬體晶片、錯誤更正、雲端平台、軟體編譯、產業升學</p></div>
+          <div class="card" style="padding:20px 32px"><p class="big" style="font-size:42px">2 樓走廊</p><p class="mid" style="font-size:32px;margin-top:4px">量子海報展與桌長分享</p></div>
+          <div class="card" style="padding:20px 32px"><p class="big" style="font-size:42px">多功能會議室 (3)</p><p class="mid" style="font-size:32px;margin-top:4px">合作夥伴專區，歡迎交流</p></div>
+          <div class="card accent" style="padding:20px 32px"><p class="big" style="font-size:42px">下午場外遊戲</p><p class="mid" style="font-size:32px;margin-top:4px">多功能會議室 (1)，歡迎參加</p></div>
+          <div class="card" style="padding:20px 32px;grid-column:1/-1"><p class="big" style="font-size:42px">QC-Fab &amp; QC-Test 量子實驗室參訪</p><p class="mid" style="font-size:32px;margin-top:4px">請到大地遊戲網站報名，先到先得。參訪前 10 分鐘，在關鍵中心演講廳前集合。</p></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">NOTICE / 場內提醒</p>
+        <h2>活動開始前，請注意</h2>
+        <div class="row cols2 st" style="margin-top:44px;gap:20px 60px">
+          <div class="nt"><span class="num">1</span><p>禁止錄音，拍照請關閉閃光燈。</p></div>
+          <div class="nt"><span class="num">2</span><p>請將手機轉至靜音或震動。</p></div>
+          <div class="nt"><span class="num">3</span><p>2 樓走廊有海報展、桌長分享與用餐區。</p></div>
+          <div class="nt"><span class="num">4</span><p>其餘演講廳室內禁止飲食。</p></div>
+          <div class="nt"><span class="num">5</span><p>參與大地遊戲可得抽獎券，閉幕式抽獎。</p></div>
+          <div class="nt"><span class="num">6</span><p>請填寫活動回饋表單，留下寶貴意見。</p></div>
+        </div>
+      </section>
+
+      <section class="slide cover">
+        <p class="kicker">GROUP PHOTO / 大合照</p>
+        <h1>大合照</h1>
+        <p class="lead">請各位貴賓向中間靠攏。</p>
         <img class="cover-cat" src={cat} alt="" />
       </section>
 
