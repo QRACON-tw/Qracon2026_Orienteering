@@ -1194,7 +1194,7 @@ function renderEncyclopedia(acquisitionRecords: Record<string, AcquisitionRecord
         const open = guideUnlocked(entry.id);
         const topics = entry.parent ? [] : guideTopics(entry.id);
         const lockedBody = entry.parent
-          ? '<p>找到會場的這張海報，用手機感應海報上的 NFC 即可解鎖。</p>'
+          ? '<p>找到會場的這張海報，用手機掃描海報上的 QR Code 即可解鎖。</p>'
           : `<p>收集本篇章全部 ${topics.length} 張海報即可解鎖（已收集 ${topics.filter((id) => posterScans.has(id)).length}／${topics.length}）。</p>`;
         renderDetail(entry.title, entry.parent ? '海報主題' : '篇章', quantumGuideArt(entry.id, false), open ? quantumGuideBody(entry) : lockedBody, demoCategoryStatus(open ? 'unlocked' : 'locked'));
       }
@@ -1827,7 +1827,7 @@ void (async () => {
   if (params.has('poster-login') && !token) {
     const login = document.querySelector<HTMLElement>('[data-panel="登入"]') ?? opener;
     if (login) show('登入', login);
-    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張海報。感應你的吊牌登入後就會自動收集。</p>');
+    content.querySelector('.panel-intro h3')?.insertAdjacentHTML('beforebegin', '<p class="auth-status" role="status">已記下這張海報。登入後就會自動收集。</p>');
     return;
   }
   if (!poster || !opener) return;

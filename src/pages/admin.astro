@@ -257,7 +257,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-cards-panel data-admin-section="cards" aria-labelledby="cards-title" hidden>
           <h2 id="cards-title">吊牌卡號</h2>
-          <p>管理已產生的吊牌：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。開新卡與寫卡請用手機的「報到綁卡」；海報標籤請用手機的「海報標籤」。</p>
+          <p>管理已產生的吊牌：重新分配給其他參加者、釋出（解除綁定，可再到報到處綁給別人）或設為失效。開新卡與寫卡請用手機的「報到綁卡」；海報全部使用 QR Code，請到「海報 QR」列印。</p>
           <div class="qr-tools">
             <section class="qr-tool" data-qr-print aria-labelledby="qr-card-title">
               <header class="qr-tool-head">
@@ -284,7 +284,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <section class="qr-tool" data-poster-qr aria-labelledby="qr-poster-title">
               <header class="qr-tool-head">
                 <p class="eyebrow">海報 QR Code</p>
-                <h3 id="qr-poster-title">取代 NFC 標籤</h3>
+                <h3 id="qr-poster-title">海報 QR Code</h3>
               </header>
               <ul class="qr-spec" aria-label="規格">
                 <li><b>86 × 86 mm</b><span>15 張海報各一張</span></li>
@@ -298,7 +298,6 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
               <div class="qr-controls">
                 <button class="admin-action" type="button" data-poster-print>列印 15 張海報 QR</button>
               </div>
-              <p class="qr-tool-foot">已寫好的 NFC 標籤仍然有效，兩種可以並存。</p>
               <p class="admin-feature-status" data-poster-status role="status" aria-live="polite"></p>
             </section>
           </div>
