@@ -67,11 +67,11 @@ func (h *handler) getNotes(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
-	v.CanEdit = signedIn && principal.Role == "attendee" && checked
+	v.CanEdit = signedIn && isParticipantRole(principal.Role) && checked
 	switch {
 	case !signedIn:
 		v.Reason = "login_required"
-	case principal.Role != "attendee":
+	case !isParticipantRole(principal.Role):
 		v.Reason = "attendee_only"
 	case !checked:
 		v.Reason = "checkin_required"
@@ -224,4 +224,9 @@ func (h *handler) getNotesPublic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, http.StatusOK, map[string]bool{"public": public})
+}
+
+// isParticipantRole: staff take part like attendees (2026-12-13).
+func isParticipantRole(role string) bool {
+	return role == "attendee" || role == "worker" || role == "admin"
 }
