@@ -2,6 +2,7 @@ package checkins
 
 import (
 	"net/http"
+	"strconv"
 )
 
 const fragmentPoints = 5
@@ -27,7 +28,7 @@ func (h *handler) scanFragment(w http.ResponseWriter, r *http.Request, fragment 
 	if first && now.Before(cutoff) {
 		points = fragmentPoints
 		if _, err := tx.ExecContext(ctx, `INSERT INTO score_events(id,user_id,rule_id,points,ref_type,ref_id,dedupe_key,created_at,occurred_at)
-			VALUES(gen_random_uuid()::text,$1,'fragment_scan',$2,'fragment',$3,'fragment:'||$1||':'||$3,$4,$4)`, user, points, fragment, now); err != nil {
+			VALUES(gen_random_uuid()::text,$1,'fragment_scan',$2,'fragment',$3,'fragment:'||$1||':'||$3,$4,$4)`, user, points, strconv.Itoa(fragment), now); err != nil {
 			internal(w)
 			return
 		}

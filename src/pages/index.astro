@@ -12,6 +12,8 @@ const regions = [
   { number: '02', name: '解構量子', sub: '原理與運作', islandId: 'realm-2' },
   { number: '03', name: '連結量子', sub: '應用與未來', islandId: 'realm-3' },
 ];
+// Order along the dock's arc from its lower end up (lower first): 說明, 公告, 掃描簽到, 圖鑑 are the four shown when it opens, so 圖鑑 is on top and 掃描簽到 second from the top. Staff entries sit at 50.
+const dockOrder: Record<string, number> = { '說明': 1, '公告': 2, '量子圖鑑': 4, '議程': 60, '任務': 61 };
 const menu = [
   { label: '議程', icon: 'calendar' },
   { label: '任務', icon: 'checklist', member: true },
@@ -58,7 +60,7 @@ const menu = [
     <button class="dock-backdrop" type="button" aria-label="收起探索選單" hidden></button>
     <nav class="dock" aria-label="探索選單">
       <div class="dock-items" id="dock-items" hidden>
-        <button type="button" class="dock-scan" data-scan-entry>
+        <button type="button" class="dock-scan" data-scan-entry data-dock-order="3">
           <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16" /></svg>
           <span>掃描簽到</span>
         </button>
@@ -78,7 +80,7 @@ const menu = [
           <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9" /></svg>
           <span>登出</span>
         </button>
-        {menu.slice().reverse().map(({ label, icon, member }) => <button type="button" data-panel={label} data-requires-login={member ? '' : undefined} hidden={member}>
+        {menu.slice().reverse().map(({ label, icon, member }) => <button type="button" data-panel={label} data-dock-order={dockOrder[label]} data-requires-login={member ? '' : undefined} hidden={member}>
           <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             {icon === 'calendar' && <g><rect x="3.5" y="5" width="17" height="16" rx="1.5" /><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2m4 0h2M8 17h2" /></g>}
             {icon === 'checklist' && <g><rect x="5" y="4" width="15" height="17" rx="1.5" /><path d="M9 4V3h7v1M8 10l1.5 1.5L12 9M14 11h3M8 16l1.5 1.5L12 15M14 17h3" /></g>}
