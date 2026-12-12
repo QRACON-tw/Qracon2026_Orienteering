@@ -1,6 +1,8 @@
 // Desktop admin shell: left navigation + one section at a time. Phones get a trimmed view (display console only).
 import { artQrSvg } from './qr-art';
 import { base, readToken, request } from './checkin-api';
+import { quantumGuide } from '../data/quantum-guide';
+const posterNames = new Map<string, string>(quantumGuide.flatMap((part) => part.topics.map(([id, title]) => [id, title] as [string, string])));
 
 const feature = document.querySelector<HTMLElement>('[data-feature-panel]');
 const nav = document.querySelector<HTMLElement>('[data-admin-nav]');
@@ -229,7 +231,7 @@ if (feature && nav && consolePanel) {
       }
       const tiles = [...serialOf.keys()].sort().map((id) => qrTile('poster', {
         url: new URL(`${base}p/?t=${encodeURIComponent(serialOf.get(id)!)}`, location.origin).href,
-        top: `POSTER ${id}`, bottom: '掃描蒐集 +10 QXP', label: `海報 ${id} QR Code`,
+        top: posterNames.get(id) ?? `POSTER ${id}`, bottom: '掃描蒐集 +10 QXP', label: `海報 ${id} QR Code`,
       }));
       posterStatus.textContent = `已準備 ${tiles.length} 張海報 QR${created ? `（新開 ${created} 張標籤）` : ''}。若沒有跳出列印視窗，請再按一次。`;
       await printTiles(tiles, 'qr-sheet-posters');
