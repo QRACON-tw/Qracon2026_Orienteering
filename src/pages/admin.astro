@@ -261,10 +261,10 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <h2 id="addon-title">加購</h2>
           <p>現場票與餐券加購放在同一處。只有總管理員可以操作。</p>
           <h3>現場票</h3>
+          <p>票種固定為「現場加購票」。</p>
           <form class="addon-form" data-addon-form>
             <label>姓名<input name="name" maxlength="40" required autocomplete="off" /></label>
             <label>暱稱（選填）<input name="nickname" maxlength="20" autocomplete="off" /></label>
-            <label>票種<input name="ticketType" maxlength="60" placeholder="預設：現場加入" /></label>
             <label>Email（選填）<input name="email" type="email" autocomplete="off" /></label>
             <label class="addon-check"><input type="checkbox" name="lunch" /> 同時加購餐券</label>
             <button class="admin-action" type="submit">建立現場票</button>

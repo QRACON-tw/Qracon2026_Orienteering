@@ -15,6 +15,7 @@ if (panel) {
   const search = $<HTMLInputElement>('[data-addon-search]');
   const rows = $('[data-addon-rows]');
   const status = $('[data-addon-status]');
+  const TICKET = '現場加購票';
   const ERRORS: Record<string, string> = {
     invalid_name: '姓名或暱稱格式不對。',
     nickname_taken: '這個暱稱已經有人使用。',
@@ -76,7 +77,7 @@ if (panel) {
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     submit.disabled = true;
     try {
-      const response = await request('/api/admin/attendees', readToken(), { name: data.name, nickname: data.nickname, ticketType: data.ticketType, email: data.email });
+      const response = await request('/api/admin/attendees', readToken(), { name: data.name, nickname: data.nickname, ticketType: TICKET, email: data.email });
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({ error: '' }));
         status.textContent = ERRORS[error] ?? '建立失敗，請再試一次。';
@@ -89,7 +90,7 @@ if (panel) {
         note = lunch?.ok ? '，已登記加購餐券' : '，但餐券登記失敗，請在下方「餐券加購」補登';
       }
       result.textContent = `已建立 ${data.name} 的現場票${note}。請讓對方用這個 QR Code 報到。`;
-      account.textContent = `${created.account}・${data.ticketType || '現場加入'}`;
+      account.textContent = `${created.account}・${TICKET}`;
       qrBox.innerHTML = artQrSvg(created.qr, { label: `${data.name} 的報到 QR Code` });
       form.hidden = true;
       made.hidden = false;
