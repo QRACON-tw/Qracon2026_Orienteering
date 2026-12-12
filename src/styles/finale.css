@@ -48,3 +48,12 @@ html,body{margin:0;height:100%;overflow:hidden}
 .finale-meta small{margin-top:.35em;line-height:1.3}
 .finale-meta dt{line-height:1.3}
 .finale-field{background-size:auto}
+
+/* v4: feedback-form QR under the cat */
+.finale-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;min-height:0}
+.finale-side .finale-cat{max-height:46vh;width:auto;max-width:100%}
+.finale-qr{display:flex;align-items:center;gap:1.6vw;padding:1.6vh 1.6vw;background:#fff;border:3px solid #000;box-shadow:6px 8px 0 rgb(0 0 0/.14)}
+.finale-qr img{display:block;width:21vh;height:21vh}
+.finale-qr p{margin:0;font-size:max(1.1rem,1.7vw);font-weight:900;line-height:1.15}
+.finale-qr span{display:block;margin-top:.5vh;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.22em;font-size:max(.8rem,.95vw);color:#4d4d4d}
+@media (max-aspect-ratio:1/1){.finale-side .finale-cat{max-height:30vh}.finale-qr img{width:16vh;height:16vh}}
