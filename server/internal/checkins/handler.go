@@ -144,8 +144,9 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("POST /api/worker/cards/written", staff, h.cardWritten)
 	register("POST /api/worker/cards/verify", staff, h.cardVerify)
 	register("GET /api/admin/card-stats", []string{"admin"}, h.cardStats)
-	register("POST /api/worker/participation/lookup", staff, h.lookupParticipant)
-	register("POST /api/worker/participation", staff, h.recordParticipation)
+	limitedStaff := []string{"worker", "admin", "limited"}
+	register("POST /api/worker/participation/lookup", limitedStaff, h.lookupParticipant)
+	register("POST /api/worker/participation", limitedStaff, h.recordParticipation)
 	register("GET /api/worker/identity/{code}", staff, h.identityLookup)
 	register("GET /api/me/reflections/export", attendee, h.exportReflections)
 	register("GET /api/me/reflections/export.pdf", attendee, h.exportReflectionsPDF)

@@ -48,6 +48,20 @@ func (p participationRule) points(count int) int {
 // log target from "lunch" (receiving the meal), so buying a voucher never counts as having collected the meal.
 const lunchAddonTarget = "lunch-addon"
 
+// targetAllowed: a limited host (an account with participation_targets) may use only those targets.
+func targetAllowed(r *http.Request, target string) bool {
+	principal, _ := auth.PrincipalFromRequest(r)
+	if len(principal.Targets) == 0 {
+		return true
+	}
+	for _, t := range principal.Targets {
+		if t == target {
+			return true
+		}
+	}
+	return false
+}
+
 // ruleFor resolves a target/action pair: games by id, "lunch", or a station id with action "question".
 func (h *handler) ruleFor(r *http.Request, target, action string) (participationRule, bool, error) {
 	if target == "lunch" {
@@ -150,6 +164,10 @@ func (h *handler) lookupParticipant(w http.ResponseWriter, r *http.Request) {
 	if !decodeLimit(w, r, &in, 2048) {
 		return
 	}
+	if !targetAllowed(r, in.Target) {
+		failure(w, http.StatusForbidden, "target_not_allowed")
+		return
+	}
 	user, ok, err := h.participantFromScan(r, in.Scan)
 	if err != nil {
 		internal(w)
@@ -179,6 +197,10 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 		Action string `json:"action"`
 	}
 	if !decode(w, r, &in) {
+		return
+	}
+	if !targetAllowed(r, in.Target) {
+		failure(w, http.StatusForbidden, "target_not_allowed")
 		return
 	}
 	rule, ok, err := h.ruleFor(r, in.Target, in.Action)

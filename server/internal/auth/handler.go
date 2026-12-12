@@ -106,12 +106,13 @@ func NewLogoutHandler(service *Service) http.Handler {
 }
 
 type sessionResponse struct {
-	Role         string `json:"role"`
-	DemoAttendee bool   `json:"demoAttendee,omitempty"`
-	Crew         bool   `json:"crew,omitempty"`
-	Super        bool   `json:"super,omitempty"`
-	Agenda       bool   `json:"agenda,omitempty"`
-	ReplaceCard  bool   `json:"replaceCard,omitempty"`
+	Role         string   `json:"role"`
+	DemoAttendee bool     `json:"demoAttendee,omitempty"`
+	Crew         bool     `json:"crew,omitempty"`
+	Super        bool     `json:"super,omitempty"`
+	Agenda       bool     `json:"agenda,omitempty"`
+	ReplaceCard  bool     `json:"replaceCard,omitempty"`
+	Targets      []string `json:"targets,omitempty"`
 }
 
 // NewSessionHandler creates GET /api/auth/session. It is intended to be
@@ -143,6 +144,7 @@ func NewSessionHandler(demoAttendeeID string) http.Handler {
 			Super:        principal.Super,
 			Agenda:       principal.Super || principal.Role == "admin" || principal.Agenda,
 			ReplaceCard:  principal.CanReplaceCard(),
+			Targets:      principal.Targets,
 		})
 	})
 }

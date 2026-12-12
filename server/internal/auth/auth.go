@@ -50,10 +50,18 @@ type Principal struct {
 	Super     bool
 	Agenda    bool
 	Logistics bool
+	// Targets: when set, the account is a limited host. It passes only the routes that list "limited" and the
+	// general attendee routes, and may register participation for these targets only.
+	Targets []string
 }
 
 // allows reports whether the principal satisfies one of the allowed roles (crew counts as worker).
 func (p Principal) allows(allowed map[string]struct{}) bool {
+	if len(p.Targets) > 0 {
+		_, limited := allowed["limited"]
+		_, general := allowed["attendee"]
+		return limited || general
+	}
 	if _, ok := allowed["agenda"]; ok && (p.Super || p.Role == "admin" || p.Agenda) {
 		return true
 	}
@@ -220,12 +228,16 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Principal, bo
 	}
 
 	var principal Principal
-	var status string
+	var status, targets string
 	err = s.db.QueryRowContext(ctx, `
-		SELECT id, role, status, cardinality(teams) > 0, is_super, '議程組'=ANY(teams), '機動組'=ANY(teams)
+		SELECT id, role, status, cardinality(teams) > 0, is_super, '議程組'=ANY(teams), '機動組'=ANY(teams),
+			COALESCE(array_to_string(participation_targets, ','), '')
 		FROM users
 		WHERE id = $1`, userID,
-	).Scan(&principal.ID, &principal.Role, &status, &principal.Crew, &principal.Super, &principal.Agenda, &principal.Logistics)
+	).Scan(&principal.ID, &principal.Role, &status, &principal.Crew, &principal.Super, &principal.Agenda, &principal.Logistics, &targets)
+	if targets != "" {
+		principal.Targets = strings.Split(targets, ",")
+	}
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && (status != "active" || !validRole(principal.Role))) {
 		_ = s.revoke(ctx, token)
 		return Principal{}, false, nil

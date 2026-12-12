@@ -61,6 +61,22 @@ function show(step: keyof typeof steps) {
 
 if (!token) status.textContent = '請先在地圖頁以工作人員帳號登入。';
 
+// A limited host (e.g. a professor running one game) sees only the targets assigned to the account.
+void (async () => {
+  if (!token) return;
+  const session = await request('/api/auth/session', token).catch(() => null);
+  const allowed = session?.ok ? ((await session.json()).targets as string[] | undefined) : undefined;
+  if (!allowed?.length) return;
+  document.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) => { if (!allowed.includes(button.dataset.target ?? '')) button.hidden = true; });
+  document.querySelectorAll<HTMLElement>('.participate-targets').forEach((group) => {
+    const empty = [...group.querySelectorAll('button')].every((button) => button.hidden);
+    if (!empty) return;
+    group.hidden = true;
+    const heading = group.previousElementSibling;
+    if (heading?.tagName === 'H2') (heading as HTMLElement).hidden = true;
+  });
+})();
+
 document.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) => button.addEventListener('click', () => {
   target = button.dataset.target!;
   $('[data-target-label]').textContent = button.dataset.label!;

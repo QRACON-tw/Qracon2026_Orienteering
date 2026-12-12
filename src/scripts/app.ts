@@ -405,7 +405,7 @@ function clearSessionToken() {
 }
 
 type SessionRole = 'attendee' | 'worker' | 'admin' | 'unknown';
-let sessionRole: { token: string; role: SessionRole; demoAttendee: boolean; crew?: boolean; super?: boolean; agenda?: boolean } | null = null;
+let sessionRole: { token: string; role: SessionRole; demoAttendee: boolean; crew?: boolean; super?: boolean; agenda?: boolean; targets?: string[] } | null = null;
 let sessionRoleInFlight: { token: string; promise: Promise<SessionRole | null> } | null = null;
 const WORKER_SESSION_TOKEN_KEY = 'qracon.worker.session';
 
@@ -430,7 +430,10 @@ function syncMenuAuth(signedIn: boolean) {
 
 function syncStaffEntries() {
   const role = currentStaffRole();
+  // A limited host (one game only) sees just 登錄參與 and 登出.
+  const limited = Boolean(sessionRole?.targets?.length);
   document.querySelectorAll<HTMLButtonElement>('[data-staff-entry]').forEach((entry) => {
+    if (limited) { entry.hidden = !['worker', 'logout'].includes(entry.dataset.staffEntry ?? ''); return; }
     if (entry.hasAttribute('data-super-only')) { entry.hidden = !isSuperAdmin(); return; }
     entry.hidden = !(role === 'admin' || (role === 'worker' && entry.dataset.staffEntry !== 'admin' && !entry.hasAttribute('data-admin-only')));
   });
@@ -448,6 +451,7 @@ function refreshSessionRole(token: string): Promise<SessionRole | null> {
     let crew = false;
     let superAdmin = false;
     let agenda = false;
+    let targets: string[] = [];
     if (endpoint) {
       try {
         const response = await fetch(endpoint, {
@@ -461,12 +465,13 @@ function refreshSessionRole(token: string): Promise<SessionRole | null> {
         if (response.ok) {
           let payload: unknown;
           try { payload = await response.json(); } catch { payload = null; }
-          const session = payload && typeof payload === 'object' ? payload as { role?: unknown; demoAttendee?: unknown; crew?: unknown; super?: unknown; agenda?: unknown } : null;
+          const session = payload && typeof payload === 'object' ? payload as { role?: unknown; demoAttendee?: unknown; crew?: unknown; super?: unknown; agenda?: unknown; targets?: unknown } : null;
           const value = session?.role;
           demoAttendee = session?.demoAttendee === true;
           crew = session?.crew === true;
           superAdmin = session?.super === true;
           agenda = session?.agenda === true;
+          targets = Array.isArray(session?.targets) ? (session!.targets as unknown[]).filter((t): t is string => typeof t === 'string') : [];
           if (value === 'attendee' || value === 'worker' || value === 'admin') role = value;
         }
       } catch {
@@ -474,7 +479,7 @@ function refreshSessionRole(token: string): Promise<SessionRole | null> {
       }
     }
     if (readSessionToken() !== token) return null;
-    sessionRole = { token, role, demoAttendee, crew, super: superAdmin, agenda };
+    sessionRole = { token, role, demoAttendee, crew, super: superAdmin, agenda, targets };
     try {
       if (role === 'worker' || role === 'admin' || crew) localStorage.setItem('qracon.staff.session', token);
       else if (role === 'attendee') localStorage.removeItem('qracon.staff.session');
