@@ -23,6 +23,7 @@ if (overlay && entry) {
       if (url.pathname.startsWith(prefix) && url.pathname.length > prefix.length) return url;
       // Poster QR codes (…/p/?t=SERIAL) are accepted too; the poster page handles the collection and sign-in.
       const poster = `${base}p/`;
+      if (url.pathname.startsWith(`${base}b/`)) return url;
       return url.pathname.startsWith(poster) && /^[0-9A-HJKMNP-TV-Z]{10}$/.test(url.searchParams.get('t') ?? url.pathname.slice(poster.length).replace(/\/$/, '')) ? url : null;
     } catch {
       return null;
@@ -86,7 +87,12 @@ if (overlay && entry) {
     while (current === session) {
       try {
         for (const text of await decode(video)) {
-          const target = checkinTarget(text);
+          let target = checkinTarget(text);
+          // A lanyard link is followed only when it is really a venue fragment, never to switch to someone's card.
+          if (target && target.pathname.startsWith(`${base}b/`)) {
+            const { isFragmentSerial } = await import('./poster-tap');
+            if (!(await isFragmentSerial(target.searchParams.get('c') ?? ''))) target = null;
+          }
           if (target) {
             status.textContent = '已讀取，前往簽到…';
             stop();

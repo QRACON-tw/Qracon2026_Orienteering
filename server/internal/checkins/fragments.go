@@ -61,3 +61,11 @@ func (h *handler) scanFragment(w http.ResponseWriter, r *http.Request, fragment 
 	}
 	respond(w, http.StatusOK, map[string]any{"fragmentId": fragment, "first": first, "points": points, "count": count, "awards": awards})
 }
+
+// fragmentCheck tells the app whether a scanned serial is a venue fragment (public; serials are unguessable).
+func (h *handler) fragmentCheck(w http.ResponseWriter, r *http.Request) {
+	serial := r.URL.Query().Get("serial")
+	var id int
+	err := h.db.QueryRowContext(r.Context(), "SELECT fragment_id FROM fragment_tags WHERE serial=$1 AND status='active'", serial).Scan(&id)
+	respond(w, http.StatusOK, map[string]bool{"fragment": err == nil})
+}

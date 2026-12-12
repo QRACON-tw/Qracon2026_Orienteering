@@ -19,10 +19,25 @@ export function posterResultUrl(result: { posterId?: string; fragmentId?: number
   return `${base}?poster=${result.posterId}${result.first ? `&gain=${result.points}` : ''}`;
 }
 
+// Venue fragment QR codes are printed as card links (…/b/?c=SERIAL); ask the server whether a serial is one.
+export async function isFragmentSerial(serial: string) {
+  if (!SERIAL.test(serial)) return false;
+  const response = await request(`/api/fragments/check?serial=${serial}`).catch(() => null);
+  return Boolean(response?.ok && (await response.json()).fragment);
+}
+
 export async function handlePosterTap(): Promise<boolean> {
   const prefix = `${base}p/`;
-  if (!location.pathname.startsWith(prefix)) return false;
-  const serial = new URLSearchParams(location.search).get('t') ?? location.pathname.slice(prefix.length).replace(/\/$/, '');
+  const cardPrefix = `${base}b/`;
+  let serial = '';
+  if (location.pathname.startsWith(prefix)) {
+    serial = new URLSearchParams(location.search).get('t') ?? location.pathname.slice(prefix.length).replace(/\/$/, '');
+  } else if (location.pathname.startsWith(cardPrefix)) {
+    serial = new URLSearchParams(location.search).get('c') ?? location.pathname.slice(cardPrefix.length).replace(/\/$/, '');
+    if (!(await isFragmentSerial(serial))) return false;
+  } else {
+    return false;
+  }
   if (!SERIAL.test(serial)) return false;
   const token = readToken();
   let role = '';
