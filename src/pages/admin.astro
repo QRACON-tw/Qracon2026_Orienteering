@@ -266,7 +266,11 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <label>姓名<input name="name" maxlength="40" required autocomplete="off" /></label>
             <label>暱稱（選填）<input name="nickname" maxlength="20" autocomplete="off" /></label>
             <label>Email（選填）<input name="email" type="email" autocomplete="off" /></label>
-            <label class="addon-check"><input type="checkbox" name="lunch" /> 同時加購餐券</label>
+            <fieldset class="addon-diet"><legend>餐點（加購餐券必選）</legend>
+              <label><input type="radio" name="diet" value="" checked /> 不加購餐券</label>
+              <label><input type="radio" name="diet" value="meat" /> 葷食</label>
+              <label><input type="radio" name="diet" value="veg" /> 素食</label>
+            </fieldset>
             <button class="admin-action" type="submit">建立現場票</button>
           </form>
           <div class="addon-made" data-addon-made hidden>
@@ -279,7 +283,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <p>搜尋已在名單中的參加者，登記他加購一張餐券。已經有餐券的人不能重複加購。</p>
           <input class="roster-search" type="search" placeholder="搜尋姓名、暱稱、票號或票種" data-addon-search aria-label="搜尋參加者" />
           <table class="console-table">
-            <thead><tr><th>姓名</th><th>票種</th><th>餐券</th><th></th></tr></thead>
+            <thead><tr><th>姓名</th><th>票種</th><th>餐券</th><th>葷素</th><th></th></tr></thead>
             <tbody data-addon-rows></tbody>
           </table>
           <p class="admin-feature-status" data-addon-status role="status" aria-live="polite"></p>

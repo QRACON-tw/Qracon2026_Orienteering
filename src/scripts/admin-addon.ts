@@ -27,7 +27,12 @@ if (panel) {
   type Person = { userId: string; name: string; nickname: string; account: string; ticketType: string; lunchTicket: boolean };
   let people: Person[] = [];
 
-  const buy = async (userId: string) => request('/api/worker/participation', readToken(), { userId, target: 'lunch-addon', action: 'purchase' });
+  // The lunch box choice (meat / veg) is recorded together with the voucher so the kitchen count stays right.
+  const buy = async (userId: string, diet: string) => {
+    const set = await request('/api/worker/reception/diet', readToken(), { userId, diet });
+    if (!set.ok) return set;
+    return request('/api/worker/participation', readToken(), { userId, target: 'lunch-addon', action: 'purchase' });
+  };
 
   async function load() {
     try {
@@ -45,6 +50,13 @@ if (panel) {
       const tr = document.createElement('tr');
       const cells = [p.nickname && p.nickname !== p.name ? `${p.name}（${p.nickname}）` : p.name, p.ticketType || '—', p.lunchTicket ? '有' : '無'];
       cells.forEach((text) => { const td = document.createElement('td'); td.textContent = text; tr.append(td); });
+      const dietCell = document.createElement('td');
+      const pick = document.createElement('select');
+      pick.setAttribute('aria-label', `${p.name} 的葷素`);
+      pick.disabled = p.lunchTicket;
+      for (const [value, label] of [['', '選擇葷素'], ['meat', '葷食'], ['veg', '素食']]) pick.append(new Option(label, value));
+      dietCell.append(pick);
+      tr.append(dietCell);
       const td = document.createElement('td');
       const button = document.createElement('button');
       button.type = 'button';
@@ -52,8 +64,9 @@ if (panel) {
       button.textContent = '登記加購餐券';
       button.disabled = p.lunchTicket;
       button.addEventListener('click', async () => {
+        if (!pick.value) { status.textContent = `請先選擇 ${p.name} 的葷素，再登記加購。`; pick.focus(); return; }
         button.disabled = true;
-        const response = await buy(p.userId).catch(() => null);
+        const response = await buy(p.userId, pick.value).catch(() => null);
         if (response?.ok) { p.lunchTicket = true; status.textContent = `已登記 ${p.name} 加購餐券。`; render(); return; }
         const { error } = (await response?.json().catch(() => ({ error: '' }))) ?? { error: '' };
         status.textContent = ERRORS[error] ?? '登記失敗，請再試一次。';
@@ -85,9 +98,9 @@ if (panel) {
       }
       const created = await response.json() as { userId: string; account: string; qr: string };
       let note = '';
-      if (data.lunch === 'on') {
-        const lunch = await buy(created.userId).catch(() => null);
-        note = lunch?.ok ? '，已登記加購餐券' : '，但餐券登記失敗，請在下方「餐券加購」補登';
+      if (data.diet === 'meat' || data.diet === 'veg') {
+        const lunch = await buy(created.userId, data.diet).catch(() => null);
+        note = lunch?.ok ? `，已登記加購餐券（${data.diet === 'veg' ? '素食' : '葷食'}）` : '，但餐券登記失敗，請在下方「餐券加購」補登';
       }
       result.textContent = `已建立 ${data.name} 的現場票${note}。請讓對方用這個 QR Code 報到。`;
       account.textContent = `${created.account}・${TICKET}`;
