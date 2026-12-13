@@ -239,7 +239,7 @@ function renderPerson() {
   if (!person) return;
   $('[data-person-name]').textContent = person.displayName || '（未設定姓名）';
   $('[data-person-ticket]').textContent = person.ticketNumber;
-  const list = ACTIONS[target] ?? [target.startsWith('checkin:') ? MANUAL_CHECKIN : QUESTION];
+  const list = ACTIONS[target] ?? (target.startsWith('lab:') ? ACTIONS['nvidia-workshop'] : [target.startsWith('checkin:') ? MANUAL_CHECKIN : QUESTION]);
   actionsBox.replaceChildren(...list.map((item) => {
     if (target === 'lunch-addon') {
       const bought = (person!.counts.purchase ?? 0) > 0;
@@ -252,14 +252,14 @@ function renderPerson() {
       addon.addEventListener('click', () => void record(item, addon));
       return addon;
     }
-    if (target === 'nvidia-workshop') {
+    if ((target === 'nvidia-workshop' || target.startsWith('lab:'))) {
       const done = (person!.counts.checkin ?? 0) > 0;
       const seat = person!.signup;
       const blocked = !done && seat !== 'confirmed';
       const checkin = document.createElement('button');
       checkin.type = 'button';
       checkin.disabled = done || blocked;
-      checkin.textContent = done ? '已到場' : seat === 'waitlist' ? '候補中，尚未遞補' : seat === 'no_show' ? '已標記沒來' : !seat ? '沒有報名此工作坊' : item.label;
+      checkin.textContent = done ? '已到場' : seat === 'waitlist' ? '候補中，尚未遞補' : seat === 'no_show' ? '已標記沒來' : !seat ? '沒有報名這一梯' : item.label;
       if (!done && !blocked) checkin.insertAdjacentHTML('beforeend', '<small>正取・不計分</small>');
       checkin.addEventListener('click', () => void record(item, checkin));
       return checkin;
@@ -299,7 +299,7 @@ async function record(item: Action, button: HTMLButtonElement) {
     const body = await response.json();
     person = body.participant;
     renderPerson();
-    result.textContent = target === 'lunch' ? '已發放午餐。' : target === 'lunch-addon' ? '已登記餐券加購，這位現在可以領午餐。' : target === 'nvidia-workshop' ? '已登記到場。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
+    result.textContent = target === 'lunch' ? '已發放午餐。' : target === 'lunch-addon' ? '已登記餐券加購，這位現在可以領午餐。' : (target === 'nvidia-workshop' || target.startsWith('lab:')) ? '已登記到場。' : `已登錄「${item.label}」${body.points ? `，+${body.points} QXP` : ''}。`;
   } catch {
     result.textContent = '連線中斷，請重試。';
     button.disabled = false;

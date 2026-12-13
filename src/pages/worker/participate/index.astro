@@ -35,6 +35,11 @@ const sessions = [...agenda.entries, ...testAgendaEntries].filter((entry) => ['�
           <button type="button" data-target="game-tic-tac-toe" data-label="量子圈圈叉叉">量子圈圈叉叉</button>
           <button type="button" data-target="game-playground" data-label="Quantum Cat's Playground">Quantum Cat's Playground</button>
         </div>
+        <h2>實驗室參訪報到</h2>
+        <p class="participate-hint">感應會眾吊牌或 QR，只有該梯次的正取名單可以報到（只記錄到場，不計分）。</p>
+        <div class="participate-targets">
+          {[['1','14:00'],['5','14:00'],['2','14:30'],['6','14:30'],['3','15:00'],['7','15:00・學員包場'],['4','15:30'],['8','15:30・學員包場']].map(([n, t]) => <button type="button" data-target={`lab:quantum-lab-tour-${n}`} data-label={`實驗室參訪 ${n} 報到`}><small>{t}</small>實驗室參訪 {n}</button>)}
+        </div>
         <h2>議程補簽到</h2>
         <p class="participate-hint">來不及掃到現場 QR Code 的會眾，由工作人員感應吊牌幫他簽到該場議程（同樣加 5 QXP；已簽到過的會提示）。</p>
         <div class="participate-targets">
