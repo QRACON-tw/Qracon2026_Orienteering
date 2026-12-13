@@ -1,4 +1,4 @@
-import { base, readToken, request } from './checkin-api';
+import { base, readToken, request, saveSession } from './checkin-api';
 
 const prefix = `${base}c/`;
 const path = location.pathname;
@@ -241,7 +241,7 @@ async function run(panel: HTMLElement) {
       }
       if (!response.ok) throw new Error('login');
       const { token } = await response.json();
-      sessionStorage.setItem('qracon.session', token);
+      saveSession(token);
       form.hidden = true;
       if (!await complete(token)) throw new Error('session');
     } catch {

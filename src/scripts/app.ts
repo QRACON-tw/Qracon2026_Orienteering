@@ -8,7 +8,7 @@ import { mountReflection, reflectionFormHtml } from './reflection-editor';
 import { qrSvg } from './qr-svg';
 import { startNotes } from './notes-sync';
 import sessionKeywordData from '../data/session-keywords.json';
-import { request as apiRequest } from './checkin-api';
+import { ATTENDEE_SESSION_KEY, readSavedSession, request as apiRequest } from './checkin-api';
 import { initNotifications, mountNotificationBox } from './notify';
 import { autoStartTour, startTour } from './tour';
 import { showAchievement } from './achievement';
@@ -327,17 +327,19 @@ function stopTaskView() {
 }
 
 function readSessionToken() {
-  if (sessionStorageUnavailable) return '';
+  if (sessionStorageUnavailable) return readSavedSession();
   try {
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY)?.trim() ?? '';
     if (token) return token;
     // A staff device keeps its 5-day session across tabs (each NFC tap opens a new tab).
     const staff = localStorage.getItem('qracon.staff.session')?.trim() ?? '';
-    if (staff) sessionStorage.setItem(SESSION_TOKEN_KEY, staff);
-    return staff;
+    const restored = staff || readSavedSession();
+    if (restored) sessionStorage.setItem(SESSION_TOKEN_KEY, restored);
+    return restored;
   } catch {
+    // sessionStorage can be blocked while localStorage still works: keep the saved sign-in usable.
     sessionStorageUnavailable = true;
-    return '';
+    return readSavedSession();
   }
 }
 
@@ -407,7 +409,7 @@ function demoCategoryStatus(state: 'unlocked' | 'locked' | null) {
 function clearSessionToken() {
   try {
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
-    try { localStorage.removeItem('qracon.staff.session'); } catch { /* ignore */ }
+    try { localStorage.removeItem('qracon.staff.session'); localStorage.removeItem(ATTENDEE_SESSION_KEY); } catch { /* ignore */ }
     setCheckins(null);
     sessionStorageUnavailable = false;
     return true;

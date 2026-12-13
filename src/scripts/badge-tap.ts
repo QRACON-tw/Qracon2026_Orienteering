@@ -2,7 +2,7 @@
 // - nobody signed in, or an attendee signed in → sign in as the card's owner and go to the map;
 // - staff signed in → keep the staff session and show a notice (2026-12-07: registering only inside 登錄參與).
 // If the card cannot sign anyone in (not an attendee card), fall back to the public badge page.
-import { STAFF_SESSION_KEY, base, isStaffDevice, readToken, request } from './checkin-api';
+import { STAFF_SESSION_KEY, base, clearSession, isStaffDevice, readToken, request, saveSession } from './checkin-api';
 
 const TOKEN_PATTERN = /^[0-9A-HJKMNP-TV-Z]{10}$/;
 
@@ -21,7 +21,7 @@ export async function handleBadgeTap(): Promise<boolean> {
       if (login.ok) {
         const { token } = await login.json();
         try { localStorage.removeItem(STAFF_SESSION_KEY); } catch { /* ignore */ }
-        sessionStorage.setItem('qracon.session', token);
+        saveSession(token);
         location.replace(`${base}recap/`);
         return true;
       }
@@ -55,7 +55,8 @@ export async function handleBadgeTap(): Promise<boolean> {
     }
     // A staff phone whose session expired must never silently become the card owner.
     if (isStaffDevice()) {
-      try { localStorage.removeItem(STAFF_SESSION_KEY); sessionStorage.removeItem('qracon.session'); } catch { /* ignore */ }
+      try { localStorage.removeItem(STAFF_SESSION_KEY); } catch { /* ignore */ }
+      clearSession();
       // Expired after 5 days: the holder's own staff card goes back to the password page.
       const own = await request('/api/auth/staff-card', '', { card: badge, probe: true }).catch(() => null);
       if (own?.ok) { location.replace(`${base}admin/?card=${badge}`); return true; }
@@ -68,7 +69,7 @@ export async function handleBadgeTap(): Promise<boolean> {
     if (response.status === 409) { location.replace(`${base}admin/?card=${badge}`); return true; }
     if (!response.ok) return false;
     const { token } = await response.json();
-    sessionStorage.setItem('qracon.session', token);
+    saveSession(token);
     location.replace(base);
     return true;
   } catch {

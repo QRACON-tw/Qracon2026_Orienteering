@@ -2,6 +2,7 @@
 // 只以 textContent 輸出 API 值；不顯示 token、user ID 或快照版本。
 
 import { levelStamp } from './level-stamp';
+import { ATTENDEE_SESSION_KEY, readSavedSession } from './checkin-api';
 
 const SESSION_TOKEN_KEY = 'qracon.session';
 const CONFIGURED_API_BASE = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
@@ -112,9 +113,9 @@ function apiOrigin(): string | null {
 
 function readSession(): string {
   try {
-    return sessionStorage.getItem(SESSION_TOKEN_KEY)?.trim() ?? '';
+    return sessionStorage.getItem(SESSION_TOKEN_KEY)?.trim() || readSavedSession();
   } catch {
-    return '';
+    return readSavedSession();
   }
 }
 
@@ -122,7 +123,7 @@ function readSession(): string {
 function clearSessionIfUnchanged(token: string): void {
   try {
     const current = sessionStorage.getItem(SESSION_TOKEN_KEY)?.trim() ?? '';
-    if (current && current === token) sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    if (current && current === token) { sessionStorage.removeItem(SESSION_TOKEN_KEY); localStorage.removeItem(ATTENDEE_SESSION_KEY); }
   } catch {
     // storage 不可用時無需處理
   }
