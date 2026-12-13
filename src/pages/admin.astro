@@ -280,10 +280,10 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <button class="admin-secondary" type="button" data-addon-again>再建立一張</button>
           </div>
           <h3>餐券加購</h3>
-          <p>搜尋已在名單中的參加者，登記他加購一張餐券。已經有餐券的人不能重複加購。</p>
+          <p>搜尋已在名單中的參加者，直接按「葷食加購」或「素食加購」就會登記並記下葷素。已經有餐券的人不能重複加購。</p>
           <input class="roster-search" type="search" placeholder="搜尋姓名、暱稱、票號或票種" data-addon-search aria-label="搜尋參加者" />
           <table class="console-table">
-            <thead><tr><th>姓名</th><th>票種</th><th>餐券</th><th>葷素</th><th></th></tr></thead>
+            <thead><tr><th>姓名</th><th>票種</th><th>餐券</th><th>點選即加購</th></tr></thead>
             <tbody data-addon-rows></tbody>
           </table>
           <p class="admin-feature-status" data-addon-status role="status" aria-live="polite"></p>

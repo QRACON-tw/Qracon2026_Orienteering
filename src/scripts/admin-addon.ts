@@ -50,29 +50,24 @@ if (panel) {
       const tr = document.createElement('tr');
       const cells = [p.nickname && p.nickname !== p.name ? `${p.name}（${p.nickname}）` : p.name, p.ticketType || '—', p.lunchTicket ? '有' : '無'];
       cells.forEach((text) => { const td = document.createElement('td'); td.textContent = text; tr.append(td); });
-      const dietCell = document.createElement('td');
-      const pick = document.createElement('select');
-      pick.setAttribute('aria-label', `${p.name} 的葷素`);
-      pick.disabled = p.lunchTicket;
-      for (const [value, label] of [['', '選擇葷素'], ['meat', '葷食'], ['veg', '素食']]) pick.append(new Option(label, value));
-      dietCell.append(pick);
-      tr.append(dietCell);
       const td = document.createElement('td');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'admin-action';
-      button.textContent = '登記加購餐券';
-      button.disabled = p.lunchTicket;
-      button.addEventListener('click', async () => {
-        if (!pick.value) { status.textContent = `請先選擇 ${p.name} 的葷素，再登記加購。`; pick.focus(); return; }
-        button.disabled = true;
-        const response = await buy(p.userId, pick.value).catch(() => null);
-        if (response?.ok) { p.lunchTicket = true; status.textContent = `已登記 ${p.name} 加購餐券。`; render(); return; }
-        const { error } = (await response?.json().catch(() => ({ error: '' }))) ?? { error: '' };
-        status.textContent = ERRORS[error] ?? '登記失敗，請再試一次。';
-        button.disabled = false;
-      });
-      td.append(button);
+      td.className = 'addon-buy';
+      for (const [diet, label] of [['meat', '葷食加購'], ['veg', '素食加購']] as const) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-action';
+        button.textContent = label;
+        button.disabled = p.lunchTicket;
+        button.addEventListener('click', async () => {
+          td.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          const response = await buy(p.userId, diet).catch(() => null);
+          if (response?.ok) { p.lunchTicket = true; status.textContent = `已登記 ${p.name} 加購餐券（${diet === 'veg' ? '素食' : '葷食'}）。`; render(); return; }
+          const { error } = (await response?.json().catch(() => ({ error: '' }))) ?? { error: '' };
+          status.textContent = ERRORS[error] ?? '登記失敗，請再試一次。';
+          td.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+        });
+        td.append(button, ' ');
+      }
       tr.append(td);
       return tr;
     }));
