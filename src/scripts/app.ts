@@ -297,7 +297,12 @@ function mapIslandButton(island: MapIsland) {
 const visibleMapIslands = mapIslands.filter((island) => !island.registrationGroup || island.id === 'lab' || isRegisteredFor(island.registrationGroup));
 let agendaReturnId: string | null = null;
 let mapIslandReturn: MapIsland | null = null;
+// The agenda entry whose detail is open in the 議程 panel, so the feature pages (問答／共編／心得) opened from
+// it can return to the same card.
+let currentAgendaDetail: string | null = null;
+let featureReturnAgenda: string | null = null;
 function renderAgenda() {
+  currentAgendaDetail = null;
   content.innerHTML = agendaListHtml(agenda, agendaData.spaces);
 }
 function renderAgendaDetail(id: string, mapIsland?: MapIsland) {
@@ -306,7 +311,11 @@ function renderAgendaDetail(id: string, mapIsland?: MapIsland) {
   const backLabel = title.textContent === '議程' ? '返回議程' : title.textContent === '任務' ? '返回任務' : '返回島嶼';
   content.scrollTo(0, 0);
   dialog.scrollTo(0, 0);
-  content.innerHTML = agendaDetailHtml(entry, agenda, { backLabel, participationHtml: (mapIsland ? participationBlock('參與紀錄', mapIsland.participation, mapIsland.kind === 'talk' ? 'talk' : 'other') : '') + cardTasksHtml(id) });
+  // A talk opened from the agenda list gets the same 簽到／問答／共編筆記／個人心得 block as its island.
+  const island = mapIsland ?? mapIslands.find((item) => item.agendaId === id);
+  const isTalk = island?.kind === 'talk';
+  currentAgendaDetail = mapIsland ? null : id;
+  content.innerHTML = agendaDetailHtml(entry, agenda, { backLabel, participationHtml: (island ? participationBlock('參與紀錄', island.participation, isTalk ? 'talk' : 'other', isTalk ? id : '') : '') + cardTasksHtml(id) });
   close.focus();
 }
 bindAgendaControls(content, () => agenda);
@@ -1629,6 +1638,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-auth-entry="login"]').forEac
 content.addEventListener('click', (event) => {
   const participationOpen = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-participation-open]') : null;
   if (participationOpen && !participationOpen.disabled) {
+    featureReturnAgenda = title.textContent === '議程' ? currentAgendaDetail : null;
     void openParticipationFeature(participationOpen.dataset.participationOpen!, participationOpen.dataset.station!);
     return;
   }
@@ -1754,6 +1764,8 @@ content.addEventListener('click', (event) => {
   else if (target.hasAttribute('data-agenda-back')) {
     stopNotesSync();
     const label = title.textContent ?? '';
+    if (label === '議程' && featureReturnAgenda) { const id = featureReturnAgenda; featureReturnAgenda = null; renderAgendaDetail(id); return; }
+    featureReturnAgenda = null;
     if (label === '議程') renderAgenda();
     else if (label === '任務') { mapIslandReturn = null; void renderActivityPanel(); }
     else if (mapIslandReturn) content.innerHTML = renderMapIslandDetail(mapIslandReturn);

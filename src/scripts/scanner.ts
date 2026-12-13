@@ -1,6 +1,6 @@
 // In-page QR scanner for station check-in codes. Uses the native BarcodeDetector where available and falls
 // back to jsQR (iOS Safari has no BarcodeDetector). Only same-site /c/<code> (check-in) and /p/ (poster) links are followed.
-type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+type Detector = { detect(source: HTMLVideoElement | HTMLCanvasElement): Promise<{ rawValue: string }[]> };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const overlay = document.querySelector<HTMLElement>('[data-scanner]');
@@ -14,6 +14,42 @@ if (overlay && entry) {
   const context = canvas.getContext('2d', { willReadFrequently: true })!;
   let stream: MediaStream | null = null;
   let session = 0;
+  // Zoom: the camera's own zoom when it has one (most Android phones), otherwise a digital zoom that enlarges the
+  // picture and decodes only the centre crop, so a small or far QR code can still be read.
+  const zoomBox = overlay.querySelector<HTMLElement>('[data-scanner-zoom]')!;
+  const zoomRange = zoomBox.querySelector<HTMLInputElement>('[data-zoom-range]')!;
+  const zoomLabel = zoomBox.querySelector<HTMLOutputElement>('[data-zoom-label]')!;
+  let zoom = 1;
+  let hardwareZoom = false;
+  async function setZoom(value: number) {
+    zoom = Math.min(Number(zoomRange.max), Math.max(Number(zoomRange.min), value));
+    zoomRange.value = String(zoom);
+    zoomLabel.textContent = `${zoom.toFixed(1).replace(/\.0$/, '')}×`;
+    const track = stream?.getVideoTracks()[0];
+    if (hardwareZoom && track) {
+      try { await track.applyConstraints({ advanced: [{ zoom } as MediaTrackConstraintSet] }); video.style.transform = ''; return; } catch { hardwareZoom = false; }
+    }
+    video.style.transform = zoom > 1 ? `scale(${zoom})` : '';
+  }
+  function setupZoom() {
+    const track = stream?.getVideoTracks()[0];
+    const caps = (track?.getCapabilities?.() ?? {}) as { zoom?: { min: number; max: number; step?: number } };
+    hardwareZoom = Boolean(caps.zoom && caps.zoom.max > caps.zoom.min);
+    zoomRange.min = String(hardwareZoom ? caps.zoom!.min : 1);
+    zoomRange.max = String(hardwareZoom ? Math.min(caps.zoom!.max, 8) : 4);
+    zoomRange.step = String(hardwareZoom ? (caps.zoom!.step || 0.1) : 0.1);
+    zoomBox.hidden = false;
+    void setZoom(Number(zoomRange.min));
+  }
+  zoomRange.addEventListener('input', () => void setZoom(Number(zoomRange.value)));
+  zoomBox.querySelectorAll<HTMLButtonElement>('[data-zoom-step]').forEach((button) => button.addEventListener('click', () => void setZoom(zoom + Number(button.dataset.zoomStep) * (Number(zoomRange.max) > 4 ? 0.5 : 0.5))));
+  // With digital zoom only the centre 1/zoom of the picture is decoded.
+  const cropOf = (frame: HTMLVideoElement) => {
+    const scaleDigital = hardwareZoom ? 1 : zoom;
+    const width = frame.videoWidth / scaleDigital;
+    const height = frame.videoHeight / scaleDigital;
+    return { sx: (frame.videoWidth - width) / 2, sy: (frame.videoHeight - height) / 2, width, height };
+  };
 
   const checkinTarget = (text: string) => {
     try {
@@ -35,6 +71,9 @@ if (overlay && entry) {
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     video.srcObject = null;
+    video.style.transform = '';
+    zoomBox.hidden = true;
+    zoom = 1;
     overlay!.hidden = true;
     entry!.focus();
   }
@@ -44,7 +83,15 @@ if (overlay && entry) {
     if (Native) {
       try {
         const detector = new Native({ formats: ['qr_code'] });
-        return async (frame) => (await detector.detect(frame)).map((hit) => hit.rawValue);
+        return async (frame) => {
+          if (hardwareZoom || zoom <= 1) return (await detector.detect(frame)).map((hit) => hit.rawValue);
+          const { sx, sy, width, height } = cropOf(frame);
+          if (!width || !height) return [];
+          canvas.width = Math.round(width);
+          canvas.height = Math.round(height);
+          context.drawImage(frame, sx, sy, width, height, 0, 0, canvas.width, canvas.height);
+          return (await detector.detect(canvas)).map((hit) => hit.rawValue);
+        };
       } catch { /* fall through to jsQR */ }
     }
     const { default: jsQR } = await import('jsqr');
@@ -52,10 +99,11 @@ if (overlay && entry) {
       const width = frame.videoWidth;
       const height = frame.videoHeight;
       if (!width || !height) return [];
-      const scale = Math.min(1, 720 / Math.max(width, height));
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      context.drawImage(frame, 0, 0, canvas.width, canvas.height);
+      const crop = cropOf(frame);
+      const scale = Math.min(1, 720 / Math.max(crop.width, crop.height));
+      canvas.width = Math.round(crop.width * scale);
+      canvas.height = Math.round(crop.height * scale);
+      context.drawImage(frame, crop.sx, crop.sy, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
       const image = context.getImageData(0, 0, canvas.width, canvas.height);
       const hit = jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' });
       return hit ? [hit.data] : [];
@@ -77,6 +125,7 @@ if (overlay && entry) {
       stream = media;
       video.srcObject = media;
       await video.play();
+      setupZoom();
     } catch {
       if (current === session) status.textContent = '無法開啟相機，請確認已允許相機權限。';
       return;
