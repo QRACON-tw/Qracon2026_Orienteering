@@ -229,6 +229,10 @@ async function lookup(scan: string) {
     person = await response.json();
     renderPerson();
     show('person');
+    // Lab tours check in on the scan itself: a confirmed seat that has not arrived yet is registered right away.
+    if (target.startsWith('lab:') && person!.signup === 'confirmed' && !(person!.counts.checkin > 0)) {
+      actionsBox.querySelector<HTMLButtonElement>('button:not([disabled])')?.click();
+    }
   } catch {
     readerHint.textContent = '連線中斷，請重試。';
     void beginRead();
@@ -260,7 +264,7 @@ function renderPerson() {
       checkin.type = 'button';
       checkin.disabled = done || blocked;
       checkin.textContent = done ? '已到場' : seat === 'waitlist' ? '候補中，尚未遞補' : seat === 'no_show' ? '已標記沒來' : !seat ? '沒有報名這一梯' : item.label;
-      if (!done && !blocked) checkin.insertAdjacentHTML('beforeend', '<small>正取・不計分</small>');
+      if (!done && !blocked) checkin.insertAdjacentHTML('beforeend', target.startsWith('lab:') ? '<small>掃描後自動登記</small>' : '<small>正取・不計分</small>');
       checkin.addEventListener('click', () => void record(item, checkin));
       return checkin;
     }
