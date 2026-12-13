@@ -157,6 +157,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-participants-panel data-admin-section="participants" aria-labelledby="participants-title" hidden>
           <h2 id="participants-title">參加者總表</h2>
+          <div class="lunch-live" data-lunch-stats role="status" aria-live="polite" aria-label="便當即時統計"></div>
           <div class="admin-actions participants-tools">
             <input type="search" placeholder="搜尋姓名、帳號或卡片編號" data-participants-search aria-label="搜尋參加者" />
             <button class="admin-secondary" type="button" data-participants-refresh>重新整理</button>
@@ -166,7 +167,6 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <tbody data-participants-rows></tbody>
           </table>
           <p class="admin-feature-status" data-participants-status role="status" aria-live="polite"></p>
-          <p class="admin-feature-status lunch-stats" data-lunch-stats role="status" aria-live="polite"></p>
           <dialog class="p-edit" data-p-edit aria-labelledby="p-edit-title">
             <form method="dialog" data-p-form>
               <header><p class="eyebrow">EDIT PARTICIPANT</p><h3 id="p-edit-title" data-p-title></h3><p class="p-edit-account" data-p-account></p></header>

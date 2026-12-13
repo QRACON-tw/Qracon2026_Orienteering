@@ -511,3 +511,11 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .addon-qr{width:min(100%,320px)}
 .addon-qr svg{width:100%;height:auto}
 .addon-form fieldset{display:grid;gap:6px;border:2px solid #111;padding:8px 10px;margin:0}.addon-form legend{font-weight:800;padding:0 4px}.addon-form fieldset label{display:flex;align-items:center;gap:8px}.addon-form fieldset input{width:20px;height:20px}
+
+.lunch-live{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 14px}
+.lunch-live:empty{display:none}
+.lunch-tile{display:grid;gap:2px;padding:12px 14px;border:2px solid #111;background:#f8f7f3;box-shadow:4px 4px 0 #111}
+.lunch-tile span{font-size:.78rem;font-weight:900;letter-spacing:.1em;color:#45453f}
+.lunch-tile strong{font-size:2.4rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.lunch-tile small{font-size:.78rem;color:#555}
+.lunch-live-time{grid-column:1/-1;margin:0;font-size:.78rem;color:#555}

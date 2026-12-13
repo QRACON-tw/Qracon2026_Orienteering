@@ -287,11 +287,14 @@ if (feature && nav && consolePanel) {
       const r = await request('/api/admin/lunch-stats', readToken());
       if (!r.ok) throw new Error('lunch');
       const d = await r.json() as { reservedMeat: number; attendees: { lunch: number; meat: number; veg: number; unset: number }; staff: { lunch: number; meat: number; veg: number; unset: number }; meat: number; veg: number; unset: number; meatOver: number; meatLeft: number; received: number; receivedMeat: number; receivedVeg: number };
-      const staff = d.staff.lunch ? `（含工作人員 ${d.staff.lunch} 人：葷 ${d.staff.meat}、素 ${d.staff.veg}、未選 ${d.staff.unset}）` : '';
-      const budget = d.meatOver > 0 ? `葷食超過預留 ${d.reservedMeat} 份 ${d.meatOver} 份，需額外購買。` : `葷食預留 ${d.reservedMeat} 份，還剩 ${d.meatLeft} 份。`;
-      lunchStats.textContent = `便當統計：有餐券 ${d.attendees.lunch} 人 ＋ 工作人員 ${d.staff.lunch} 人；葷 ${d.meat}、素 ${d.veg}、尚未選擇 ${d.unset}${staff}。${budget}已領取 ${d.received}（葷 ${d.receivedMeat}、素 ${d.receivedVeg}）。`;
-    } catch { lunchStats.textContent = ''; }
+      const tile = (label: string, value: string, note = '') => `<div class="lunch-tile"><span>${label}</span><strong>${value}</strong>${note ? `<small>${note}</small>` : ''}</div>`;
+      const budget = d.meatOver > 0 ? `超過預留 ${d.meatOver} 份` : `預留 ${d.reservedMeat}，剩 ${d.meatLeft}`;
+      const staff = d.staff.lunch ? `含工作人員 ${d.staff.lunch}` : '';
+      lunchStats.innerHTML = tile('葷食', String(d.meat), budget) + tile('素食', String(d.veg)) + tile('尚未選葷素', String(d.unset)) + tile('有餐券', String(d.attendees.lunch + d.staff.lunch), staff) + tile('已領取', String(d.received), `葷 ${d.receivedMeat}・素 ${d.receivedVeg}`)
+        + `<p class="lunch-live-time">即時統計・${new Date().toLocaleTimeString('zh-TW', { hour12: false })} 更新</p>`;
+    } catch { lunchStats.textContent = '無法讀取便當統計。'; }
   }
+  window.setInterval(() => { if (!document.hidden && pPanel.offsetParent !== null) void loadLunchStats(); }, 15000);
   async function loadParticipants() {
     const seq = ++participantsSeq;
     void loadLunchStats();
