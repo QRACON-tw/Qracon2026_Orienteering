@@ -6,7 +6,10 @@ import page from './_qgate.html?raw';
 
 const api = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim();
 const escaped = api.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const html = page.replace('<meta name="qgate-api" content="">', `<meta name="qgate-api" content="${escaped}">`);
-if (html === page) throw new Error('qgate page is missing the qgate-api meta tag');
+const withApi = page.replace('<meta name="qgate-api" content="">', `<meta name="qgate-api" content="${escaped}">`);
+if (withApi === page) throw new Error('qgate page is missing the qgate-api meta tag');
+// Restore the saved attendee sign-in before the game reads it (a card link opened in a new tab has empty sessionStorage).
+const html = withApi.replace('<script src="js/config.js"></script>', '<script src="session-restore.js"></script>\n  <script src="js/config.js"></script>');
+if (html === withApi) throw new Error('qgate page is missing the config script tag');
 ---
 <Fragment set:html={html} />

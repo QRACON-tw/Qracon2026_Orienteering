@@ -75,6 +75,8 @@ if (overlay && entry) {
       // Poster QR codes (…/p/?t=SERIAL) are accepted too; the poster page handles the collection and sign-in.
       const poster = `${base}p/`;
       if (url.pathname.startsWith(`${base}b/`)) return url;
+      // Quantum logic-gate cards (…/games/logic-gates/?g=TOKEN) open the game in this tab, so the sign-in carries over.
+      if (url.pathname.startsWith(`${base}games/logic-gates/`) && url.searchParams.has('g')) return url;
       return url.pathname.startsWith(poster) && /^[0-9A-HJKMNP-TV-Z]{10}$/.test(url.searchParams.get('t') ?? url.pathname.slice(poster.length).replace(/\/$/, '')) ? url : null;
     } catch {
       return null;
