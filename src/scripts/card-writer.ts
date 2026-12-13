@@ -59,7 +59,7 @@ tabs.forEach((tab) => tab.addEventListener('click', async () => {
   proof.hidden = mode !== 'verify';
   button.textContent = mode === 'verify' ? '開始驗卡' : '開始寫卡';
   stopVerify?.();
-  if (mode === 'verify') { show('idle', '按下開始驗卡，再把已寫好的卡一張一張靠近手機背面。'); void refreshProof(); }
+  if (mode === 'verify') { show('idle', '按下開始驗卡，再把卡一張一張靠近手機背面，會顯示有沒有綁到會眾。'); void refreshProof(); }
   if (!token || !hasNfc) return;
   if (mode === 'crew' && !crewReady) {
     button.disabled = true;
@@ -154,7 +154,7 @@ async function startVerify() {
     return;
   }
   button.textContent = '停止驗卡';
-  show('waiting', '請把已寫好的卡靠近手機背面');
+  show('waiting', '請把要檢查的卡靠近手機背面');
   let busy = false;
   reader.onreading = async (event) => {
     if (busy || abort.signal.aborted) return;
@@ -166,17 +166,19 @@ async function startVerify() {
       const body = await r.json().catch(() => ({} as Record<string, unknown>));
       if (!r.ok) { show('error', body.error === 'card_unknown' ? '✗ 這張不是本活動產生的卡。' : '✗ 讀不到卡號，請再感應一次。'); navigator.vibrate?.([200, 100, 200]); return; }
       showCounts(body.counts as Counts);
-      if (body.repeat) { show('waiting', `重複掃描：這張已經驗過了（${body.bound ? '已綁定' : '有卡號・未綁定'}）`, String(body.serial)); navigator.vibrate?.(80); return; }
+      const holder = [body.name, body.ticket].filter(Boolean).join('・') || '（無名稱）';
+      if (body.repeat) { show(body.bound ? 'done' : 'error', body.bound ? `✓ 已綁定會眾：${holder}` : '✗ 沒有綁到會眾', String(body.serial)); navigator.vibrate?.(80); return; }
       verifyCount += 1;
+
       count.textContent = String(verifyCount);
       const li = document.createElement('li');
       li.innerHTML = '<span></span><code></code>';
-      li.children[0].textContent = body.bound ? '⚠ 已綁定' : '✓ 未綁定';
+      li.children[0].textContent = body.bound ? `✓ ${holder}` : '✗ 未綁定';
       li.children[1].textContent = String(body.serial);
       list.prepend(li);
       navigator.vibrate?.(120);
-      if (body.bound) show('error', '⚠ 有卡號，但這張已經綁定給人了（不是空白未綁定）', String(body.serial));
-      else show('done', '✓ 有卡號・未綁定（正確）', String(body.serial));
+      if (body.bound) show('done', `✓ 已綁定會眾：${holder}`, String(body.serial));
+      else show('error', '✗ 沒有綁到會眾（這張卡還沒綁給任何人）', String(body.serial));
     } finally {
       window.setTimeout(() => { busy = false; }, 800);
     }

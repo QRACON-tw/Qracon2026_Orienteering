@@ -63,9 +63,12 @@ func (h *handler) cardVerify(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusBadRequest, "invalid_card")
 		return
 	}
-	var kind, status string
+	var kind, status, name, ticket string
 	var bound, repeat bool
-	err := h.db.QueryRowContext(r.Context(), `SELECT kind, status, user_id IS NOT NULL, verified_at IS NOT NULL FROM nfc_cards WHERE serial=$1`, serial).Scan(&kind, &status, &bound, &repeat)
+	// 驗卡 now answers "is this card bound to an attendee, and who": the holder's name and ticket come with it.
+	err := h.db.QueryRowContext(r.Context(), `SELECT c.kind, c.status, c.user_id IS NOT NULL, c.verified_at IS NOT NULL,
+		COALESCE(u.display_name,''), COALESCE(NULLIF(u.nickname,''), k.ticket_type, '')
+		FROM nfc_cards c LEFT JOIN users u ON u.id=c.user_id LEFT JOIN kktix_tickets k ON k.user_id=u.id WHERE c.serial=$1`, serial).Scan(&kind, &status, &bound, &repeat, &name, &ticket)
 	if err != nil {
 		failure(w, http.StatusNotFound, "card_unknown")
 		return
@@ -81,7 +84,7 @@ func (h *handler) cardVerify(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	respond(w, http.StatusOK, map[string]any{"serial": serial, "kind": kind, "status": status, "bound": bound, "repeat": repeat, "counts": counts})
+	respond(w, http.StatusOK, map[string]any{"serial": serial, "kind": kind, "status": status, "bound": bound, "name": name, "ticket": ticket, "repeat": repeat, "counts": counts})
 }
 
 // cardStats feeds the admin 吊牌卡號 tab.
