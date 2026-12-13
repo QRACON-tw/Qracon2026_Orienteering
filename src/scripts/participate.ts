@@ -15,10 +15,11 @@ const ACTIONS: Record<string, Action[]> = {
   ],
   'game-playground': [{ action: 'play', label: '參與遊戲', max: 5, ladder: [20, 10, 5] }],
 };
+const MANUAL_CHECKIN: Action = { action: 'checkin', label: '補簽到這一場', max: 1, ladder: [5] };
 const QUESTION: Action = { action: 'question', label: '登錄提問', max: 0, ladder: [15, 10] };
 const ERRORS: Record<string, string> = {
   participant_unavailable: '讀不到這位參加者，請重新感應或掃描。',
-  limit_reached: '已達登錄上限。',
+  limit_reached: '已達登錄上限。（補簽到：這位已經簽到過這一場了）',
   lunch_already_received: '已經領取過午餐。',
   no_lunch_ticket: '這位沒有餐券，不能領取午餐。',
   super_only: '只有總管理員可以登記餐券加購。',
@@ -26,6 +27,7 @@ const ERRORS: Record<string, string> = {
   self_not_allowed: '不能幫自己登錄，請找其他工作人員。',
   not_signed_up: '這位沒有報名 NVIDIA 工作坊。',
   not_confirmed: '這位是候補或已標記沒來，不是正取，不能報到。',
+  station_unavailable: '找不到這一場議程。',
   invalid_action: '這個項目不能登錄此動作。',
 };
 
@@ -237,7 +239,7 @@ function renderPerson() {
   if (!person) return;
   $('[data-person-name]').textContent = person.displayName || '（未設定姓名）';
   $('[data-person-ticket]').textContent = person.ticketNumber;
-  const list = ACTIONS[target] ?? [QUESTION];
+  const list = ACTIONS[target] ?? [target.startsWith('checkin:') ? MANUAL_CHECKIN : QUESTION];
   actionsBox.replaceChildren(...list.map((item) => {
     if (target === 'lunch-addon') {
       const bought = (person!.counts.purchase ?? 0) > 0;
@@ -274,7 +276,7 @@ function renderPerson() {
       button.textContent = noTicket ? '無餐券' : full ? '已領取' : `可領取・${dietText}`;
       if (full && person!.lunchReceivedAt) button.insertAdjacentHTML('beforeend', `<small>${new Date(person!.lunchReceivedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} 已領取</small>`);
     } else {
-      button.textContent = full ? `${item.label}（已達上限）` : item.label;
+      button.textContent = full ? (target.startsWith('checkin:') ? '這位已經簽到過這一場' : `${item.label}（已達上限）`) : item.label;
       const progress = item.max > 1 ? `第 ${count + 1}／${item.max} 次・` : item.max === 0 ? `第 ${count + 1} 次・` : '';
       if (!full) button.insertAdjacentHTML('beforeend', `<small>${progress}+${next} QXP</small>`);
     }

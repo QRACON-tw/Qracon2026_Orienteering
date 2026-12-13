@@ -13,7 +13,6 @@ async function run(panel: HTMLElement) {
   const status = panel.querySelector<HTMLElement>('[data-checkin-status]')!;
   const title = panel.querySelector<HTMLElement>('[data-checkin-title]')!;
   const info = panel.querySelector<HTMLElement>('[data-checkin-info]')!;
-  const form = panel.querySelector<HTMLFormElement>('[data-checkin-login]')!;
   const retry = panel.querySelector<HTMLButtonElement>('[data-checkin-retry]')!;
   let receipt = '';
   let busy = false;
@@ -200,21 +199,14 @@ async function run(panel: HTMLElement) {
     if (busy) return;
     busy = true;
     retry.hidden = true;
-    form.hidden = true;
     status.textContent = '正在確認簽到資格…';
     try {
       const participant = readToken();
       const token = participant || readToken('qracon.worker.session');
       if (token && await complete(token)) return;
-      const response = await request('/api/checkins/receipt', '', { code });
-      if (response.status === 410) {
-        status.textContent = '代碼已失效，請重新掃描現場 QR Code。';
-        return;
-      }
-      if (!response.ok) throw new Error('receipt');
-      receipt = (await response.json()).receipt;
-      status.textContent = '請以參加者帳號登入。';
-      form.hidden = false;
+      // Signing in with a ticket number here was removed: a person who is not signed in taps their badge on the
+      // map first, and anyone who could not reach the screen's QR in time is checked in by staff (登錄參與 → 議程補簽到).
+      status.textContent = '請先回到地圖，用吊牌或 NFC 登入後再掃描簽到。來不及掃到 QR Code 的話，請找工作人員補登。';
     } catch {
       status.textContent = '目前無法連線至簽到服務。';
       retry.hidden = false;
@@ -224,33 +216,5 @@ async function run(panel: HTMLElement) {
   }
 
   retry.addEventListener('click', () => void initialize());
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (busy) return;
-    const data = new FormData(form);
-    const button = form.querySelector('button')!;
-    busy = button.disabled = true;
-    try {
-      const response = await request('/api/auth/login', '', {
-        ticketNumber: String(data.get('ticketNumber') ?? '').trim(),
-        password: String(data.get('password') ?? ''),
-      });
-      if (response.status === 401 || response.status === 429) {
-        status.textContent = response.status === 429 ? '登入嘗試次數較多，請稍候再試。' : '票號或訂單末八碼有誤。';
-        return;
-      }
-      if (!response.ok) throw new Error('login');
-      const { token } = await response.json();
-      saveSession(token);
-      form.hidden = true;
-      if (!await complete(token)) throw new Error('session');
-    } catch {
-      status.textContent = '暫時無法完成簽到，請重試或重新掃描。';
-      retry.hidden = false;
-    } finally {
-      (form.elements.namedItem('password') as HTMLInputElement).value = '';
-      busy = button.disabled = false;
-    }
-  });
   await initialize();
 }
