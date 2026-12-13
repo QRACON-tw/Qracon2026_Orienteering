@@ -225,7 +225,7 @@ const talkStamps = [
   { label: '個人心得', action: 'reflection', record: 'reflections' as const, icon: '<path d="M6 4.5h9l3 3v12H6v-15ZM9 11h6M9 14.5h6M9 7.5h3" />' },
 ];
 // The three stamps (問答／共編筆記／個人心得) of one talk; they open after the person has checked in to it.
-// 問答 only opens after the staff pressed 閉幕 (the quiz endpoint reports status "open" then); the other two open at check-in.
+// 問答 opens by itself when the session ends (or when staff press 閉幕 earlier) and closes at 17:00; the endpoint reports status "open" then. The other two open at check-in.
 const quizOpenStations = new Set<string>();
 const stampEnabled = (action: string, stationId: string, checkedIn: boolean) => checkedIn && (action !== 'quiz' || quizOpenStations.has(stationId) || Boolean(activityRecord?.quizzes.includes(stationId)));
 function talkStampsHtml(stationId: string, checkedIn: boolean) {
@@ -245,7 +245,7 @@ function participationBlock(heading: string, state: MapIsland['participation'], 
       return `<li data-done="${done}"><button type="button" class="participation-open" data-participation-open="${stamp.action}" data-station="${esc(stationId)}"${enabled ? '' : ' disabled'}><span class="participation-stamp"><svg viewBox="0 0 24 24" aria-hidden="true">${stamp.icon}</svg></span><span>${stamp.label}</span><span class="sr-only">${done ? '已完成' : '未完成'}</span></button></li>`;
     }).join('')}</ul>`
     : '';
-  const hint = kind === 'talk' ? `<p class="participation-hint">${state === 'participated' ? '已簽到！共編筆記和個人心得現在就能用；問答要等議程閉幕後才開放。' : '簽到後，共編筆記和個人心得就會開放；問答在議程閉幕後開放。'}</p>` : '';
+  const hint = kind === 'talk' ? `<p class="participation-hint">${state === 'participated' ? '已簽到！共編筆記和個人心得現在就能用；問答會在議程結束後自動開放，17:00 截止。' : '簽到後，共編筆記和個人心得就會開放；問答在議程結束後自動開放，17:00 截止。'}</p>` : '';
   return `<section class="participation-card" data-participation="${state}"><header><h4>${esc(heading)}</h4>${status.label ? `<span class="participation-state"><i aria-hidden="true"></i>${kind === 'talk' ? (state === 'participated' ? '已簽到' : '尚未簽到') : status.label}</span>` : ''}</header>${hint}${stamps}</section>`;
 }
 // Related agenda entries for activity islands that have both a rules demo and a play session.
@@ -1972,7 +1972,7 @@ async function openParticipationFeature(action: string, stationId: string) {
     if (!view.submittedAt) {
       message.textContent = view.status === 'unavailable' ? '這場議程沒有問答。'
         : view.status === 'open' ? '問答已經開放，請掃描會場螢幕上的 QR Code 作答。'
-        : '問答尚未開放。議程結束、工作人員按下「閉幕」後，會場螢幕會出現新的 QR Code，掃描就能作答。';
+        : '問答尚未開放。議程結束時會自動開放，到 17:00 截止。';
       return;
     }
     message.textContent = `答對 ${view.correctCount}／${view.questions.length} 題。`;
