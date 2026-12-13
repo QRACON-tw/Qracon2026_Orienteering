@@ -7,10 +7,14 @@
       "quantum-lab-tour-1",
       "quantum-lab-tour-2",
       "quantum-lab-tour-3",
-      "quantum-lab-tour-4"
+      "quantum-lab-tour-4",
+      "quantum-lab-tour-5",
+      "quantum-lab-tour-6",
+      "quantum-lab-tour-7",
+      "quantum-lab-tour-8"
     ],
     "excluded": "內部空間（工人休息室、器材室）不列入；2 樓咖啡廳攤位（入口拱門、海報展示、桌長分享、茶點區、配件區）依使用者指示暫時移除，待確認",
-    "audience": "量子實驗室參訪四梯次標為 audience=registered、group=quantum-lab-tour：只顯示給有登記的人，四梯次合計只算一項（使用者 2026-11-29 指示）"
+    "audience": "量子實驗室參訪四梯次標為 audience=registered、group=quantum-lab-tour：只顯示給有登記的人，四梯次合計只算一項（使用者 2026-11-29 指示）；2026-12-13 加開 5、6（與 1、2 同時段，開放報名）及 7、8（38 人學員包場，僅該團體可見）"
   },
   "entries": [
     {
@@ -440,6 +444,66 @@
       "from": "15:30",
       "to": "15:50",
       "title": "量子實驗室參訪 4",
+      "type": "參訪",
+      "speaker": "",
+      "place": "QC-Fab 和 QC-Test",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false,
+      "audience": "registered",
+      "group": "quantum-lab-tour"
+    },
+    {
+      "id": "quantum-lab-tour-5",
+      "from": "14:00",
+      "to": "14:20",
+      "title": "量子實驗室參訪 5",
+      "type": "參訪",
+      "speaker": "",
+      "place": "QC-Fab 和 QC-Test",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false,
+      "audience": "registered",
+      "group": "quantum-lab-tour"
+    },
+    {
+      "id": "quantum-lab-tour-6",
+      "from": "14:30",
+      "to": "14:50",
+      "title": "量子實驗室參訪 6",
+      "type": "參訪",
+      "speaker": "",
+      "place": "QC-Fab 和 QC-Test",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false,
+      "audience": "registered",
+      "group": "quantum-lab-tour"
+    },
+    {
+      "id": "quantum-lab-tour-7",
+      "from": "15:00",
+      "to": "15:20",
+      "title": "量子實驗室參訪 7（學員包場）",
+      "type": "參訪",
+      "speaker": "",
+      "place": "QC-Fab 和 QC-Test",
+      "abstract": "",
+      "note": "",
+      "kind": "program",
+      "hasDetails": false,
+      "audience": "registered",
+      "group": "quantum-lab-tour"
+    },
+    {
+      "id": "quantum-lab-tour-8",
+      "from": "15:30",
+      "to": "15:50",
+      "title": "量子實驗室參訪 8（學員包場）",
       "type": "參訪",
       "speaker": "",
       "place": "QC-Fab 和 QC-Test",
