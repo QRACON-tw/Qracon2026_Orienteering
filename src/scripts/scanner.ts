@@ -17,13 +17,13 @@ if (overlay && entry) {
   // Zoom: the camera's own zoom when it has one (most Android phones), otherwise a digital zoom that enlarges the
   // picture and decodes only the centre crop, so a small or far QR code can still be read.
   const zoomBox = overlay.querySelector<HTMLElement>('[data-scanner-zoom]')!;
-  const zoomRange = zoomBox.querySelector<HTMLInputElement>('[data-zoom-range]')!;
   const zoomLabel = zoomBox.querySelector<HTMLOutputElement>('[data-zoom-label]')!;
   let zoom = 1;
+  let zoomMin = 1;
+  let zoomMax = 4;
   let hardwareZoom = false;
   async function setZoom(value: number) {
-    zoom = Math.min(Number(zoomRange.max), Math.max(Number(zoomRange.min), value));
-    zoomRange.value = String(zoom);
+    zoom = Math.min(zoomMax, Math.max(zoomMin, value));
     zoomLabel.textContent = `${zoom.toFixed(1).replace(/\.0$/, '')}×`;
     const track = stream?.getVideoTracks()[0];
     if (hardwareZoom && track) {
@@ -35,14 +35,29 @@ if (overlay && entry) {
     const track = stream?.getVideoTracks()[0];
     const caps = (track?.getCapabilities?.() ?? {}) as { zoom?: { min: number; max: number; step?: number } };
     hardwareZoom = Boolean(caps.zoom && caps.zoom.max > caps.zoom.min);
-    zoomRange.min = String(hardwareZoom ? caps.zoom!.min : 1);
-    zoomRange.max = String(hardwareZoom ? Math.min(caps.zoom!.max, 8) : 4);
-    zoomRange.step = String(hardwareZoom ? (caps.zoom!.step || 0.1) : 0.1);
+    zoomMin = hardwareZoom ? caps.zoom!.min : 1;
+    zoomMax = hardwareZoom ? Math.min(caps.zoom!.max, 8) : 4;
     zoomBox.hidden = false;
-    void setZoom(Number(zoomRange.min));
+    void setZoom(zoomMin);
   }
-  zoomRange.addEventListener('input', () => void setZoom(Number(zoomRange.value)));
-  zoomBox.querySelectorAll<HTMLButtonElement>('[data-zoom-step]').forEach((button) => button.addEventListener('click', () => void setZoom(zoom + Number(button.dataset.zoomStep) * (Number(zoomRange.max) > 4 ? 0.5 : 0.5))));
+  // Two-finger pinch: the zoom follows the ratio between the current and the starting finger distance.
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinchStart = 0;
+  let pinchZoom = 1;
+  const gap = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  overlay.addEventListener('pointerdown', (event) => {
+    if ((event.target as Element).closest('[data-scanner-close]')) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) { pinchStart = gap(); pinchZoom = zoom; }
+  });
+  overlay.addEventListener('pointermove', (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2 && pinchStart > 0) void setZoom(pinchZoom * gap() / pinchStart);
+  });
+  const release = (event: PointerEvent) => { pointers.delete(event.pointerId); pinchStart = 0; };
+  overlay.addEventListener('pointerup', release);
+  overlay.addEventListener('pointercancel', release);
   // With digital zoom only the centre 1/zoom of the picture is decoded.
   const cropOf = (frame: HTMLVideoElement) => {
     const scaleDigital = hardwareZoom ? 1 : zoom;
@@ -74,6 +89,7 @@ if (overlay && entry) {
     video.style.transform = '';
     zoomBox.hidden = true;
     zoom = 1;
+    pointers.clear();
     overlay!.hidden = true;
     entry!.focus();
   }

@@ -108,12 +108,7 @@ const menu = [
     <div class="scanner" data-scanner role="dialog" aria-modal="true" aria-label="掃描簽到 QR Code" hidden>
       <video class="scanner-video" data-scanner-video playsinline muted></video>
       <div class="scanner-frame" aria-hidden="true"></div>
-      <div class="scanner-zoom" data-scanner-zoom hidden>
-        <button type="button" data-zoom-step="-1" aria-label="縮小">−</button>
-        <input type="range" min="1" max="4" step="0.1" value="1" data-zoom-range aria-label="鏡頭縮放" />
-        <button type="button" data-zoom-step="1" aria-label="放大">＋</button>
-        <output data-zoom-label>1×</output>
-      </div>
+      <p class="scanner-zoom" data-scanner-zoom hidden><output data-zoom-label>1×</output><span>兩指開合可縮放</span></p>
       <p class="scanner-status" data-scanner-status role="status">正在開啟相機…</p>
       <button class="scanner-close" type="button" data-scanner-close>關閉</button>
     </div>

@@ -442,8 +442,7 @@ button.lab-slot:disabled{cursor:wait;opacity:.6}
 .participation-stamps .participation-open:not(:disabled)::after{content:'點選使用 →';font-size:.62rem;font-weight:800;color:#2c6356}
 .participation-stamps .participation-open:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2c6356}
 
-.scanner-zoom{position:absolute;left:16px;right:16px;bottom:calc(168px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;justify-content:center;color:#fff}
+.scanner{touch-action:none}
+.scanner-zoom{position:absolute;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:baseline;margin:0;color:#fff;font-size:.85rem;pointer-events:none}
 .scanner-zoom[hidden]{display:none}
-.scanner-zoom button{width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:1.4rem;font-weight:900;line-height:1}
-.scanner-zoom input{flex:1;max-width:240px;accent-color:#fff}
-.scanner-zoom output{min-width:3em;text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.scanner-zoom output{font-size:1.1rem;font-weight:900;font-variant-numeric:tabular-nums}
