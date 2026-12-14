@@ -18,11 +18,17 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
   let canEdit = false;
   let editors = 0;
   let lastError = '';
+  // While an IME (注音／拼音) composition is open the textarea holds half-typed text: it must not be pushed to the
+  // shared doc (other people would see it flicker) nor overwritten by remote edits (it would break the composition).
+  let composing = false;
+  let deferred: Uint8Array[] = [];
+  let kick: (() => void) | null = null;
 
   const status = () => onStatus(lastError || (canEdit ? `同步中・最近 2 分鐘 ${editors} 人編輯` : '僅供檢視'));
 
   text.observe((event) => {
     if (event.transaction.origin !== 'remote') return;
+    if (composing) return;
     let start = field.selectionStart;
     let end = field.selectionEnd;
     let index = 0;
@@ -42,7 +48,7 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
     if (document.activeElement === field) field.setSelectionRange(start, end);
   });
 
-  field.addEventListener('input', () => {
+  function syncLocal() {
     const before = text.toString();
     const after = field.value;
     let prefix = 0;
@@ -56,6 +62,18 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
       const inserted = after.slice(prefix, after.length - suffix);
       if (inserted) text.insert(prefix, inserted);
     }, 'local');
+    kick?.();
+  }
+  field.addEventListener('input', (event) => { if (!composing && !(event as InputEvent).isComposing) syncLocal(); });
+  field.addEventListener('compositionstart', () => { composing = true; });
+  field.addEventListener('compositionend', () => {
+    composing = false;
+    syncLocal();
+    // Remote edits that arrived mid-composition are merged now, after the local edit is in the doc.
+    const waiting = deferred;
+    deferred = [];
+    for (const update of waiting) Y.applyUpdate(doc, update, 'remote');
+    field.value = text.toString();
   });
 
   doc.on('update', (update: Uint8Array, origin: unknown) => {
@@ -73,7 +91,8 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({ error: '' }));
         lastError = error === 'note_full' ? '筆記已達容量上限。' : response.status === 401 ? '登入已逾時，請重新掃描登入。' : '暫時無法同步，稍後自動重試。';
-        if (response.status >= 500 || response.status === 0) pending.unshift(merged);
+        // Only a permanent refusal drops the edit; anything transient (rate limit, timeout, server error) is retried.
+        if (response.status !== 400 && response.status !== 403 && response.status !== 413) pending.unshift(merged);
       } else lastError = '';
     } catch {
       pending.unshift(merged);
@@ -94,7 +113,8 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
         editors = view.activeEditors;
         field.readOnly = !canEdit;
         for (const u of view.updates) {
-          Y.applyUpdate(doc, fromB64(u.payload), 'remote');
+          const bytes = fromB64(u.payload);
+          if (composing) deferred.push(bytes); else Y.applyUpdate(doc, bytes, 'remote');
           after = u.seq;
         }
         if (!view.more) break;
@@ -112,7 +132,12 @@ export function startNotes(stationId: string, token: string, field: HTMLTextArea
         await flush();
         await poll();
       }
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      // Wake early when the person types so their edit goes out within ~0.3 s instead of after the next poll.
+      await new Promise<void>((resolve) => {
+        let timer = setTimeout(finish, 1000);
+        function finish() { clearTimeout(timer); kick = null; resolve(); }
+        kick = () => { clearTimeout(timer); timer = setTimeout(finish, 300); };
+      });
     }
   }
 

@@ -125,6 +125,9 @@ function show(i: number) {
 async function init() {
   if (!readToken()) { status.textContent = '請先在後台以管理員帳號登入，再從後台開啟抽獎畫面。'; drawButton.disabled = true; return; }
   try {
+    // Opening the stage page always starts a fresh round: earlier draws are archived on the server and cleared.
+    const reset = await request('/api/admin/lottery/reset', readToken(), {});
+    if (!reset.ok) throw new Error(String(reset.status));
     [prizes, entrants] = await Promise.all([loadPrizes(), loadEntrants()]);
   } catch {
     status.textContent = '無法讀取抽獎資料，請確認是用管理員帳號登入。';

@@ -26,10 +26,6 @@ const menu = [
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <script is:inline define:vars={{ adminHref: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}admin/` }}>
-      // Desktop browsers (wide screen + mouse) go straight to the admin console; ?map=1 keeps the map.
-      if (!new URLSearchParams(location.search).has('map') && matchMedia('(min-width: 1024px) and (pointer: fine)').matches) location.replace(adminHref);
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#d9d9d9" />
     <meta name="description" content="探索 QRACON 的量子冒險群島。" />
