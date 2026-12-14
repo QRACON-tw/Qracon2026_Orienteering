@@ -33,13 +33,14 @@ type signupEvent struct {
 	Open             bool       `json:"open"`
 }
 
-func (h *handler) loadSignupEvents(ctx context.Context) ([]signupEvent, error) {
+// loadSignupEvents lists the sign-up events. Private sessions (private_order set) are included only for the admin.
+func (h *handler) loadSignupEvents(ctx context.Context, includePrivate bool) ([]signupEvent, error) {
 	rows, err := h.db.QueryContext(ctx, `SELECT e.id, e.kind, e.grp, e.title, e.starts_at, e.ends_at, e.place, e.capacity,
 			(SELECT count(*) FROM signups s WHERE s.event_id=e.id AND s.status='confirmed'), e.waitlist_capacity,
 			(SELECT count(*) FROM signups s WHERE s.event_id=e.id AND s.status='waitlist'), e.opens_at, e.closes_at, e.note,
 			CASE WHEN e.kind='lab' THEN (e.starts_at IS NULL OR clock_timestamp() < e.starts_at - interval '15 minutes')
 				ELSE clock_timestamp() >= e.opens_at AND (e.closes_at IS NULL OR clock_timestamp() < e.closes_at) END
-		FROM signup_events e ORDER BY e.position, e.id`)
+		FROM signup_events e WHERE $1 OR e.private_order='' ORDER BY e.position, e.id`, includePrivate)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +68,7 @@ func (h *handler) loadSignupEvents(ctx context.Context) ([]signupEvent, error) {
 
 // publicSignupEvents: event info for the sign-up site and the in-game popup (no personal data).
 func (h *handler) publicSignupEvents(w http.ResponseWriter, r *http.Request) {
-	events, err := h.loadSignupEvents(r.Context())
+	events, err := h.loadSignupEvents(r.Context(), false)
 	if err != nil {
 		internal(w)
 		return
@@ -89,22 +90,31 @@ func (h *handler) signUp(ctx context.Context, user, eventID, source string, canc
 		return err
 	}
 	defer tx.Rollback()
-	var grp, kind, title string
+	var grp, kind, title, privateOrder string
 	var capacity, waitCapacity, taken, waiting int
 	var open bool
 	var lockedUser string
 	if err := tx.QueryRowContext(ctx, `SELECT id FROM users WHERE id=$1 AND status='active' FOR UPDATE`, user).Scan(&lockedUser); err != nil {
 		return err
 	}
-	err = tx.QueryRowContext(ctx, `SELECT grp, kind, title, capacity, waitlist_capacity,
+	err = tx.QueryRowContext(ctx, `SELECT grp, kind, title, capacity, waitlist_capacity, private_order,
 			CASE WHEN kind='lab' THEN (starts_at IS NULL OR clock_timestamp() < starts_at - interval '15 minutes')
 				ELSE clock_timestamp() >= opens_at AND (closes_at IS NULL OR clock_timestamp() < closes_at) END
-		FROM signup_events e WHERE id=$1 FOR UPDATE`, eventID).Scan(&grp, &kind, &title, &capacity, &waitCapacity, &open)
+		FROM signup_events e WHERE id=$1 FOR UPDATE`, eventID).Scan(&grp, &kind, &title, &capacity, &waitCapacity, &privateOrder, &open)
 	if errors.Is(err, sql.ErrNoRows) {
 		return signupFailure("event_unavailable")
 	}
 	if err != nil {
 		return err
+	}
+	if privateOrder != "" && !force {
+		var own bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM kktix_tickets WHERE user_id=$1 AND order_no=$2)`, user, privateOrder).Scan(&own); err != nil {
+			return err
+		}
+		if !own {
+			return signupFailure("event_unavailable")
+		}
 	}
 	if err := tx.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE status='confirmed'), count(*) FILTER (WHERE status='waitlist')
 		FROM signups WHERE event_id=$1`, eventID).Scan(&taken, &waiting); err != nil {
@@ -355,7 +365,7 @@ func (h *handler) mySignups(w http.ResponseWriter, r *http.Request) {
 // --- Admin ---
 
 func (h *handler) adminSignups(w http.ResponseWriter, r *http.Request) {
-	events, err := h.loadSignupEvents(r.Context())
+	events, err := h.loadSignupEvents(r.Context(), true)
 	if err != nil {
 		internal(w)
 		return

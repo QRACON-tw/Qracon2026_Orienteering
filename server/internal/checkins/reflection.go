@@ -214,9 +214,27 @@ func settleReflection(ctx context.Context, tx *sql.Tx, user, station string, poi
 }
 
 type exportEntry struct {
-	Name, Place, Body     string
-	Starts, Ends, Updated time.Time
-	Chars                 int
+	Name, Place, Speaker, Body string
+	Starts, Ends, Updated      time.Time
+	Chars                      int
+}
+
+// reflectionSpeakers mirrors the non-empty speakers in src/data/agenda.json by station ID.
+var reflectionSpeakers = map[string]string{
+	"keynote-dialogue":     "柯忠廷、黃靜瑜",
+	"quantum-annealing":    "歐家和",
+	"quantum-basics":       "黃靜瑜",
+	"talk-ke-zhong-ting":   "柯忠廷",
+	"high-speed-computing": "李泰岳",
+	"error-correction":     "郭高岳",
+	"quantum-games":        "郭姝妤",
+	"quantum-journey":      "青年百億分享",
+	"game-experience":      "郭姝妤",
+	"talk-huang-yi-de":     "黃亦得",
+	"quantum-compilers":    "江介宏",
+	"quantum-biology":      "陳麒升",
+	"industry-and-study":   "張仁瑀",
+	"quantum-radar":        "黃琮暐",
 }
 
 var taipei = time.FixedZone("Asia/Taipei", 8*3600)
@@ -229,7 +247,7 @@ func (h *handler) loadExport(r *http.Request) ([]exportEntry, bool, error) {
 		FROM config WHERE key='scoring.cutoff_at'`).Scan(&draft); err != nil {
 		return nil, false, err
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT s.name, s.place, s.starts_at, s.ends_at, f.body, f.char_count, f.updated_at
+	rows, err := h.db.QueryContext(r.Context(), `SELECT s.id, s.name, s.place, s.starts_at, s.ends_at, f.body, f.char_count, f.updated_at
 		FROM reflections f JOIN stations s ON s.id=f.station_id
 		WHERE f.user_id=$1 ORDER BY s.starts_at, s.id`, user)
 	if err != nil {
@@ -239,18 +257,26 @@ func (h *handler) loadExport(r *http.Request) ([]exportEntry, bool, error) {
 	items := []exportEntry{}
 	for rows.Next() {
 		var e exportEntry
-		if err := rows.Scan(&e.Name, &e.Place, &e.Starts, &e.Ends, &e.Body, &e.Chars, &e.Updated); err != nil {
+		var stationID string
+		if err := rows.Scan(&stationID, &e.Name, &e.Place, &e.Starts, &e.Ends, &e.Body, &e.Chars, &e.Updated); err != nil {
 			return nil, false, err
 		}
+		e.Speaker = reflectionSpeakers[stationID]
 		items = append(items, e)
 	}
 	return items, draft, rows.Err()
 }
 
+func (e exportEntry) scheduleMeta() string {
+	return fmt.Sprintf("地點：%s　時間：%s–%s", e.Place,
+		e.Starts.In(taipei).Format("01/02 15:04"), e.Ends.In(taipei).Format("15:04"))
+}
+
 func (e exportEntry) meta() string {
-	return fmt.Sprintf("地點：%s　時間：%s–%s　字數：%d（更新於 %s）", e.Place,
-		e.Starts.In(taipei).Format("01/02 15:04"), e.Ends.In(taipei).Format("15:04"),
-		e.Chars, e.Updated.In(taipei).Format("01/02 15:04"))
+	if e.Speaker != "" {
+		return "講者：" + e.Speaker + "　" + e.scheduleMeta()
+	}
+	return e.scheduleMeta()
 }
 
 // exportReflections renders the caller's reflections as Markdown.
@@ -269,7 +295,8 @@ func (h *handler) exportReflections(w http.ResponseWriter, r *http.Request) {
 		out.WriteString("尚未撰寫任何心得。\n")
 	}
 	for _, e := range items {
-		fmt.Fprintf(&out, "## %s\n\n%s\n\n%s\n\n", e.Name, e.meta(), e.Body)
+		fmt.Fprintf(&out, "## %s\n\n%s　字數：%d（更新於 %s）\n\n%s\n\n", e.Name, e.scheduleMeta(),
+			e.Chars, e.Updated.In(taipei).Format("01/02 15:04"), e.Body)
 	}
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="qracon-2026-reflections.md"`)

@@ -40,6 +40,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	h := &handler{db: db, key: key, authentication: authentication}
 	go h.reminderLoop()
 	go h.announcementPushLoop()
+	go h.pendingNotificationPushLoop()
 	register := func(pattern string, roles []string, fn http.HandlerFunc) {
 		var endpoint http.Handler = fn
 		if len(roles) > 0 {
@@ -95,6 +96,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("DELETE /api/admin/lottery/prizes/{id}", []string{"agenda"}, h.deletePrize)
 	register("PUT /api/admin/lottery/prizes/{id}/image", []string{"agenda"}, h.uploadPrizeImage)
 	register("POST /api/admin/lottery/prizes/{id}/draw", []string{"agenda"}, h.drawPrize)
+	register("POST /api/admin/lottery/reset", []string{"agenda"}, h.resetDraws)
 	register("POST /api/admin/lottery/draws/{id}/forfeit", []string{"agenda"}, h.forfeitDraw)
 	register("GET /api/lottery/prizes/{id}/image", nil, h.prizeImage)
 	register("GET /api/admin/lottery/draws/{id}", []string{"agenda"}, h.drawCard)

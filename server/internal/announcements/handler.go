@@ -28,6 +28,7 @@ type createRequest struct {
 	BodyMarkdown string          `json:"bodyMarkdown"`
 	Category     *string         `json:"category"`
 	UnpublishAt  json.RawMessage `json:"unpublishAt"`
+	IsPinned     bool            `json:"isPinned"`
 }
 
 type patchRequest struct {
@@ -125,6 +126,7 @@ func (h *handler) serveStaff(w http.ResponseWriter, r *http.Request) {
 			BodyMarkdown: body.BodyMarkdown,
 			Category:     body.Category,
 			UnpublishAt:  unpublishAt,
+			IsPinned:     body.IsPinned,
 		})
 		if err != nil {
 			h.writeServiceError(w, err)

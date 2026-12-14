@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -141,7 +142,7 @@ func (h *handler) pushSubscribe(w http.ResponseWriter, r *http.Request) {
 	if !decodeLimit(w, r, &in, 4096) {
 		return
 	}
-	if !strings.HasPrefix(in.Endpoint, "https://") || len(in.Endpoint) > 1024 {
+	if len(in.Endpoint) > 1024 {
 		failure(w, http.StatusBadRequest, "invalid_subscription")
 		return
 	}
@@ -151,6 +152,11 @@ func (h *handler) pushSubscribe(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		respond(w, http.StatusOK, map[string]bool{"ok": true})
+		return
+	}
+	// The server later POSTs to this address, so only the browser vendors' push services are accepted.
+	if !knownPushEndpoint(in.Endpoint) {
+		failure(w, http.StatusBadRequest, "invalid_subscription")
 		return
 	}
 	if in.Keys.P256dh == "" || in.Keys.Auth == "" || len(in.Keys.P256dh) > 200 || len(in.Keys.Auth) > 100 {
@@ -189,29 +195,45 @@ func (h *handler) sendPush(user, title, body, tag string) {
 		}
 	}
 	rows.Close()
-	payload, _ := json.Marshal(map[string]string{"title": title, "body": body, "tag": tag})
 	for _, s := range subs {
-		resp, err := webpush.SendNotificationWithContext(ctx, payload, &webpush.Subscription{Endpoint: s.endpoint, Keys: webpush.Keys{P256dh: s.p256dh, Auth: s.auth}}, &webpush.Options{
+		status, err := sendWebPush(ctx, s.endpoint, s.p256dh, s.auth, pub, priv, title, body, tag)
+		if err != nil {
+			slog.Warn("push send failed", "error", err)
+			continue
+		}
+		switch {
+		case status == http.StatusNotFound || status == http.StatusGone:
+			h.db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE endpoint=$1`, s.endpoint)
+		case status >= 200 && status < 300:
+			h.db.ExecContext(ctx, `UPDATE push_subscriptions SET last_ok_at=clock_timestamp() WHERE endpoint=$1`, s.endpoint)
+		default:
+			slog.Warn("push rejected", "status", status)
+		}
+	}
+}
+
+func sendWebPush(ctx context.Context, endpoint, p256dh, authKey, pub, priv, title, body, tag string) (int, error) {
+	payload, err := json.Marshal(map[string]string{"title": title, "body": body, "tag": tag})
+	if err != nil {
+		return 0, err
+	}
+	resp, err := webpush.SendNotificationWithContext(ctx, payload,
+		&webpush.Subscription{Endpoint: endpoint, Keys: webpush.Keys{P256dh: p256dh, Auth: authKey}},
+		&webpush.Options{
 			Subscriber:      "https://qracon.entangletech.tw/2026/",
 			VAPIDPublicKey:  pub,
 			VAPIDPrivateKey: priv,
 			TTL:             3600,
 			Urgency:         webpush.UrgencyHigh,
+			// The library pads every message up to the record size (default 4096), which with its header exceeds
+			// Mozilla's 4096-byte body limit (HTTP 413). Our payloads are well under 1 KB.
+			RecordSize: 2048,
 		})
-		if err != nil {
-			slog.Warn("push send failed", "error", err)
-			continue
-		}
-		resp.Body.Close()
-		switch {
-		case resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone:
-			h.db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE endpoint=$1`, s.endpoint)
-		case resp.StatusCode >= 200 && resp.StatusCode < 300:
-			h.db.ExecContext(ctx, `UPDATE push_subscriptions SET last_ok_at=clock_timestamp() WHERE endpoint=$1`, s.endpoint)
-		default:
-			slog.Warn("push rejected", "status", resp.StatusCode)
-		}
+	if err != nil {
+		return 0, err
 	}
+	resp.Body.Close()
+	return resp.StatusCode, nil
 }
 
 // --- In-site notifications ---
@@ -241,7 +263,9 @@ func (h *handler) myNotifications(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT id,kind,title,body,created_at,read_at IS NOT NULL FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 30`, user)
+	rows, err := h.db.QueryContext(r.Context(), `SELECT n.id,n.kind,n.title,n.body,n.created_at,n.read_at IS NOT NULL FROM notifications n WHERE n.user_id=$1
+		AND (n.announcement_id IS NULL OR EXISTS(SELECT 1 FROM announcements a WHERE a.id=n.announcement_id AND a.is_published AND (a.unpublish_at IS NULL OR a.unpublish_at > clock_timestamp())))
+		ORDER BY n.id DESC LIMIT 30`, user)
 	if err != nil {
 		internal(w)
 		return
@@ -439,4 +463,25 @@ func (h *handler) sendReminders(column, from, until string, final bool) {
 		}
 		go h.sendPush(d.user, title, body, kind)
 	}
+}
+
+// knownPushEndpoint accepts only https endpoints on the Web Push services of Chrome/Edge/Android (FCM), Firefox,
+// Safari/iOS and Windows (WNS). A subscription pointing anywhere else would turn the server into an HTTP client for
+// whatever address a signed-in user typed in.
+func knownPushEndpoint(endpoint string) bool {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "https" || u.User != nil || (u.Port() != "" && u.Port() != "443") {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	switch {
+	case host == "fcm.googleapis.com", host == "android.googleapis.com":
+		return true
+	}
+	for _, suffix := range []string{".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"} {
+		if strings.HasSuffix(host, suffix) {
+			return true
+		}
+	}
+	return false
 }

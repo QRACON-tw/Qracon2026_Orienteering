@@ -310,3 +310,34 @@ func (h *handler) forfeitDraw(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, map[string]string{"status": "forfeit"})
 }
+
+// resetDraws starts a fresh round when the stage lottery page is opened: every earlier draw is copied to
+// lottery_draws_archive and removed, so the page behaves as if nothing had been drawn.
+func (h *handler) resetDraws(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	tx, err := h.db.BeginTx(ctx, nil)
+	if err != nil {
+		internal(w)
+		return
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(7311019)"); err != nil {
+		internal(w)
+		return
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO lottery_draws_archive SELECT d.*, clock_timestamp() FROM lottery_draws d`); err != nil {
+		internal(w)
+		return
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM lottery_draws`)
+	if err != nil {
+		internal(w)
+		return
+	}
+	if tx.Commit() != nil {
+		internal(w)
+		return
+	}
+	n, _ := res.RowsAffected()
+	respond(w, http.StatusOK, map[string]int64{"cleared": n})
+}

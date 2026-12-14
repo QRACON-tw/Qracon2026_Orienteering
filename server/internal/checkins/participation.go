@@ -35,6 +35,21 @@ var gameRules = map[string]map[string]participationRule{
 // to people holding a confirmed seat, so the no-show list can be built from who did not check in.
 const workshopTarget = "nvidia-workshop"
 
+// labTargetPrefix: on-site check-in for one lab-tour session ("lab:<signup event id>"). Same rules as the workshop:
+// attendance only (no QXP), and only for people holding a confirmed seat in that session.
+const labTargetPrefix = "lab:"
+
+// attendanceEvent returns the signup event a check-in-only target refers to.
+func attendanceEvent(target string) (string, bool) {
+	if target == workshopTarget {
+		return workshopTarget, true
+	}
+	if id, ok := strings.CutPrefix(target, labTargetPrefix); ok && id != "" {
+		return id, true
+	}
+	return "", false
+}
+
 var questionRule = participationRule{rule: "lecture_question", ladder: []int{15, 10}}
 
 func (p participationRule) points(count int) int {
@@ -70,7 +85,7 @@ func (h *handler) ruleFor(r *http.Request, target, action string) (participation
 	if target == lunchAddonTarget {
 		return participationRule{ladder: []int{0}, max: 1}, action == "purchase", nil
 	}
-	if target == workshopTarget {
+	if _, ok := attendanceEvent(target); ok {
 		return participationRule{ladder: []int{0}, max: 1}, action == "checkin", nil
 	}
 	if actions, ok := gameRules[target]; ok {
@@ -136,8 +151,19 @@ func (h *handler) summary(r *http.Request, user, target string) (participantSumm
 	if lunch.Valid {
 		s.LunchAt = &lunch.Time
 	}
-	if target == workshopTarget {
-		_ = h.db.QueryRowContext(r.Context(), `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, workshopTarget, user).Scan(&s.Signup)
+	if eventID, ok := attendanceEvent(target); ok {
+		_ = h.db.QueryRowContext(r.Context(), `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, eventID, user).Scan(&s.Signup)
+	}
+	if station, ok := strings.CutPrefix(target, manualCheckinPrefix); ok {
+		// 補簽到 target: done when the person has a check-in for that session, however it was made.
+		var done bool
+		if err := h.db.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM station_checkins WHERE user_id=$1 AND station_id=$2)`, user, station).Scan(&done); err != nil {
+			return s, err
+		}
+		if done {
+			s.Counts["checkin"] = 1
+		}
+		return s, nil
 	}
 	rows, err := h.db.QueryContext(r.Context(), "SELECT action, count(*) FROM participation_logs WHERE user_id=$1 AND target=$2 GROUP BY action", user, target)
 	if err != nil {
@@ -203,6 +229,10 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusForbidden, "target_not_allowed")
 		return
 	}
+	if station, ok := strings.CutPrefix(in.Target, manualCheckinPrefix); ok {
+		h.manualStationCheckin(w, r, in.UserID, station, in.Action)
+		return
+	}
 	rule, ok, err := h.ruleFor(r, in.Target, in.Action)
 	if err != nil {
 		internal(w)
@@ -250,9 +280,9 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 		failure(w, http.StatusConflict, "already_has_lunch")
 		return
 	}
-	if in.Target == workshopTarget {
+	if eventID, ok := attendanceEvent(in.Target); ok {
 		var status string
-		err := tx.QueryRowContext(ctx, `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, workshopTarget, in.UserID).Scan(&status)
+		err := tx.QueryRowContext(ctx, `SELECT status FROM signups WHERE event_id=$1 AND user_id=$2`, eventID, in.UserID).Scan(&status)
 		if errors.Is(err, sql.ErrNoRows) {
 			failure(w, http.StatusConflict, "not_signed_up")
 			return
@@ -313,6 +343,95 @@ func (h *handler) recordParticipation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s, err := h.summary(r, in.UserID, in.Target)
+	if err != nil {
+		internal(w)
+		return
+	}
+	respond(w, http.StatusCreated, map[string]any{"points": points, "participant": s})
+}
+
+// manualCheckinPrefix marks a 登錄參與 target that checks a person in to an agenda session on their behalf
+// (補簽到, e.g. when they could not reach the screen's QR code in time).
+const manualCheckinPrefix = "checkin:"
+
+func (h *handler) manualStationCheckin(w http.ResponseWriter, r *http.Request, userID, station, action string) {
+	if action != "checkin" {
+		failure(w, http.StatusBadRequest, "invalid_action")
+		return
+	}
+	ctx := r.Context()
+	actor, _ := auth.SessionIdentity(r)
+	if actor == userID {
+		failure(w, http.StatusForbidden, "self_not_allowed")
+		return
+	}
+	tx, err := h.db.BeginTx(ctx, nil)
+	if err != nil {
+		internal(w)
+		return
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock_shared($1)", scoring.SettlementLockKey); err != nil {
+		internal(w)
+		return
+	}
+	var active bool
+	if err := tx.QueryRowContext(ctx, `SELECT status='active' FROM users WHERE id=$1 FOR UPDATE`, userID).Scan(&active); errors.Is(err, sql.ErrNoRows) || (err == nil && !active) {
+		failure(w, http.StatusNotFound, "participant_unavailable")
+		return
+	} else if err != nil {
+		internal(w)
+		return
+	}
+	var exists bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM stations WHERE id=$1)`, station).Scan(&exists); err != nil || !exists {
+		if err != nil {
+			internal(w)
+		} else {
+			failure(w, http.StatusNotFound, "station_unavailable")
+		}
+		return
+	}
+	var already bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM station_checkins WHERE user_id=$1 AND station_id=$2)`, userID, station).Scan(&already); err != nil {
+		internal(w)
+		return
+	}
+	if already {
+		failure(w, http.StatusConflict, "limit_reached")
+		return
+	}
+	var now, cutoff time.Time
+	if err := tx.QueryRowContext(ctx, `SELECT clock_timestamp(), (value #>> '{}')::timestamptz FROM config WHERE key='scoring.cutoff_at' FOR SHARE`).Scan(&now, &cutoff); err != nil {
+		internal(w)
+		return
+	}
+	points := 0
+	if now.Before(cutoff) {
+		points = 5
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO station_checkins(user_id, station_id, created_at) VALUES($1,$2,$3)`, userID, station, now); err != nil {
+		internal(w)
+		return
+	}
+	if points > 0 {
+		// Same rule and dedupe key as a normal check-in, so the two can never both score.
+		if _, err := tx.ExecContext(ctx, `INSERT INTO score_events(id,user_id,rule_id,points,slot_id,ref_type,ref_id,dedupe_key,actor_id,created_at,occurred_at)
+			VALUES(gen_random_uuid()::text,$1,'station_checkin',$3,$2,'station_checkin',$2,'station_checkin:' || jsonb_build_array($1::text,$2::text)::text,$4,$5,$5)`, userID, station, points, actor, now); err != nil {
+			internal(w)
+			return
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO participation_logs(id,user_id,target,action,points,actor_id,created_at) VALUES(gen_random_uuid()::text,$1,$2,'checkin',0,$3,$4)`,
+		userID, manualCheckinPrefix+station, actor, now); err != nil {
+		internal(w)
+		return
+	}
+	if tx.Commit() != nil {
+		internal(w)
+		return
+	}
+	s, err := h.summary(r, userID, manualCheckinPrefix+station)
 	if err != nil {
 		internal(w)
 		return

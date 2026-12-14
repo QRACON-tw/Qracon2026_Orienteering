@@ -52,6 +52,7 @@ type CreateInput struct {
 	BodyMarkdown string
 	Category     *string
 	UnpublishAt  *time.Time
+	IsPinned     bool
 }
 
 // PatchInput keeps explicit nulls distinct from omitted fields for category

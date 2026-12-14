@@ -134,9 +134,9 @@ func (r *PostgresRepository) Create(ctx context.Context, actorID string, input C
 		INSERT INTO announcements (
 			id, category, title, body_markdown, published_by, published_at,
 			unpublish_at, is_published, is_pinned, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, FALSE, $6)
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, $8, $6)
 		RETURNING published_at, updated_at`,
-		id, category, input.Title, input.BodyMarkdown, actorID, now, input.UnpublishAt,
+		id, category, input.Title, input.BodyMarkdown, actorID, now, input.UnpublishAt, input.IsPinned,
 	).Scan(&publishedAt, &updatedAt)
 	if err != nil {
 		return StaffAnnouncement{}, databaseError("insert announcement", err)

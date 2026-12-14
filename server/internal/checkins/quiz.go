@@ -72,15 +72,15 @@ func loadQuestions(ctx context.Context, q queryer, station string) ([]quizQuesti
 	return items, rows.Err()
 }
 
-// quizStatus: the quiz is open while the session is in its 閉幕 state (set from the admin console), until the
-// global scoring cutoff. There is no clock-based window.
-func quizStatus(displayState string, now, cutoff time.Time, count int) string {
+// quizStatus: the quiz opens by itself when the session's scheduled end time is reached (or earlier when staff
+// press 閉幕 in the admin console) and stays open for everyone until the global scoring cutoff (17:00).
+func quizStatus(displayState string, ends, now, cutoff time.Time, count int) string {
 	switch {
 	case count == 0:
 		return "unavailable"
 	case !now.Before(cutoff):
 		return "closed"
-	case displayState != "end":
+	case displayState != "end" && now.Before(ends):
 		return "upcoming"
 	}
 	return "open"
@@ -115,8 +115,8 @@ func (h *handler) getQuiz(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	v.OpensAt, v.ClosesAt = starts, ends.Add(quizWindowAfter)
-	v.Status = quizStatus(displayState, now, cutoff, len(questions))
+	v.OpensAt, v.ClosesAt = ends, cutoff
+	v.Status = quizStatus(displayState, ends, now, cutoff, len(questions))
 	if submitted.Valid {
 		v.Submitted, v.CorrectN = &submitted.Time, int(correct.Int64)
 		if err := h.attachResults(ctx, user, id, questions); err != nil {
@@ -236,10 +236,11 @@ func (h *handler) submitQuiz(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var displayState string
+	var ends time.Time
 	var checked bool
-	err := tx.QueryRowContext(ctx, `SELECT display_state,
+	err := tx.QueryRowContext(ctx, `SELECT display_state, ends_at,
 		EXISTS(SELECT 1 FROM station_checkins WHERE user_id=$1 AND station_id=$2)
-		FROM stations WHERE id=$2`, user, id).Scan(&displayState, &checked)
+		FROM stations WHERE id=$2`, user, id).Scan(&displayState, &ends, &checked)
 	if errors.Is(err, sql.ErrNoRows) {
 		failure(w, http.StatusNotFound, "station_unavailable")
 		return
@@ -257,7 +258,7 @@ func (h *handler) submitQuiz(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	if s := quizStatus(displayState, now, cutoff, len(questions)); s != "open" {
+	if s := quizStatus(displayState, ends, now, cutoff, len(questions)); s != "open" {
 		failure(w, http.StatusLocked, "quiz_"+s)
 		return
 	}
