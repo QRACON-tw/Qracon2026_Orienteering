@@ -32,9 +32,9 @@ func (r *PostgresRepository) LoadProfile(ctx context.Context, userID UserID) (Sn
 			COALESCE(NULLIF(u.nickname,''),u.display_name),
 			u.school,
 			u.avatar_id,
-			CASE WHEN clock.now_at < cutoff.cutoff_at THEN live_activity.qualifying_activity_count
+			CASE WHEN clock.now_at < cutoff.cutoff_at OR u.role <> 'attendee' THEN live_activity.qualifying_activity_count
 			     ELSE frozen.qualifying_activity_count END,
-			CASE WHEN clock.now_at < cutoff.cutoff_at THEN live_score.qxp
+			CASE WHEN clock.now_at < cutoff.cutoff_at OR u.role <> 'attendee' THEN live_score.qxp
 			     ELSE frozen.qxp END
 		FROM users AS u
 		CROSS JOIN LATERAL (
@@ -88,7 +88,7 @@ func (r *PostgresRepository) LoadProfile(ctx context.Context, userID UserID) (Sn
 		WHERE u.id = $1
 		  AND u.status = 'active'
 		  AND u.role IN ('attendee', 'worker', 'admin')
-		  AND (clock.now_at < cutoff.cutoff_at OR frozen.qxp IS NOT NULL)`, string(userID)).Scan(
+		  AND (clock.now_at < cutoff.cutoff_at OR u.role <> 'attendee' OR frozen.qxp IS NOT NULL)`, string(userID)).Scan(
 		&snapshot.DisplayName,
 		&school,
 		&snapshot.AvatarID,
