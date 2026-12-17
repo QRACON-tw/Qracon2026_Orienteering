@@ -167,7 +167,6 @@ function waitForCard() {
   if (!current || !queue.length) return;
   savePending();
   prompt.textContent = promptText();
-  if (cardCameraOn) void scanCardQr();
   if (hasNfc) {
     bindHint.textContent = replacing ? '請感應空白卡或已開卡的卡片。綁定成功後，原卡會停用。' : '請將卡片靠近手機背面。';
     void readNfc();
@@ -175,6 +174,10 @@ function waitForCard() {
     bindHint.textContent = replacing
       ? '請用手機感應已開卡的卡片，點開通知完成綁定。空白卡請用支援 Web NFC 的 Android 手機。'
       : '請用手機背面感應卡片，點開通知後會回到這一頁完成綁定。';
+  }
+  if (cardCameraOn) {
+    void scanCardQr(); // sets the QR hint (or its camera error) synchronously, so it is mentioned alongside the NFC option
+    if (hasNfc && bindHint.textContent?.includes('QR')) bindHint.textContent += ' 也可以直接把卡片靠近手機背面感應。';
   }
 }
 
@@ -462,6 +465,12 @@ if (returnedCard && pending) {
   stepTicket.hidden = true;
   stepBind.hidden = false;
   void bind(returnedCard);
+} else if (token && params.get('account')) {
+  // 現場報名 hands the new attendee over here: look the account up and go straight to binding a card.
+  const account = params.get('account')!;
+  history.replaceState(null, '', location.pathname);
+  cardCameraOn = true; // the badge's blank QR is scanned straight away; NFC works in parallel where the device supports it
+  void lookup(account);
 } else {
   if (token) void scanTicket();
 }

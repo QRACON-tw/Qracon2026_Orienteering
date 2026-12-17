@@ -143,6 +143,8 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("POST /api/worker/reception/lookup", staff, h.receptionLookup)
 	register("POST /api/worker/reception/bind", staff, h.receptionBind)
 	register("POST /api/worker/reception/diet", staff, h.receptionDiet)
+	register("POST /api/worker/walkin", staff, h.walkIn)
+	register("POST /api/worker/walkin/find", staff, h.walkInFind)
 	register("GET /api/admin/lunch-stats", []string{"admin"}, h.lunchStats)
 	register("POST /api/worker/reception/replacement-card", []string{"replacement"}, h.newReplacementCard)
 	register("POST /api/worker/cards/new", staff, h.newCard)

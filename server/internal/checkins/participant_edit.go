@@ -1,6 +1,7 @@
 package checkins
 
 import (
+	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
@@ -165,24 +166,26 @@ func (h *handler) addAttendee(w http.ResponseWriter, r *http.Request) {
 	if ticket == "" {
 		ticket = "現場加入"
 	}
-	// The QR content uses the same 32-character shape as a KKTIX ticket so the reception and participation
-	// scanners accept it; it is shown in the admin right after adding the person.
-	qr, err := newManualQR()
-	if err != nil {
-		internal(w)
-		return
-	}
-	var id, account string
-	err = h.db.QueryRowContext(r.Context(), `WITH k AS (SELECT upper(substr(md5(gen_random_uuid()::text),1,8)) AS code),
-		u AS (INSERT INTO users(id,ticket_number,password_hash,display_name,nickname,avatar_id,role,status)
-			SELECT 'manual-'||lower(code),'MANUAL-'||code,'!',$1,$2,'quantum-scout','attendee','active' FROM k RETURNING id, ticket_number),
-		t AS (INSERT INTO kktix_tickets(user_id,kktix_id,qr_serial,ticket_type,email) SELECT id,'manual:'||id,$5,$3,$4 FROM u)
-		SELECT id, ticket_number FROM u`, name, nick, ticket, strings.TrimSpace(in.Email), qr).Scan(&id, &account)
+	id, account, qr, err := h.createWalkIn(r.Context(), name, nick, ticket, strings.TrimSpace(in.Email))
 	if err != nil {
 		internal(w)
 		return
 	}
 	respond(w, http.StatusCreated, map[string]string{"userId": id, "account": account, "qr": qr})
+}
+
+// createWalkIn inserts a hand-added attendee. The QR content uses the same 32-character shape as a KKTIX ticket so the
+// reception and participation scanners accept it; the admin shows it right after adding the person.
+func (h *handler) createWalkIn(ctx context.Context, name, nick, ticket, email string) (id, account, qr string, err error) {
+	if qr, err = newManualQR(); err != nil {
+		return
+	}
+	err = h.db.QueryRowContext(ctx, `WITH k AS (SELECT upper(substr(md5(gen_random_uuid()::text),1,8)) AS code),
+		u AS (INSERT INTO users(id,ticket_number,password_hash,display_name,nickname,avatar_id,role,status)
+			SELECT 'manual-'||lower(code),'MANUAL-'||code,'!',$1,$2,'quantum-scout','attendee','active' FROM k RETURNING id, ticket_number),
+		t AS (INSERT INTO kktix_tickets(user_id,kktix_id,qr_serial,ticket_type,email) SELECT id,'manual:'||id,$5,$3,$4 FROM u)
+		SELECT id, ticket_number FROM u`, name, nick, ticket, email, qr).Scan(&id, &account)
+	return
 }
 
 // newManualQR returns 32 random lowercase hex characters (the KKTIX ticket QR shape).

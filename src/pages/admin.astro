@@ -49,7 +49,6 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <button type="button" data-admin-tab="console">展示控制台</button>
           <button type="button" data-admin-tab="notices">大會公告</button>
           <button type="button" data-admin-tab="participants">參加者總表</button>
-          <button type="button" data-admin-tab="addon">加購（現場票・餐券）</button>
           <button type="button" data-admin-tab="activity">活動紀錄</button>
           <button type="button" data-admin-tab="signups">工作坊與實驗室</button>
           <p class="admin-nav-group"><span>02</span>內容</p>
@@ -257,37 +256,6 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           </table>
           <p class="admin-feature-status" data-roster-status role="status" aria-live="polite"></p>
         </section>
-        <section class="admin-feature" data-addon-panel data-admin-section="addon" aria-labelledby="addon-title" hidden>
-          <h2 id="addon-title">加購</h2>
-          <p>現場票與餐券加購放在同一處。只有總管理員可以操作。</p>
-          <h3>現場票</h3>
-          <p>票種固定為「現場加購票」。</p>
-          <form class="addon-form" data-addon-form>
-            <label>姓名<input name="name" maxlength="40" required autocomplete="off" /></label>
-            <label>暱稱（選填）<input name="nickname" maxlength="20" autocomplete="off" /></label>
-            <label>Email（選填）<input name="email" type="email" autocomplete="off" /></label>
-            <fieldset class="addon-diet"><legend>餐點（加購餐券必選）</legend>
-              <label><input type="radio" name="diet" value="" checked /> 不加購餐券</label>
-              <label><input type="radio" name="diet" value="meat" /> 葷食</label>
-              <label><input type="radio" name="diet" value="veg" /> 素食</label>
-            </fieldset>
-            <button class="admin-action" type="submit">建立現場票</button>
-          </form>
-          <div class="addon-made" data-addon-made hidden>
-            <p class="admin-feature-status" data-addon-result role="status"></p>
-            <div class="addon-qr" data-addon-qr></div>
-            <p data-addon-account></p>
-            <button class="admin-secondary" type="button" data-addon-again>再建立一張</button>
-          </div>
-          <h3>餐券加購</h3>
-          <p>搜尋已在名單中的參加者，直接按「葷食加購」或「素食加購」就會登記並記下葷素。已經有餐券的人不能重複加購。</p>
-          <input class="roster-search" type="search" placeholder="搜尋姓名、暱稱、票號或票種" data-addon-search aria-label="搜尋參加者" />
-          <table class="console-table">
-            <thead><tr><th>姓名</th><th>票種</th><th>餐券</th><th>點選即加購</th></tr></thead>
-            <tbody data-addon-rows></tbody>
-          </table>
-          <p class="admin-feature-status" data-addon-status role="status" aria-live="polite"></p>
-        </section>
         <section class="admin-feature" data-cards-panel data-admin-section="cards" aria-labelledby="cards-title" hidden>
           <h2 id="cards-title">吊牌卡號</h2>
           <p class="admin-feature-status" data-card-proof role="status" aria-live="polite"></p>
@@ -425,7 +393,6 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
     </main>
     <script src="../scripts/admin.ts"></script>
     <script src="../scripts/admin-notes.ts"></script>
-    <script src="../scripts/admin-addon.ts"></script>
     <script src="../scripts/admin-kktix.ts"></script>
     <script src="../scripts/admin-quiz.ts"></script>
     <script src="../scripts/admin-shell.ts"></script>
