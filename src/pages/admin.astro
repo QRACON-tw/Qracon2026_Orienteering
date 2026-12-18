@@ -143,12 +143,14 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <header><div><p class="signup-kind" data-wk-picked-meal></p><h3>找出要加購的會眾</h3></div></header>
             <div class="wk-meal">
               <div class="wk-scan">
+                <span class="wk-label">掃會眾的票券、吊牌或個人 QR Code</span>
+                <button type="button" class="admin-secondary wk-control" data-wk-scan>開啟相機掃描</button>
                 <video data-wk-video playsinline muted hidden></video>
-                <p class="signup-when" data-wk-scan-hint>掃會眾的票券、吊牌或個人 QR Code。</p>
-                <button type="button" class="admin-secondary" data-wk-scan>開啟相機掃描</button>
+                <p class="wk-hint" data-wk-scan-hint></p>
               </div>
               <div class="wk-find">
-                <label>或用姓名、暱稱搜尋<input type="search" data-wk-search autocomplete="off" placeholder="至少輸入 2 個字" /></label>
+                <label class="wk-label" for="wk-search">或用姓名、暱稱搜尋</label>
+                <input id="wk-search" class="wk-control" type="search" data-wk-search autocomplete="off" placeholder="至少輸入 2 個字" />
                 <ul class="wk-matches" data-wk-matches aria-live="polite"></ul>
               </div>
             </div>

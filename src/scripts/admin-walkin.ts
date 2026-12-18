@@ -68,7 +68,7 @@ panel.querySelectorAll<HTMLButtonElement>('[data-wk-pick]').forEach((button) => 
     matches.replaceChildren();
     confirmBox.hidden = true;
     candidate = null;
-    scanHint.textContent = '掃會眾的票券、吊牌或個人 QR Code。';
+    scanHint.textContent = '';
     show('meal');
   }
 }));

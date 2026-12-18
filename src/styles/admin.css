@@ -530,7 +530,12 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .wk-form .wk-actions{grid-column:1/-1;margin-top:4px}
 .wk-actions .admin-action,.wk-actions .admin-secondary,.wk-scan .admin-secondary{min-height:48px;padding:8px 24px}
 .wk-meal{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:4px}
-.wk-scan,.wk-find{display:grid;gap:10px;align-content:start}
+.wk-scan,.wk-find{display:grid;gap:8px;align-content:start}
+.wk-label{display:block;font-size:.85rem;font-weight:700;line-height:1.5}
+.wk-meal .wk-control{box-sizing:border-box;width:100%;height:48px;min-height:48px;margin:0;padding:0 12px;font:inherit;font-size:1.05rem}
+.wk-meal button.wk-control{font-weight:700;border-width:1.5px!important}
+.wk-hint{margin:0;font-size:.85rem;color:#45453f;line-height:1.6}
+.wk-hint:empty{display:none}
 .wk-scan video{width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;background:#000;border:1.5px solid #000;border-radius:8px}
 .wk-scan video[hidden]{display:none}
 .wk-matches{display:grid;gap:8px;margin:0;padding:0;list-style:none}
