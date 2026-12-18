@@ -513,7 +513,7 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .lunch-live-time{grid-column:1/-1;margin:0;font-size:.78rem;color:#555}
 
 /* 現場報名分頁：用跟「工作坊與實驗室」同一種白底圓角卡片，內容是規則的格線／表單列。 */
-.wk-card{max-width:880px;margin-bottom:14px}
+.wk-card{margin-bottom:14px}
 .wk-card[hidden]{display:none}
 .wk-matrix{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;padding-top:4px}
 .wk-col{padding:2px 0 6px;font-size:.78rem;font-weight:900;letter-spacing:.14em;color:#555;text-align:center;border-bottom:1.5px solid #000}
@@ -552,6 +552,12 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
   .wk-form,.wk-meal{grid-template-columns:1fr}
 }
 
+/* 桌機與平板：短的分頁也從上方開始排（原本格線把多餘高度分給各列，短內容會掉到畫面中間）；側欄底部按鈕不畫時間軸圓點。 */
+@media (min-width:701px){
+  body.admin-signed-in .admin-panel{align-content:start}
+  .admin-page .admin-nav .nav-foot button::before,.admin-page .admin-nav .nav-foot button::after{display:none}
+  .admin-page .admin-nav .nav-foot button{width:auto;margin:0 0 0 22px;border:2px solid var(--ink)!important;border-radius:4px;text-align:center}
+}
 /* 平板（701–1023px）：同一套完整後台，導覽列由左側欄改成頂端可橫向捲動的分頁列，內容吃滿寬度。 */
 @media (min-width:701px) and (max-width:1023px){
   body.admin-signed-in{--wk-gutter:clamp(16px,3vw,28px)}
