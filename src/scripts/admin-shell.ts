@@ -834,7 +834,8 @@ if (feature && nav && consolePanel) {
     await loadNotices();
     nStatus.textContent = `已發布「${created.title}」。`;
   });
-  const syncParticipants = () => { const on = document.body.classList.contains('admin-signed-in'); nPanel.hidden = !on; pPanel.hidden = !on; aPanel.hidden = !on; sPanel.hidden = !on; acPanel.hidden = !on; oPanel.hidden = !on; cPanel.hidden = !on; };
+  const wPanel = document.querySelector<HTMLElement>('[data-walkin-panel]')!;
+  const syncParticipants = () => { const on = document.body.classList.contains('admin-signed-in'); wPanel.hidden = !on; nPanel.hidden = !on; pPanel.hidden = !on; aPanel.hidden = !on; sPanel.hidden = !on; acPanel.hidden = !on; oPanel.hidden = !on; cPanel.hidden = !on; };
   new MutationObserver(syncParticipants).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // Auto-sync while the console is on screen.

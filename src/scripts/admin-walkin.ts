@@ -1,5 +1,5 @@
-// 現場報名: one page for the on-site desk, sized for a tablet. Staff pick what is sold (ticket, ticket + meat/veg meal,
-// or only a meal coupon); for a ticket the attendee fills in their own details, then the page hands off to 報到綁卡.
+// 現場報名 (admin tab): the on-site desk, usable on a tablet. Staff pick what is sold (ticket, ticket + meat/veg meal,
+// or only a meal coupon); for a ticket the attendee fills in their own details, then it hands off to 報到綁卡.
 import { base, readToken, request } from './checkin-api';
 import { qrDecoder } from './qr-decoder';
 
@@ -15,18 +15,22 @@ const ERRORS: Record<string, string> = {
   forbidden: '這個帳號不能使用現場報名。',
 };
 
-const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const panel = document.querySelector<HTMLElement>('[data-walkin-panel]');
+if (panel) init(panel);
+
+function init(panel: HTMLElement) {
+const $ = <T extends HTMLElement>(selector: string) => panel.querySelector<T>(selector)!;
 const steps = ['choose', 'form', 'meal', 'done'] as const;
 type Step = (typeof steps)[number];
-const status = $('[data-status]');
-const form = $<HTMLFormElement>('[data-form]');
-const submit = $<HTMLButtonElement>('[data-submit]');
-const video = $<HTMLVideoElement>('[data-video]');
-const scanHint = $('[data-scan-hint]');
-const search = $<HTMLInputElement>('[data-search]');
-const matches = $<HTMLUListElement>('[data-matches]');
-const confirmBox = $('[data-confirm]');
-const token = readToken('qracon.worker.session') || readToken();
+const status = $('[data-wk-status]');
+const form = $<HTMLFormElement>('[data-wk-form]');
+const submit = $<HTMLButtonElement>('[data-wk-submit]');
+const video = $<HTMLVideoElement>('[data-wk-video]');
+const scanHint = $('[data-wk-scan-hint]');
+const search = $<HTMLInputElement>('[data-wk-search]');
+const matches = $<HTMLUListElement>('[data-wk-matches]');
+const confirmBox = $('[data-wk-confirm]');
+const currentToken = () => readToken('qracon.worker.session') || readToken();
 let kind: 'ticket' | 'meal' = 'ticket';
 let diet = '';
 let candidate: { userId?: string; scan?: string; name: string } | null = null;
@@ -34,17 +38,14 @@ let stopCamera: (() => void) | null = null;
 let busy = false;
 let leaving = false; // the ticket was sold and the page is handing off to the bind step: keep the form locked
 
-if (!token) status.textContent = '請先在地圖頁以工作人員帳號登入。';
-
 function show(step: Step) {
   stopScan();
-  for (const name of steps) $<HTMLElement>(`[data-step="${name}"]`).hidden = name !== step;
+  for (const name of steps) $<HTMLElement>(`[data-wk-step="${name}"]`).hidden = name !== step;
   status.textContent = '';
-  window.scrollTo({ top: 0 });
 }
 
 async function call(path: string, body: object) {
-  const response = await request(path, token, body);
+  const response = await request(path, currentToken(), body);
   if (response.status === 401 || response.status === 403) throw new Error('請先以工作人員帳號登入。');
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(ERRORS[data.error] ?? '暫時無法完成，請再試一次。');
@@ -53,17 +54,16 @@ async function call(path: string, body: object) {
 
 const label = () => (kind === 'ticket' ? `現場購票・${DIET[diet]}` : `加購餐券・${DIET[diet]}`);
 
-document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((button) => button.addEventListener('click', () => {
-  if (!token) return;
-  kind = button.dataset.pick as 'ticket' | 'meal';
+panel.querySelectorAll<HTMLButtonElement>('[data-wk-pick]').forEach((button) => button.addEventListener('click', () => {
+  kind = button.dataset.wkPick as 'ticket' | 'meal';
   diet = button.dataset.diet ?? '';
   if (kind === 'ticket') {
-    $('[data-picked]').textContent = label();
+    $('[data-wk-picked]').textContent = label();
     form.reset();
     show('form');
     form.querySelector<HTMLInputElement>('[name=name]')!.focus();
   } else {
-    $('[data-picked-meal]').textContent = label();
+    $('[data-wk-picked-meal]').textContent = label();
     search.value = '';
     matches.replaceChildren();
     confirmBox.hidden = true;
@@ -72,8 +72,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((button) => 
     show('meal');
   }
 }));
-document.querySelectorAll<HTMLButtonElement>('[data-back]').forEach((button) => button.addEventListener('click', () => show('choose')));
-$('[data-again]').addEventListener('click', () => show('choose'));
+panel.querySelectorAll<HTMLButtonElement>('[data-wk-back]').forEach((button) => button.addEventListener('click', () => show('choose')));
+$('[data-wk-again]').addEventListener('click', () => show('choose'));
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -100,20 +100,20 @@ form.addEventListener('submit', async (event) => {
 });
 
 function finish(title: string, text: string) {
-  $('[data-done-title]').textContent = title;
-  $('[data-done-text]').textContent = text;
+  $('[data-wk-done-title]').textContent = title;
+  $('[data-wk-done-text]').textContent = text;
   show('done');
 }
 
 // ---- meal coupon for an existing attendee ----
 function ask(target: { userId?: string; scan?: string; name: string }) {
   candidate = target;
-  $('[data-confirm-text]').textContent = `要為「${target.name}」加購餐券（${DIET[diet]}）嗎？`;
+  $('[data-wk-confirm-text]').textContent = `要為「${target.name}」加購餐券（${DIET[diet]}）嗎？`;
   confirmBox.hidden = false;
   confirmBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
-$('[data-confirm-cancel]').addEventListener('click', () => { confirmBox.hidden = true; candidate = null; });
-$('[data-confirm-ok]').addEventListener('click', async () => {
+$('[data-wk-confirm-cancel]').addEventListener('click', () => { confirmBox.hidden = true; candidate = null; });
+$('[data-wk-confirm-ok]').addEventListener('click', async () => {
   if (!candidate || busy) return;
   busy = true;
   status.textContent = '送出中…';
@@ -153,7 +153,7 @@ search.addEventListener('input', () => {
         item.append(button);
         return item;
       }));
-      if (!out.matches.length) matches.innerHTML = '<li class="walkin-empty">找不到符合的會眾。</li>';
+      if (!out.matches.length) matches.innerHTML = '<li class="wk-empty">找不到符合的會眾。</li>';
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : '暫時無法搜尋。';
     }
@@ -161,7 +161,7 @@ search.addEventListener('input', () => {
 });
 
 function stopScan() { stopCamera?.(); stopCamera = null; }
-$('[data-scan]').addEventListener('click', async () => {
+$('[data-wk-scan]').addEventListener('click', async () => {
   stopScan();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { scanHint.textContent = '此連線無法使用相機（需 HTTPS），請改用姓名搜尋。'; return; }
   let stream: MediaStream;
@@ -196,3 +196,9 @@ $('[data-scan]').addEventListener('click', async () => {
   }
 });
 window.addEventListener('pagehide', stopScan);
+// Leaving the tab turns the camera off; coming back from a finished sale starts at the menu again.
+document.querySelectorAll<HTMLElement>('[data-admin-tab]').forEach((tab) => tab.addEventListener('click', () => {
+  stopScan();
+  if (tab.dataset.adminTab === 'walkin' && !$<HTMLElement>('[data-wk-step="done"]').hidden) show('choose');
+}));
+}

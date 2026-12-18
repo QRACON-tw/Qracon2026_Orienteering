@@ -46,6 +46,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
           <div class="nav-clock" aria-hidden="true"><b data-nav-clock>--:--</b><span>2026.12.13 SUN</span><em data-nav-countdown></em></div>
           <button type="button" data-admin-tab="overview">總覽</button>
           <p class="admin-nav-group"><span>01</span>現場</p>
+          <button type="button" data-admin-tab="walkin">現場報名</button>
           <button type="button" data-admin-tab="console">展示控制台</button>
           <button type="button" data-admin-tab="notices">大會公告</button>
           <button type="button" data-admin-tab="participants">參加者總表</button>
@@ -103,6 +104,71 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <button class="admin-secondary" type="submit">發送站內通知＋推播</button>
           </form>
           <p class="admin-feature-status" data-signups-status role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-feature" data-walkin-panel data-admin-section="walkin" aria-labelledby="walkin-title" hidden>
+          <h2 id="walkin-title">現場報名</h2>
+          <p class="wk-intro">現場購票與加購餐券。購票時請會眾自己在這台裝置填資料；完成後會接著掃吊牌上的 QR Code 綁卡。平板也能直接操作。</p>
+
+          <div data-wk-step="choose">
+            <h3 class="wk-group">現場購票</h3>
+            <div class="wk-grid wk-grid-3">
+              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet=""><strong>現場購票</strong><small>不含餐</small></button>
+              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet="meat"><strong>現場購票</strong><small>含餐券・葷食</small></button>
+              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet="veg"><strong>現場購票</strong><small>含餐券・素食</small></button>
+            </div>
+            <h3 class="wk-group">加購餐券<span>已經有票的會眾</span></h3>
+            <div class="wk-grid wk-grid-2">
+              <button type="button" class="wk-tile" data-wk-pick="meal" data-diet="meat"><strong>餐券</strong><small>葷食</small></button>
+              <button type="button" class="wk-tile" data-wk-pick="meal" data-diet="veg"><strong>餐券</strong><small>素食</small></button>
+            </div>
+          </div>
+
+          <div data-wk-step="form" hidden>
+            <p class="wk-picked" data-wk-picked></p>
+            <h3 class="wk-title">請填寫報名資料</h3>
+            <p class="wk-intro">請會眾自己填寫。資料只用於活動現場與之後寄送個人紀錄。</p>
+            <form class="wk-form" data-wk-form novalidate>
+              <label>姓名<input name="name" required maxlength="40" autocomplete="off" /></label>
+              <label>Email<input name="email" type="email" required maxlength="120" autocomplete="off" inputmode="email" placeholder="用來收個人紀錄" /></label>
+              <label>暱稱<span>選填，之後可在遊戲裡修改</span><input name="nickname" maxlength="20" autocomplete="off" /></label>
+              <div class="wk-actions">
+                <button type="button" class="admin-secondary" data-wk-back>返回</button>
+                <button type="submit" class="admin-action" data-wk-submit>完成報名</button>
+              </div>
+            </form>
+          </div>
+
+          <div data-wk-step="meal" hidden>
+            <p class="wk-picked" data-wk-picked-meal></p>
+            <h3 class="wk-title">找出要加購的會眾</h3>
+            <div class="wk-meal">
+              <div class="wk-scan">
+                <video data-wk-video playsinline muted hidden></video>
+                <p class="wk-intro" data-wk-scan-hint>掃會眾的票券、吊牌或個人 QR Code。</p>
+                <button type="button" class="admin-secondary" data-wk-scan>開啟相機掃描</button>
+              </div>
+              <div class="wk-find">
+                <label>或用姓名、暱稱搜尋<input type="search" data-wk-search autocomplete="off" placeholder="至少輸入 2 個字" /></label>
+                <ul class="wk-matches" data-wk-matches aria-live="polite"></ul>
+              </div>
+            </div>
+            <div class="wk-confirm" data-wk-confirm hidden>
+              <p data-wk-confirm-text></p>
+              <div class="wk-actions">
+                <button type="button" class="admin-secondary" data-wk-confirm-cancel>取消</button>
+                <button type="button" class="admin-action" data-wk-confirm-ok>確認加購</button>
+              </div>
+            </div>
+            <div class="wk-actions"><button type="button" class="admin-secondary" data-wk-back>返回</button></div>
+          </div>
+
+          <div data-wk-step="done" hidden>
+            <p class="wk-done-mark" aria-hidden="true">✓</p>
+            <h3 class="wk-title" data-wk-done-title></h3>
+            <p class="wk-intro" data-wk-done-text></p>
+            <div class="wk-actions"><button type="button" class="admin-action" data-wk-again>下一位</button></div>
+          </div>
+          <p class="admin-feature-status" data-wk-status role="status" aria-live="polite"></p>
         </section>
         <section class="admin-feature" data-accounts-panel data-admin-section="accounts" aria-labelledby="accounts-title" hidden>
           <h2 id="accounts-title">帳號與權限</h2>
@@ -396,6 +462,7 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
     <script src="../scripts/admin-kktix.ts"></script>
     <script src="../scripts/admin-quiz.ts"></script>
     <script src="../scripts/admin-shell.ts"></script>
+    <script src="../scripts/admin-walkin.ts"></script>
     <dialog class="p-edit pw-dialog" data-pw-dialog aria-labelledby="pw-title">
       <form data-pw-form>
         <header><p class="eyebrow">CHANGE PASSWORD</p><h3 id="pw-title">修改後台密碼</h3></header>
