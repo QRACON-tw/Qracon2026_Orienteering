@@ -108,7 +108,7 @@
 .console-state[data-state=end]{background:#e6dcef;border-color:#5a3b73}
 .admin-nav-title{margin:0 0 10px;font-weight:900;letter-spacing:.06em}
 .admin-nav-soon{margin:14px 0 0;font-size:.78rem;color:#555;line-height:1.6}
-@media (min-width:1024px){
+@media (min-width:701px){
   body.admin-signed-in .heading{display:none}
   body.admin-signed-in #admin-main{max-width:none;padding:0 24px 40px}
   body.admin-signed-in .admin-panel{max-width:1400px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 32px;align-items:start}
@@ -119,12 +119,12 @@
   .admin-nav button[aria-current=true]{background:#111;color:#fff}
   body.admin-signed-in .admin-feature,body.admin-signed-in .admin-settlement,body.admin-signed-in .admin-badge{margin-top:0;border-top:0;padding-top:0}
 }
-@media (max-width:1023px){
+@media (max-width:700px){
   body.admin-signed-in .admin-nav{display:block;padding:10px 12px;border:2px dashed #111;background:#f8f7f3}
   body.admin-signed-in .admin-nav button,body.admin-signed-in .admin-nav-soon,body.admin-signed-in .admin-nav-group,body.admin-signed-in .nav-clock{display:none}
   body.admin-signed-in .admin-nav button[data-admin-tab=console],body.admin-signed-in .admin-nav button[data-admin-tab=walkin]{display:inline-block;margin:8px 8px 4px 0;min-height:44px;padding:8px 18px;border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;font:inherit;font-weight:800}
   body.admin-signed-in .admin-nav button[aria-current=true]{background:#000!important;color:#fff!important}
-  body.admin-signed-in .admin-nav-title::after{content:'｜手機與平板只提供展示控制台與現場報名，完整後台請用電腦開啟。';font-weight:700;letter-spacing:0;font-size:.85rem}
+  body.admin-signed-in .admin-nav-title::after{content:'｜手機只提供展示控制台與現場報名，完整後台請用平板或電腦開啟。';font-weight:700;letter-spacing:0;font-size:.85rem}
   .console-table thead{display:none}
   .console-table tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid #bbb}
   .console-table td{border:0;padding:0}
@@ -139,7 +139,7 @@ body:not(.admin-signed-in) .admin-panel{max-width:480px}
 .participants-tools input{flex:1;min-width:240px;min-height:46px;padding:8px 12px;border:2px solid #111;font:inherit}
 .participants-table :is(th,td):nth-child(n+4){font-variant-numeric:tabular-nums;text-align:center}
 .participants-table td:nth-child(3){font-family:ui-monospace,monospace}
-@media (max-width:1023px){body.admin-signed-in [data-participants-panel]{display:none!important}}
+@media (max-width:700px){body.admin-signed-in [data-participants-panel]{display:none!important}}
 /* ── Desktop admin console v2 (2026-12-01): QRACON paper + ink lines at desktop density ── */
 .overview-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:4px 0 8px}
 .overview-stat{display:grid;gap:2px;padding:18px 20px;border:2px solid #111;background:#f8f7f3;box-shadow:5px 5px 0 #111}
@@ -151,7 +151,7 @@ body:not(.admin-signed-in) .admin-panel{max-width:480px}
 .admin-form-row input{width:min(560px,100%)}
 .admin-inline{grid-auto-flow:column;align-items:center}.admin-inline input{width:96px}
 .admin-nav-group{margin:16px 0 4px;padding:0 12px;font-size:.7rem;font-weight:900;letter-spacing:.16em;color:#6b6a62}
-@media (min-width:1024px){
+@media (min-width:701px){
   body.admin-signed-in{background:#e8e5dc}
   body.admin-signed-in .masthead{border-bottom:2px solid #111}
   body.admin-signed-in #admin-main{max-width:none;padding:0}
@@ -172,7 +172,7 @@ body:not(.admin-signed-in) .admin-panel{max-width:480px}
   body.admin-signed-in .console-table{border:2px solid #111;box-shadow:5px 5px 0 #111}
   body.admin-signed-in .console-table tbody tr:hover{background:#efece3}
 }
-@media (min-width:1024px){body.admin-signed-in .admin-panel>section>.admin-actions{margin:0 0 18px}}
+@media (min-width:701px){body.admin-signed-in .admin-panel>section>.admin-actions{margin:0 0 18px}}
 /* Login screen v2 */
 body:not(.admin-signed-in) .heading{display:none}
 body:not(.admin-signed-in){background:#e8e5dc}
@@ -212,7 +212,7 @@ body.admin-page:not(.admin-signed-in) .admin-panel{background:var(--white);borde
 .admin-page .admin-login-eyebrow,.admin-page .admin-nav-title,.admin-page .admin-nav-group{font-family:var(--sign);font-weight:600;letter-spacing:.14em}
 body.admin-page:not(.admin-signed-in) .admin-login h2{font-weight:900;border-bottom-width:1.5px}
 body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none;justify-content:space-between}
-@media (min-width:1024px){
+@media (min-width:701px){
   body.admin-page.admin-signed-in .admin-nav{background:transparent;border-right:3px solid var(--ink);padding:28px 18px}
   .admin-page .admin-nav-title{padding:0 0 14px;margin:0 0 8px 0;border-bottom:1.5px solid var(--ink);font-size:.82rem;color:var(--ink-soft)}
   /* Dot-and-line navigation, after the official header timeline, turned vertical. */
@@ -286,7 +286,7 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .entrants-table td:nth-child(2){font-family:ui-monospace,monospace}
 .is-retired{display:none!important}
 /* v5: app shell — header and sidebar fixed, only the content area scrolls */
-@media (min-width:1024px){
+@media (min-width:701px){
   .admin-page .masthead{position:fixed;top:0;left:0;right:0;z-index:20;height:76px;box-sizing:border-box;background:#d9d9d9}
   body.admin-page{padding-top:76px}
   .admin-page .admin-nav{position:fixed!important;top:76px!important;bottom:0!important;left:0!important;width:260px!important;margin:0!important;height:auto!important;min-height:0!important;z-index:10;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-start!important;gap:0;overflow:hidden auto;padding:18px 14px 16px;background:#f4f2ec;border-right:2px solid #111;
@@ -444,7 +444,7 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .admin-agenda-view .admin-nav-group,
 .admin-agenda-view .admin-nav-soon,
 .admin-agenda-view .admin-nav button[hidden]{display:none}
-@media (max-width:1023px){
+@media (max-width:700px){
   body.admin-signed-in.admin-agenda-view .admin-nav button:not([hidden]){display:inline-block;min-height:44px;font:inherit}
   body.admin-signed-in.admin-agenda-view .admin-nav-title::after{content:none}
 }
@@ -550,4 +550,25 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
   .wk-row{grid-column:1/-1;margin-top:6px}
   .wk-none{display:none}
   .wk-form,.wk-meal{grid-template-columns:1fr}
+}
+
+/* 平板（701–1023px）：同一套完整後台，導覽列由左側欄改成頂端可橫向捲動的分頁列，內容吃滿寬度。 */
+@media (min-width:701px) and (max-width:1023px){
+  body.admin-signed-in{--wk-gutter:clamp(16px,3vw,28px)}
+  body.admin-signed-in #admin-main{margin-top:-16px} /* the fixed header leaves a 16px line box above <main>; the strip should touch it */
+  body.admin-signed-in .admin-panel{display:block}
+  /* Sections scroll sideways if a table is wider than the screen; the inner padding keeps card shadows from being clipped. */
+  body.admin-signed-in .admin-panel>*:not(.admin-nav){margin-left:calc(var(--wk-gutter) - 12px);margin-right:calc(var(--wk-gutter) - 12px);padding-left:12px;padding-right:12px;max-width:none}
+  body.admin-signed-in .admin-panel>section{overflow-x:auto}
+  body.admin-page.admin-signed-in .admin-nav{position:sticky!important;top:76px!important;bottom:auto!important;left:auto!important;right:auto;width:auto!important;min-height:0!important;margin:0!important;z-index:10;display:flex!important;flex-direction:row;align-items:center;gap:6px;overflow:auto hidden;padding:8px var(--wk-gutter);border-right:0;border-bottom:2px solid #111;background:#f4f2ec;background-image:none;scrollbar-width:thin}
+  body.admin-page.admin-signed-in .admin-nav[hidden]{display:none!important}
+  .admin-page .admin-nav .nav-brand,.admin-page .admin-nav .nav-clock,.admin-page .admin-nav .admin-nav-group,.admin-page .admin-nav .nav-online,.admin-page .admin-nav .admin-nav-soon{display:none}
+  .admin-page .admin-nav button{flex:none;margin:0;min-height:44px;padding:6px 14px;border:1.5px solid var(--ink)!important;border-radius:6px;background:var(--white);color:var(--ink);white-space:nowrap}
+  .admin-page .admin-nav button::before,.admin-page .admin-nav button::after{display:none}
+  .admin-page .admin-nav button[aria-current=true]{background:var(--ink);color:var(--white);box-shadow:none}
+  /* 修改密碼／登出固定在分頁列右端，不會被捲走。 */
+  .admin-page .admin-nav .nav-foot{position:sticky;right:0;flex:none;display:flex;gap:6px;margin:0 0 0 auto;padding:0 0 0 12px;border-top:0;border-left:2px solid #111;background:#f4f2ec}
+  .admin-page .admin-nav .nav-foot button{width:auto;height:44px;min-height:44px;margin:0!important;padding:0 14px}
+  body.admin-page.admin-signed-in .admin-panel>section>h2{font-size:1.9rem}
+  body.admin-signed-in .admin-panel>section:not(.is-off){padding:24px 12px 48px}
 }
