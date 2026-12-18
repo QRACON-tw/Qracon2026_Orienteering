@@ -846,7 +846,8 @@ if (feature && nav && consolePanel) {
     document.body.classList.toggle('admin-signed-in', signedIn);
     nav.hidden = !signedIn;
     consolePanel.hidden = !signedIn;
-    if (signedIn) select(agendaView || matchMedia('(min-width: 1024px)').matches ? active : 'console');
+    // Below 1024px only the display console and 現場報名 (the on-site desk, used on tablets/phones) are offered.
+    if (signedIn) select(agendaView || matchMedia('(min-width: 1024px)').matches ? active : active === 'walkin' ? 'walkin' : 'console');
   };
   new MutationObserver(sync).observe(feature, { attributes: true, attributeFilter: ['hidden'] });
   sync();

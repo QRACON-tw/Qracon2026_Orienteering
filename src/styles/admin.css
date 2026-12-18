@@ -121,8 +121,10 @@
 }
 @media (max-width:1023px){
   body.admin-signed-in .admin-nav{display:block;padding:10px 12px;border:2px dashed #111;background:#f8f7f3}
-  body.admin-signed-in .admin-nav button,body.admin-signed-in .admin-nav-soon{display:none}
-  body.admin-signed-in .admin-nav-title::after{content:'｜手機版只提供展示控制台，完整後台請用電腦開啟。';font-weight:700;letter-spacing:0;font-size:.85rem}
+  body.admin-signed-in .admin-nav button,body.admin-signed-in .admin-nav-soon,body.admin-signed-in .admin-nav-group,body.admin-signed-in .nav-clock{display:none}
+  body.admin-signed-in .admin-nav button[data-admin-tab=console],body.admin-signed-in .admin-nav button[data-admin-tab=walkin]{display:inline-block;margin:8px 8px 4px 0;min-height:44px;padding:8px 18px;border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;font:inherit;font-weight:800}
+  body.admin-signed-in .admin-nav button[aria-current=true]{background:#000!important;color:#fff!important}
+  body.admin-signed-in .admin-nav-title::after{content:'｜手機與平板只提供展示控制台與現場報名，完整後台請用電腦開啟。';font-weight:700;letter-spacing:0;font-size:.85rem}
   .console-table thead{display:none}
   .console-table tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid #bbb}
   .console-table td{border:0;padding:0}
@@ -510,48 +512,42 @@ body.admin-page:not(.admin-signed-in) .admin-login .admin-action{box-shadow:none
 .lunch-tile small{font-size:.78rem;color:#555}
 .lunch-live-time{grid-column:1/-1;margin:0;font-size:.78rem;color:#555}
 
-/* 現場報名分頁：沿用後台的白底細框、小圓角、無硬陰影；按鈕尺寸放大到平板好按。 */
-.wk-intro{margin:0 0 12px;color:#45453f;font-size:.87rem;line-height:1.7}
-.wk-group{display:flex;gap:12px;align-items:baseline;margin:20px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #000;font-size:1rem;font-family:var(--sign,'Barlow Condensed',sans-serif),'Noto Sans TC',sans-serif;letter-spacing:.06em}
-.wk-group span{font-size:.8rem;font-weight:500;color:#6b6b6b;letter-spacing:0}
-.wk-title{margin:4px 0 8px;font-size:1.3rem}
-.wk-picked{margin:0 0 6px;font-family:var(--sign,'Barlow Condensed',sans-serif);font-weight:600;letter-spacing:.14em;color:#4d4d4d;font-size:.9rem}
-.wk-grid{display:grid;gap:12px}
-.wk-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.wk-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wk-tile{display:grid;align-content:center;gap:6px;min-height:clamp(110px,18vh,150px);padding:14px;border:1.5px solid #000;border-radius:8px;background:#fff;color:#000;font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s}
-.wk-tile strong{font-size:1.35rem;font-weight:900}
-.wk-tile small{font-size:.95rem;font-weight:700;color:#4d4d4d}
-.wk-tile:hover,.wk-tile:active{background:#000;color:#fff}
-.wk-tile:hover small,.wk-tile:active small{color:#d9d9d9}
-.wk-tile[data-diet=meat]{background:#f1e2d0}
-.wk-tile[data-diet=veg]{background:#dbe6d5}
-.wk-tile[data-diet]:hover,.wk-tile[data-diet]:active{background:#000}
-.wk-tile[data-diet=""]{background:#fff}
-.wk-form{display:grid;gap:16px;max-width:560px;padding:20px;background:#fff;border:1.5px solid #000;border-radius:10px}
-.wk-form label,.wk-find label{display:grid;gap:6px;font-size:.95rem;font-weight:700}
-.wk-form label span{font-size:.8rem;font-weight:500;color:#6b6b6b}
-.wk-form input,.wk-find input{box-sizing:border-box;width:100%;min-height:54px;padding:0 12px;font:inherit;font-size:1.15rem;color:#000}
-.wk-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-.wk-actions .admin-action,.wk-actions .admin-secondary,.wk-scan .admin-secondary{min-height:54px;padding:10px 24px;font-size:1.05rem}
-.wk-actions .admin-action{flex:1 1 200px}
-.wk-meal{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:10px 0 14px}
+/* 現場報名分頁：用跟「工作坊與實驗室」同一種白底圓角卡片，內容是規則的格線／表單列。 */
+.wk-card{max-width:880px;margin-bottom:14px}
+.wk-card[hidden]{display:none}
+.wk-matrix{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;padding-top:4px}
+.wk-col{padding:2px 0 6px;font-size:.78rem;font-weight:900;letter-spacing:.14em;color:#555;text-align:center;border-bottom:1.5px solid #000}
+.wk-corner{border-bottom:1.5px solid #000}
+.wk-row{display:grid;align-content:center;gap:2px;font-size:1.05rem;font-weight:900}
+.wk-row small{font-size:.75rem;font-weight:500;color:#6b6b6b}
+.wk-pick{display:grid;place-items:center;box-sizing:border-box;min-height:68px;padding:8px 10px;border:1.5px solid #000;border-radius:8px;background:#fff;color:#000;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s}
+.wk-pick:hover,.wk-pick:active{background:#000;color:#fff}
+.wk-none{border-style:dashed;border-color:#a6a6a6;color:#a6a6a6;cursor:default}
+.wk-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;padding-top:4px}
+.wk-form label,.wk-find label{display:grid;gap:6px;font-size:.85rem;font-weight:700}
+.wk-form input,.wk-find input{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:1.05rem;color:#000}
+.wk-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.wk-form .wk-actions{grid-column:1/-1;margin-top:4px}
+.wk-actions .admin-action,.wk-actions .admin-secondary,.wk-scan .admin-secondary{min-height:48px;padding:8px 24px}
+.wk-meal{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:4px}
 .wk-scan,.wk-find{display:grid;gap:10px;align-content:start}
-.wk-scan video{width:100%;max-width:380px;aspect-ratio:1;object-fit:cover;background:#000;border:1.5px solid #000;border-radius:8px}
+.wk-scan video{width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;background:#000;border:1.5px solid #000;border-radius:8px}
 .wk-scan video[hidden]{display:none}
 .wk-matches{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.wk-matches button{width:100%;display:grid;gap:2px;min-height:58px;padding:8px 14px;border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;font:inherit;text-align:left;cursor:pointer}
+.wk-matches button{width:100%;display:grid;gap:2px;min-height:54px;padding:8px 14px;border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;font:inherit;text-align:left;cursor:pointer}
 .wk-matches button:hover:not(:disabled){background:#000;color:#fff}
 .wk-matches button:hover:not(:disabled) small{color:#d9d9d9}
-.wk-matches button strong{font-size:1.1rem}
-.wk-matches button small{color:#6b6b6b;font-size:.85rem}
+.wk-matches button strong{font-size:1.05rem}
+.wk-matches button small{color:#6b6b6b;font-size:.82rem}
 .wk-matches button:disabled{background:#ececec;color:#777;border-style:dashed;cursor:not-allowed}
 .wk-empty{padding:8px;color:#6b6b6b}
-.wk-confirm{max-width:560px;margin:0 0 14px;padding:16px;border:1.5px solid #000;border-radius:10px;background:#eef4ef}
+.wk-confirm{padding:14px 16px;border:1.5px solid #000;border-radius:8px;background:#f1f1f1;display:grid;gap:10px}
 .wk-confirm[hidden]{display:none}
-.wk-confirm p{margin:0 0 8px;font-size:1.15rem;font-weight:900}
-.wk-done-mark{margin:8px 0 12px;width:76px;height:76px;display:grid;place-items:center;border:3px solid #234323;border-radius:50%;color:#234323;font-size:2.6rem;font-weight:900}
+.wk-confirm p{margin:0;font-size:1.05rem;font-weight:900}
 @media (max-width:720px){
-  .wk-grid-3,.wk-grid-2,.wk-meal{grid-template-columns:1fr}
-  .wk-tile{min-height:88px}
+  .wk-matrix{grid-template-columns:1fr 1fr}
+  .wk-corner,.wk-col{display:none}
+  .wk-row{grid-column:1/-1;margin-top:6px}
+  .wk-none{display:none}
+  .wk-form,.wk-meal{grid-template-columns:1fr}
 }

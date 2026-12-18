@@ -107,30 +107,31 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
         </section>
         <section class="admin-feature" data-walkin-panel data-admin-section="walkin" aria-labelledby="walkin-title" hidden>
           <h2 id="walkin-title">現場報名</h2>
-          <p class="wk-intro">現場購票與加購餐券。購票時請會眾自己在這台裝置填資料；完成後會接著掃吊牌上的 QR Code 綁卡。平板也能直接操作。</p>
+          <p>現場購票與加購餐券。購票時請會眾自己在這台裝置填資料，完成後接著掃吊牌上的 QR Code 綁卡。平板也能直接操作。</p>
 
-          <div data-wk-step="choose">
-            <h3 class="wk-group">現場購票</h3>
-            <div class="wk-grid wk-grid-3">
-              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet=""><strong>現場購票</strong><small>不含餐</small></button>
-              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet="meat"><strong>現場購票</strong><small>含餐券・葷食</small></button>
-              <button type="button" class="wk-tile" data-wk-pick="ticket" data-diet="veg"><strong>現場購票</strong><small>含餐券・素食</small></button>
-            </div>
-            <h3 class="wk-group">加購餐券<span>已經有票的會眾</span></h3>
-            <div class="wk-grid wk-grid-2">
-              <button type="button" class="wk-tile" data-wk-pick="meal" data-diet="meat"><strong>餐券</strong><small>葷食</small></button>
-              <button type="button" class="wk-tile" data-wk-pick="meal" data-diet="veg"><strong>餐券</strong><small>素食</small></button>
+          <div class="signup-event wk-card" data-wk-step="choose">
+            <header><div><p class="signup-kind">ON-SITE</p><h3>選擇品項</h3></div></header>
+            <div class="wk-matrix">
+              <span class="wk-corner"></span>
+              <span class="wk-col">不含餐</span><span class="wk-col">葷食</span><span class="wk-col">素食</span>
+              <span class="wk-row">現場購票<small>會眾填資料</small></span>
+              <button type="button" class="wk-pick" data-wk-pick="ticket" data-diet="">購票</button>
+              <button type="button" class="wk-pick" data-wk-pick="ticket" data-diet="meat">購票＋餐券</button>
+              <button type="button" class="wk-pick" data-wk-pick="ticket" data-diet="veg">購票＋餐券</button>
+              <span class="wk-row">加購餐券<small>已經有票的會眾</small></span>
+              <span class="wk-pick wk-none" aria-hidden="true">—</span>
+              <button type="button" class="wk-pick" data-wk-pick="meal" data-diet="meat">加購餐券</button>
+              <button type="button" class="wk-pick" data-wk-pick="meal" data-diet="veg">加購餐券</button>
             </div>
           </div>
 
-          <div data-wk-step="form" hidden>
-            <p class="wk-picked" data-wk-picked></p>
-            <h3 class="wk-title">請填寫報名資料</h3>
-            <p class="wk-intro">請會眾自己填寫。資料只用於活動現場與之後寄送個人紀錄。</p>
+          <div class="signup-event wk-card" data-wk-step="form" hidden>
+            <header><div><p class="signup-kind" data-wk-picked></p><h3>請會眾填寫報名資料</h3></div></header>
+            <p class="signup-when">資料只用於活動現場與之後寄送個人紀錄。</p>
             <form class="wk-form" data-wk-form novalidate>
               <label>姓名<input name="name" required maxlength="40" autocomplete="off" /></label>
               <label>Email<input name="email" type="email" required maxlength="120" autocomplete="off" inputmode="email" placeholder="用來收個人紀錄" /></label>
-              <label>暱稱<span>選填，之後可在遊戲裡修改</span><input name="nickname" maxlength="20" autocomplete="off" /></label>
+              <label>暱稱（選填）<input name="nickname" maxlength="20" autocomplete="off" /></label>
               <div class="wk-actions">
                 <button type="button" class="admin-secondary" data-wk-back>返回</button>
                 <button type="submit" class="admin-action" data-wk-submit>完成報名</button>
@@ -138,13 +139,12 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             </form>
           </div>
 
-          <div data-wk-step="meal" hidden>
-            <p class="wk-picked" data-wk-picked-meal></p>
-            <h3 class="wk-title">找出要加購的會眾</h3>
+          <div class="signup-event wk-card" data-wk-step="meal" hidden>
+            <header><div><p class="signup-kind" data-wk-picked-meal></p><h3>找出要加購的會眾</h3></div></header>
             <div class="wk-meal">
               <div class="wk-scan">
                 <video data-wk-video playsinline muted hidden></video>
-                <p class="wk-intro" data-wk-scan-hint>掃會眾的票券、吊牌或個人 QR Code。</p>
+                <p class="signup-when" data-wk-scan-hint>掃會眾的票券、吊牌或個人 QR Code。</p>
                 <button type="button" class="admin-secondary" data-wk-scan>開啟相機掃描</button>
               </div>
               <div class="wk-find">
@@ -162,10 +162,9 @@ const talks = [...agenda.entries, ...testAgendaEntries].filter((e) => ['演講',
             <div class="wk-actions"><button type="button" class="admin-secondary" data-wk-back>返回</button></div>
           </div>
 
-          <div data-wk-step="done" hidden>
-            <p class="wk-done-mark" aria-hidden="true">✓</p>
-            <h3 class="wk-title" data-wk-done-title></h3>
-            <p class="wk-intro" data-wk-done-text></p>
+          <div class="signup-event wk-card" data-wk-step="done" hidden>
+            <header><div><p class="signup-kind">DONE</p><h3 data-wk-done-title></h3></div></header>
+            <p class="signup-when" data-wk-done-text></p>
             <div class="wk-actions"><button type="button" class="admin-action" data-wk-again>下一位</button></div>
           </div>
           <p class="admin-feature-status" data-wk-status role="status" aria-live="polite"></p>
