@@ -16,9 +16,9 @@ import (
 func TestRenderReflectionsPDF(t *testing.T) {
 	start := time.Date(2026, 12, 20, 9, 30, 0, 0, taipei)
 	items := []exportEntry{
-		{Name: "開場嘉賓對談：量子計算如何影響我們的未來", Speaker: reflectionSpeakers["keynote-dialogue"], Place: "國際會議廳", Starts: start, Ends: start.Add(50 * time.Minute), Updated: start.Add(9 * time.Hour), Chars: 111,
+		{ID: "keynote-dialogue", Name: "開場嘉賓對談：量子計算如何影響我們的未來", Speaker: reflectionSpeakers["keynote-dialogue"], Place: "國際會議廳", Starts: start, Ends: start.Add(50 * time.Minute), Updated: start.Add(9 * time.Hour), Chars: 111,
 			Body: "這場對談讓我第一次具體想像量子計算離我們有多近。講者提到產業界最在意的不是位元數，而是錯誤率與可用的應用場景，這和我原本以為「量子電腦越大越好」的想法很不一樣。"},
-		{Name: "走進量子計算的世界", Place: "第一演講廳", Starts: start.Add(70 * time.Minute), Ends: start.Add(2 * time.Hour), Updated: start.Add(9 * time.Hour), Chars: 105,
+		{ID: "quantum-basics", Name: "走進量子計算的世界", Place: "第一演講廳", Starts: start.Add(70 * time.Minute), Ends: start.Add(2 * time.Hour), Updated: start.Add(9 * time.Hour), Chars: 105,
 			Body: "從古典位元講到量子位元，再用布洛赫球說明疊加，順序非常清楚。最有收穫的是測量那一段：演算法的關鍵是讓正確答案的機率被放大。"},
 	}
 	for i, want := range []string{
@@ -64,7 +64,9 @@ func TestRenderReflectionsPDF(t *testing.T) {
 		items []exportEntry
 		pages int
 	}{{"with reflections", items, 2}, {"empty", nil, 2}, {"long reflection", []exportEntry{long}, 3}} {
-		out, err := renderReflectionsPDF(tc.items, true, start.Add(10*time.Hour))
+		rec := reflectionRecord{RealName: "王小明", Nickname: "鮪魚", Draft: true, Items: tc.items}
+		rec.Code = recordCode([]byte("test-key"), "reflection", "crew-test", rec.digest())
+		out, err := renderReflectionsPDF(rec, start.Add(10*time.Hour))
 		if err != nil {
 			t.Fatalf("%s: render: %v", tc.name, err)
 		}
@@ -79,5 +81,43 @@ func TestRenderReflectionsPDF(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+	}
+}
+
+// TestRenderReflectionsPDFMock writes a sample 學習心得 for visual review when QRACON_PDF_MOCK is set.
+func TestRenderReflectionsPDFMock(t *testing.T) {
+	path := os.Getenv("QRACON_PDF_MOCK")
+	if path == "" {
+		t.Skip("QRACON_PDF_MOCK not set")
+	}
+	day := time.Date(2026, 12, 13, 9, 30, 0, 0, taipei)
+	body := func(parts ...string) string { return strings.Join(parts, "\n\n") }
+	mk := func(id, name, place string, from time.Duration, text string) exportEntry {
+		return exportEntry{ID: id, Name: name, Speaker: reflectionSpeakers[id], Place: place, Starts: day.Add(from), Ends: day.Add(from + 50*time.Minute),
+			Updated: day.Add(from + 2*time.Hour), Body: text, Chars: countChars(text)}
+	}
+	items := []exportEntry{
+		mk("keynote-dialogue", "開場嘉賓對談：量子計算如何影響我們的未來", "國際會議廳", 0, body(
+			"這場對談讓我第一次具體想像量子計算離我們有多近。講者提到產業界最在意的不是位元數，而是錯誤率與可用的應用場景，這和我原本以為「量子電腦越大越好」的想法很不一樣。",
+			"另外印象很深的是兩位講者都強調：現在入門的人不需要先學完物理，先從可以動手的小實驗開始，邊做邊補觀念就好。")),
+		mk("quantum-basics", "走進量子計算的世界", "第一演講廳", 70*time.Minute, body(
+			"從古典位元講到量子位元，再用布洛赫球說明疊加，順序非常清楚。最有收穫的是測量那一段：演算法的關鍵是讓正確答案的機率被放大，而不是一次算出所有答案。",
+			"我回去想用 Qiskit 把講者示範的單量子位元電路自己重做一次。")),
+		mk("error-correction", "量子錯誤更正", "第二演講廳", 3*time.Hour, body(
+			"以前只知道量子位元很脆弱，今天才理解為什麼要用很多個實體位元換一個邏輯位元。表面碼的圖看起來像棋盤，講者用「檢查員」比喻穩定子測量，我覺得很好記。",
+			"最後講到目前的實驗已經能讓邏輯錯誤率隨規模下降，這是很重要的里程碑。",
+			"如果之後有機會，我想更深入了解解碼器是怎麼即時判斷錯誤位置的，這部分今天只講了概念。")),
+		mk("quantum-games", "從遊戲認識量子", "第二演講廳", 5*time.Hour, "用遊戲帶入量子閘的概念很有趣，現場互動的環節讓我第一次真正「玩」到疊加與糾纏。"),
+		mk("quantum-radar", "量子雷達與感測", "第一演講廳", 6*time.Hour, body(
+			"原本以為雷達跟量子沒什麼關係，聽完才知道糾纏光子可以提升在雜訊裡偵測目標的能力。講者也坦白說明目前距離實用還有一段路。")),
+	}
+	rec := reflectionRecord{RealName: "王小明", Nickname: "鮪魚", Items: items}
+	rec.Code = recordCode([]byte("test-key"), "reflection", "crew-test", rec.digest())
+	out, err := renderReflectionsPDF(rec, day.Add(10*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, out, 0o600); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -157,6 +157,7 @@ func Register(mux *http.ServeMux, db *sql.DB, key []byte, authentication *auth.S
 	register("GET /api/worker/identity/{code}", staff, h.identityLookup)
 	register("GET /api/me/reflections/export", attendee, h.exportReflections)
 	register("GET /api/me/reflections/export.pdf", attendee, h.exportReflectionsPDF)
+	register("GET /api/me/participation/export.pdf", attendee, h.exportParticipationPDF)
 	register("GET /api/worker/stations", staff, h.list)
 	register("POST /api/worker/stations/{id}/display-state", []string{"agenda"}, h.setState)
 	register("GET /api/stations/by-code/{code}", []string{"attendee", "worker", "admin"}, h.lookup)

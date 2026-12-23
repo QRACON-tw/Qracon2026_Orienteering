@@ -214,9 +214,9 @@ func settleReflection(ctx context.Context, tx *sql.Tx, user, station string, poi
 }
 
 type exportEntry struct {
-	Name, Place, Speaker, Body string
-	Starts, Ends, Updated      time.Time
-	Chars                      int
+	ID, Name, Place, Speaker, Body string
+	Starts, Ends, Updated          time.Time
+	Chars                          int
 }
 
 // reflectionSpeakers mirrors the non-empty speakers in src/data/agenda.json by station ID.
@@ -257,11 +257,10 @@ func (h *handler) loadExport(r *http.Request) ([]exportEntry, bool, error) {
 	items := []exportEntry{}
 	for rows.Next() {
 		var e exportEntry
-		var stationID string
-		if err := rows.Scan(&stationID, &e.Name, &e.Place, &e.Starts, &e.Ends, &e.Body, &e.Chars, &e.Updated); err != nil {
+		if err := rows.Scan(&e.ID, &e.Name, &e.Place, &e.Starts, &e.Ends, &e.Body, &e.Chars, &e.Updated); err != nil {
 			return nil, false, err
 		}
-		e.Speaker = reflectionSpeakers[stationID]
+		e.Speaker = reflectionSpeakers[e.ID]
 		items = append(items, e)
 	}
 	return items, draft, rows.Err()
