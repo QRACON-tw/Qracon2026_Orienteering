@@ -255,7 +255,7 @@ func NewRouter(options RouterOptions) http.Handler {
 	mux.Handle(admincatalog.ParticipantSearchPath, adminCatalogHandler)
 	mux.Handle(admincatalog.BackfillTasksPath, adminCatalogHandler)
 	mux.Handle("/api/admin/", adminHandler)
-	return originMiddleware(options.AllowedOrigins, mux)
+	return securityHeaders(originMiddleware(options.AllowedOrigins, mux))
 }
 
 func liveHealth(w http.ResponseWriter, _ *http.Request) {
@@ -305,4 +305,20 @@ type systemClock struct{}
 
 func (systemClock) Now() time.Time {
 	return time.Now().UTC()
+}
+
+// securityHeaders adds the response headers every API reply should carry. The API only returns JSON, PDF,
+// CSV and images, so no response ever needs to run script or be framed. Prize images are shown on the
+// GitHub Pages site, so no Cross-Origin-Resource-Policy is set.
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		h.Set("Strict-Transport-Security", "max-age=31536000")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		next.ServeHTTP(w, r)
+	})
 }

@@ -201,7 +201,7 @@
 - 2026-11-29 追加：依使用者指示移除 `agenda.json` 的 2 樓咖啡廳五個攤位（`spaces` 剩 2 樓走廊充電區、用餐區），待日後確認；理由寫在 `localOverrides.excluded`。
 - 2026-11-29 本機試玩驗證（4323 dev＋18080 沙盒 API，390×844）：從選單以 DEMO-ATTENDEE 登入，個人檔案顯示合成代碼 `QRACON-DEMO-PARTICIPANT-001`；另開分頁以 DEMO-WORKER 登入 `/worker/`：量子漫步第一階段回報「先前已計分」，完成階段 +20，星圖連線第一階段 +10，示範提問 +10；回參加者分頁，任務變為量子漫步「已完成」、星圖連線「進行中」，QXP 10→50、有效活動 0/3→2/3。這次測試在沙盒資料庫留下計分紀錄，未清除。
 
-## 2026-11-29 遠端即時預覽（nas.gonets.top:12019）
+## 2026-11-29 遠端即時預覽（自架伺服器）
 
 - 使用者要求推送到伺服器、之後變更自動同步，本地開發、伺服器即時預覽，不需逐次授權。環境細節（主機、路徑、服務、驗證）記在專案 `ENVIRONMENTS.md`；工具與操作在工作區 `preview/`（`compose.yaml`、`sync.mjs`、`README.md`，不在 repo 內）。
 - repo 內為此新增的前端開關（預設行為不變）：`PUBLIC_API_BASE_URL=same-origin` 時，四個前端腳本以 `window.location.origin` 當 API 來源，原本的 https／loopback 檢查照舊；`PUBLIC_DEMO_REMOTE=1` 加上 same-origin 時，允許試玩介面（參加者代碼、示範提問）在非 loopback 網址顯示。`astro.config.mjs` 只在設定 `QRACON_API_PROXY` 時，啟用開發伺服器 `/api` 代理（Origin 改寫為 `QRACON_API_PROXY_ORIGIN`，預設 `http://localhost:4323`）與 `allowedHosts`。後端示範模式的 loopback 限制沒有放寬：伺服器上四個容器共用同一個網路命名空間來滿足它。

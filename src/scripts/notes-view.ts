@@ -39,7 +39,7 @@ const SHEET: [string, string][] = [
 ];
 
 function sheetHtml() {
-  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   return `<table class="md-sheet"><thead><tr><th>想要的效果</th><th>這樣寫</th><th>結果</th></tr></thead><tbody>${SHEET.map(([name, src]) => `<tr><th scope="row">${name}</th><td><pre>${esc(src)}</pre></td><td>${renderMarkdown(src)}</td></tr>`).join('')}</tbody></table>
 <p class="md-sheet-note">不支援：數學公式、腳註、流程圖，以及直接寫 HTML 標籤（會被濾掉）。圖片與連結只接受網址。</p>`;
 }
