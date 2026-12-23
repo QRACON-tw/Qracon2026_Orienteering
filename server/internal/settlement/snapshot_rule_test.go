@@ -4,38 +4,30 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"os"
 	"testing"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
-
-	"qracon-orienteering/server/migrations"
+	"qracon-orienteering/server/internal/dbtest"
 )
 
 // The settlement snapshot must give the same level and ticket count as the lottery and the profile page
 // (2026-12-02 rule, docs/15-scoring-rules-20261212.md).
 // Needs a throwaway PostgreSQL: SETTLEMENT_TEST_DATABASE_URL=postgres://... go test ./internal/settlement -run Snapshot
 func TestSnapshotUsesQXPRule(t *testing.T) {
-	url := os.Getenv("SETTLEMENT_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("SETTLEMENT_TEST_DATABASE_URL not set")
-	}
-	db, err := sql.Open("pgx", url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := dbtest.Open(t, "SETTLEMENT_TEST_DATABASE_URL")
 	ctx := context.Background()
-	if err := migrations.Apply(ctx, db); err != nil {
-		t.Fatal(err)
-	}
 	must := func(_ sql.Result, err error) {
 		t.Helper()
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
+	var cutoff string
+	if err := db.QueryRow(`SELECT value::text FROM config WHERE key='scoring.cutoff_at'`).Scan(&cutoff); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Exec(`UPDATE config SET value=$1::jsonb WHERE key='scoring.cutoff_at'`, cutoff) })
+	must(db.Exec(`UPDATE config SET value=to_jsonb('2026-12-13T17:00:00+08:00'::text) WHERE key='scoring.cutoff_at'`))
 	must(db.Exec(`INSERT INTO users(id,ticket_number,password_hash,display_name,avatar_id,role,status)
 		VALUES('snap-admin','snap-admin','x','admin','quantum-scout','admin','active') ON CONFLICT DO NOTHING`))
 	var rule string
@@ -60,6 +52,10 @@ func TestSnapshotUsesQXPRule(t *testing.T) {
 		must(db.Exec(`INSERT INTO score_events(id,user_id,rule_id,points,dedupe_key,occurred_at)
 			VALUES($1,$2,$3,$4,$1,'2026-12-13T10:00:00+08:00') ON CONFLICT DO NOTHING`, "ev-"+id, id, rule, c.qxp))
 	}
+	// A snapshot needs a badge row for every active attendee, including ones other tests created.
+	must(db.Exec(`INSERT INTO badges(user_id,token)
+		SELECT u.id, upper(substr(md5(u.id), 1, 10)) FROM users u
+		WHERE u.role='attendee' AND u.status='active' AND NOT EXISTS (SELECT 1 FROM badges b WHERE b.user_id=u.id)`))
 	repo := NewPostgresRepository(db)
 	snap, err := repo.CreateSnapshot(ctx, "snap-admin", time.Now())
 	if err != nil {
