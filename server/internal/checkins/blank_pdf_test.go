@@ -11,10 +11,17 @@ import (
 
 // TestRenderBlankTemplates writes empty-state copies of the three documents (no holder, no number, nothing done)
 // when QRACON_BLANK_DIR is set. The agenda comes from the seed migration, so the blank 冒險紀錄 lists every talk.
+// With QRACON_BLANK_SIGNED=1 the copies carry the handwritten signatures (needs QRACON_PRIVATE_ASSETS) and their
+// names end in -簽名 instead of -空白.
 func TestRenderBlankTemplates(t *testing.T) {
 	dir := os.Getenv("QRACON_BLANK_DIR")
 	if dir == "" {
 		t.Skip("QRACON_BLANK_DIR not set")
+	}
+	suffix := "-空白.pdf"
+	if os.Getenv("QRACON_BLANK_SIGNED") == "1" {
+		signBlankTemplates, suffix = true, "-簽名.pdf"
+		t.Cleanup(func() { signBlankTemplates = false })
 	}
 	now := time.Date(2026, 12, 13, 9, 0, 0, 0, taipei)
 
@@ -27,13 +34,19 @@ func TestRenderBlankTemplates(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	must("參與證明-空白.pdf", cert)
+	must("參與證明"+suffix, cert)
+
+	staff, err := renderCertificatePDF(certificateRecord{Staff: true}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	must("工作人員證明"+suffix, staff)
 
 	refl, err := renderReflectionsPDF(reflectionRecord{}, now)
 	if err != nil {
 		t.Fatal(err)
 	}
-	must("學習心得-空白.pdf", refl)
+	must("學習心得"+suffix, refl)
 
 	seed, err := os.ReadFile("../../migrations/012_station_checkins.sql")
 	if err != nil {
@@ -56,7 +69,7 @@ func TestRenderBlankTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	must("冒險紀錄-空白.pdf", adv)
+	must("冒險紀錄"+suffix, adv)
 }
 
 // TestExportDocumentSet writes the six final files into QRACON_SET_DIR: the three documents for 王小明 (the

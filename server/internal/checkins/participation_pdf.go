@@ -760,7 +760,7 @@ func closingNote(pdf *fpdf.Fpdf, top float64, title string, lines []string, summ
 	// Signed by hand: the team's handwritten signature (as on the 參與證明) instead of a typeset sign-off.
 	const signW = 64.0
 	signH := signW * 190 / 1400
-	if code != "" { // a blank template is left unsigned
+	if code != "" || signBlankTemplates { // a blank template is left unsigned unless asked for the signed base
 		placeImage(pdf, "signature-team.png", 19, pdf.GetY()-1, signW, 0.96)
 	}
 	pdf.SetY(pdf.GetY() + signH + 1.5)

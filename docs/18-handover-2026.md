@@ -113,7 +113,7 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
   go test -count=1 -run TestExportStaffBatch ./internal/checkins
 ```
 
-完整流程（發號 → 蓋章 → 產生 PDF → `qv check` 核對 → `qv publish` 加密發布到 `qracon.entangletech.tw/verify/`）寫在 Verify repo 的 README。2026 年的名單、印章和簽名檔放在 Verify repo 的 `years/2026/private/`，那個資料夾不進 git。
+完整流程（發號 → 蓋章 → 產生 PDF → `qv check` 核對 → `qv publish` 加密發布到 `qracon.entangletech.tw/verify/`）寫在 Verify repo 的 README。2026 年的名單、印章和簽名原檔放在 Verify repo 的 `years/2026/private/`，那個資料夾不進 git，只在原負責人電腦上。交接用的封存放在 Verify repo 的 `years/2026/archive/`（有進 git）：588 份證明的 PNG、名冊、發號紀錄，以及兩組空白樣板（完全空白、只帶簽名）。補開時不需要簽名原檔，用「只帶簽名」那組樣板。兩組樣板由 `QRACON_BLANK_DIR=<資料夾> go test ./internal/checkins -run TestRenderBlankTemplates` 產生，加 `QRACON_BLANK_SIGNED=1 QRACON_PRIVATE_ASSETS=<簽名資料夾>` 得到簽名版。
 
 ## 6. 明年沿用
 

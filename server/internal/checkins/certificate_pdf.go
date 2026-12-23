@@ -207,7 +207,7 @@ func renderCertificatePDF(rec certificateRecord, now time.Time) ([]byte, error) 
 		pdf.SetLineWidth(0.3)
 		pdf.Line(bx-blockW/2, ruleY, bx+blockW/2, ruleY)
 		pdf.SetLineWidth(0.2)
-		if rec.Code != "" { // a blank template is left unsigned
+		if rec.Code != "" || signBlankTemplates { // a blank template is left unsigned unless asked for the signed base
 			placeImage(pdf, sg.file, bx-w/2, ruleY+2.5-h, w, 0.96)
 		}
 		pdf.SetFont("wenkai", "", 11)
@@ -229,6 +229,10 @@ func renderCertificatePDF(rec certificateRecord, now time.Time) ([]byte, error) 
 	}
 	return buf.Bytes(), nil
 }
+
+// signBlankTemplates makes the blank templates carry the handwritten signatures (still no holder, number or seal).
+// Only the handover export sets it: the signed blank is what a reissue fills in when the signature files are absent.
+var signBlankTemplates bool
 
 // organisers prints the 主辦／協辦 logos in one row centred on cx, vertically centred on cy, under a hairline.
 func organisers(pdf *fpdf.Fpdf, cx, cy float64) {
