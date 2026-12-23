@@ -146,5 +146,5 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 ## 8. 其他 repo 的狀態（2026-12-24）
 
 - 官網（QRACON-tw/2026）：14 個已合併分支已刪除；`RWD-fixed`（手機排版修正）和 `agenda-update`（議程資料與 CSV 匯出）是年會前的舊分支，落後 main 約 100 個 commit，內容保留在標籤 `archive/RWD-fixed`、`archive/agenda-update`，分支已刪除。
-- 官網與塔羅的 Astro 沒有升級。`pnpm audit` 的 critical／high 都來自 Astro 建置工具鏈（vite、svgo、sharp 等），只在建置時執行，不影響已上線的靜態網頁。活動結束後升級主版本的風險大於好處；明年重新開發時再一起升到當時的最新版。
+- Astro 升級（2026-12-24）：官網、塔羅、大地遊戲三個前端都升到 Astro 7.5.3（官網與塔羅另升 pnpm 12.30.1，舊版 pnpm 本身有 critical 通報）。Astro 內部用到的 undici、source-map-js、domutils、css-what 以 overrides 指到修正版（官網與塔羅在 `pnpm-workspace.yaml`，大地遊戲在 `package.json`）；之後 Astro 自己帶上修正版時可以拿掉。三個 repo 的 `audit` 都是 0。升級前後逐頁截圖比對完全一致。
 - 塔羅、量子閘、Verify 的現況寫在各自的 README。

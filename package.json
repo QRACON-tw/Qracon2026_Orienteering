@@ -10,7 +10,7 @@
     "check": "astro check"
   },
   "dependencies": {
-    "astro": "7.4.13",
+    "astro": "7.5.3",
     "dompurify": "3.5.1",
     "jsqr": "1.4.0",
     "marked": "18.4.1",
@@ -19,8 +19,14 @@
     "yjs": "13.6.27"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
+    "@astrojs/check": "0.9.12",
     "@types/three": "0.187.0",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "domutils": "^4.1.0",
+    "css-what": "^8.1.0",
+    "undici": "^8.12.2",
+    "source-map-js": "^1.2.2"
   }
 }
