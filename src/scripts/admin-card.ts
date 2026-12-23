@@ -15,11 +15,12 @@ if (card && form) {
   let setup = false;
   const submit = form.querySelector<HTMLButtonElement>('[data-card-submit]')!;
   submit.disabled = true;
-  const ERR: Record<string, string> = { not_staff_card: '這不是工作人員的登入連結，或帳號已停用。', invalid_credentials: '密碼錯誤。', invalid_nickname: '暱稱需 1–20 字，且不能包含 @ < >。', nickname_taken: '這個暱稱已經有人使用。', weak_password: '密碼需 8–64 個字元。', password_already_set: '密碼已經設定過了，請重新整理後輸入密碼。', rate_limited: '嘗試次數太多，請稍後再試。' };
+  const ERR: Record<string, string> = { not_staff_card: '這不是工作人員的登入連結，或帳號已停用。', invalid_credentials: '密碼錯誤。', invalid_nickname: '暱稱需 1–20 字，且不能包含 @ < >。', nickname_taken: '這個暱稱已經有人使用。', weak_password: '密碼需 8–64 個字元。', password_already_set: '密碼已經設定過了，請重新整理後輸入密碼。', rate_limited: '嘗試次數太多，請稍後再試。', setup_closed: '活動已結束，這張卡無法再設定初次密碼。需要使用請聯絡管理員。' };
   void (async () => {
     const r = await request('/api/auth/staff-card', '', { card, probe: true }).catch(() => null);
     const body = await r?.json().catch(() => ({})) ?? {};
     if (!r?.ok) { status.textContent = ERR[body.error] ?? '無法確認登入連結，請重新整理。'; return; }
+    if (body.setupClosed) { status.textContent = ERR.setup_closed; return; }
     setup = body.needsSetup;
     $('[data-card-title]').textContent = body.nickname && !setup ? `${body.nickname}，歡迎` : '工作人員登入';
     $('[data-card-hint]').textContent = setup ? '第一次登入，請設定暱稱與密碼（8–64 個字元）。每台裝置第一次登入時輸入，之後 5 天內免密碼。' : '請輸入你的密碼。登入後這台裝置 5 天內免密碼；忘記密碼請找總管理員重設。';

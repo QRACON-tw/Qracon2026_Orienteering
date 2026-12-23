@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -62,7 +63,12 @@ func (s *Service) issueSession(ctx context.Context, userID string) (string, time
 }
 
 // NewStaffCardHandler serves POST /api/auth/staff-card {card, password?, newPassword?, probe?}.
+//
+// After the event, set STAFF_CARD_SETUP_CLOSED=1 so a card link can no longer be used to set the first password of a
+// staff account that never set one: anyone who learned a card link could otherwise claim that account. Accounts that
+// already have a password still sign in as before. Unset it again before handing out cards for a new event.
 func NewStaffCardHandler(service *Service) http.Handler {
+	setupClosed := os.Getenv("STAFF_CARD_SETUP_CLOSED") == "1"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if r.Method != http.MethodPost {
@@ -115,7 +121,7 @@ func NewStaffCardHandler(service *Service) http.Handler {
 			_ = json.NewEncoder(w).Encode(v)
 		}
 		if body.Probe {
-			writeJSON(http.StatusOK, map[string]any{"nickname": st.nickname, "needsSetup": !hasPassword(st.hash)})
+			writeJSON(http.StatusOK, map[string]any{"nickname": st.nickname, "needsSetup": !hasPassword(st.hash), "setupClosed": setupClosed && !hasPassword(st.hash)})
 			return
 		}
 		attempt := make([]byte, 12)
@@ -139,6 +145,10 @@ func NewStaffCardHandler(service *Service) http.Handler {
 			}
 		}
 		if !hasPassword(st.hash) {
+			if setupClosed {
+				writeHandlerError(w, http.StatusForbidden, "setup_closed")
+				return
+			}
 			nick := ""
 			if body.Nickname != nil {
 				nick = strings.TrimSpace(*body.Nickname)
