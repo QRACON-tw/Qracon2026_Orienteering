@@ -26,6 +26,14 @@ function renderWorkshop() {
   const facts: [string, string][] = [['時間', when], ['地點', workshop.place || '待公布'], ['名額', `${workshop.capacity} 人（已報名 ${workshop.taken}，剩 ${Math.max(0, workshop.capacity - workshop.taken)}）`], ...(workshop.waitlistCapacity > 0 ? [['候補', `額滿後可候補 ${workshop.waitlistCapacity} 人（目前 ${workshop.waitlisted}）。有人未到或取消時，依序遞補並通知。`] as [string, string]] : []), ['報名截止', workshop.closesAt ? day.format(new Date(workshop.closesAt)) : '額滿為止']];
   $('[data-ws-facts]').replaceChildren(...facts.map(([k, v]) => { const d = document.createElement('div'); d.innerHTML = '<dt></dt><dd></dd>'; d.children[0].textContent = k; d.children[1].textContent = v; return d; }));
   $('[data-ws-note]').textContent = workshop.note;
+  // Once sign-up has closed there is nothing to book: hide the KKTIX check and say so instead of showing a
+  // button that only fails with signup_closed.
+  if (!workshop.open) {
+    const ended = workshop.endsAt ? Date.now() >= new Date(workshop.endsAt).getTime() : false;
+    $('[data-open-verify]').hidden = true;
+    $('[data-verify-box]').hidden = true;
+    $('[data-ws-status]').textContent = ended ? '活動已結束，報名已關閉。感謝參與！' : '報名已截止。';
+  }
 }
 
 function renderTickets(tickets: Ticket[]) {

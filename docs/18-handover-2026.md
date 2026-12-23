@@ -127,8 +127,7 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 
 ## 7. 已知問題（還沒修）
 
-- 手機地圖：部分島名被截斷或重疊（例如「Amazon Br…」「量子產業／升學…」），右下角羅盤按鈕會擋住「從遊戲學…」那座島的標籤。
+- 手機地圖：右下角的羅盤按鈕可能擋住地圖右下角島嶼的名稱（島名截斷已在 2026-12-23 修正）。
 - `/worker/` 工作人員頁還是舊樣式，用系統字體，和其他頁面不一致。
-- 報名頁在活動結束後仍顯示報名資訊，沒有「已結束」的狀態。
 - 測試很少：19 個 Go 套件只有 3 個有測試（auth、checkins、httpapi），結算（`settlement`）和計分（`scoring`）完全沒有；前端沒有測試。
 - `src/pages/v2.astro`、`public/v2/` 是開發期的實驗頁，還沒決定要不要留。

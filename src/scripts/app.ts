@@ -276,6 +276,9 @@ function renderMapIslandDetail(island: MapIsland) {
 // A short visible name under each island, so players can tell what it is without opening it.
 const ISLAND_CAPTION: Record<string, string> = {
   lab: '實驗室參訪', workshop: 'NVIDIA 工作坊', 'game-cat': '量子貓遊樂場', 'game-tic-tac-toe': '量子圈圈叉叉', 'game-logic-gates': '量子邏輯閘',
+  // Talks whose titles run past nine characters: the same short names the post-event PDFs print (talkShort in
+  // server/internal/checkins/participation_pdf.go), so the map never shows a cut-off "Amazon Br…".
+  'talk-04': '超導量子電腦', 'talk-05': '高效能量子運算', 'talk-09': '雲端量子電腦', 'talk-10': '量子軟體編譯', 'talk-12': '量子產業與升學',
 };
 function islandCaption(island: MapIsland, agendaTitle?: string) {
   if (ISLAND_CAPTION[island.id]) return ISLAND_CAPTION[island.id];
