@@ -129,8 +129,8 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 
 - 手機地圖：右下角的羅盤可能暫時蓋住轉到右下角的島。地圖是可拖曳、旋轉的 3D 地圖，拖一下就會露出來，所以不改；明年若重做地圖，可以讓羅盤收起時半透明，或預設視角避開右下角。
 - `/worker/` 工作人員頁還是舊樣式、系統字體，和其他頁面不一致。活動已結束，2026 年不改；明年沿用時再一起翻新。
-- 測試：19 個 Go 套件有 5 個有測試（auth、checkins、httpapi、profile、settlement）。2026-12-24 補上計分規則的測試：抽獎的等級門檻、抽獎券公式、中獎降權（`checkins/lottery_rules_test.go`），個人頁顯示的等級與抽獎券（`profile/service_test.go`），以及結算 CSV 匯出的公式注入防護（`settlement/csv_test.go`）。`scoring`（掃描加分）的邏輯幾乎都在 SQL 裡，要測得接真的 PostgreSQL，還沒有；前端沒有測試。
-- 規則不一致：結算快照（`settlement/postgres.go` 的 `CreateSnapshot`）還在用舊規則，等級依「完成活動次數」分級，抽獎券只算 ⌊QXP÷50⌋、沒有加等級獎勵。實際抽獎（`checkins/lottery.go`）和個人頁（`profile/service.go`）用的是 12/02 的新規則，所以抽獎結果正確；但結果頁、徽章若讀快照，顯示的等級可能和抽獎時不同。2026 年已結束不改；明年改成共用一個函式，並用上面的測試案例驗證。
+- 測試：19 個 Go 套件有 5 個有測試（另有兩個要接 PostgreSQL 的測試：`checkins/waitlist_test.go`、`settlement/snapshot_rule_test.go`）（auth、checkins、httpapi、profile、settlement）。2026-12-24 補上計分規則的測試：抽獎的等級門檻、抽獎券公式、中獎降權（`checkins/lottery_rules_test.go`），個人頁顯示的等級與抽獎券（`profile/service_test.go`），以及結算 CSV 匯出的公式注入防護（`settlement/csv_test.go`）。`scoring`（掃描加分）的邏輯幾乎都在 SQL 裡，要測得接真的 PostgreSQL，還沒有；前端沒有測試。
+- 結算快照的規則（2026-12-24 已修正程式）：快照（`settlement/postgres.go` 的 `createSnapshotTx`）原本用舊規則，等級依「完成活動次數」分級、抽獎券只算 ⌊QXP÷50⌋。已改成和抽獎（`checkins/lottery.go`）、個人頁（`profile/service.go`）相同的 12/02 規則，並以 `settlement/snapshot_rule_test.go` 接真的 PostgreSQL 驗證（`SETTLEMENT_TEST_DATABASE_URL=… go test ./internal/settlement -run Snapshot`）。2026 年實際抽獎用的是 `checkins/lottery.go`，結果正確；正式環境資料庫裡已存在的快照仍是舊規則算的，正式環境的後端也沒有重新部署這個修正。明年建議把三處的計算收成同一個函式。
 - 年度設定沒有集中（見第 6 節）。2026 年不重構，明年開工第一件事建議就是做年度設定檔。
 - 開發期的 3D 地圖實驗頁（`src/pages/v2.astro`、`public/v2/`）沒有任何入口，已於 2026-12-24 移除；要找回用 `git show 60506dd:src/pages/v2.astro`。
 

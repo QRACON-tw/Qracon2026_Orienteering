@@ -1112,8 +1112,8 @@ func createSnapshotTx(ctx context.Context, tx *sql.Tx, actorID string, now, cuto
 			WHERE ts.stage = 'complete'
 			  AND se.status = 'posted'
 			  AND se.points > 0
-			  AND ts.occurred_at < $5
-			  AND se.occurred_at < $5
+			  AND ts.occurred_at < $2
+			  AND se.occurred_at < $2
 			  AND NOT EXISTS (
 			      SELECT 1 FROM score_events AS reversal
 			      WHERE reversal.reverses_event_id = se.id AND reversal.status = 'posted'
@@ -1126,7 +1126,7 @@ func createSnapshotTx(ctx context.Context, tx *sql.Tx, actorID string, now, cuto
 			  AND se.points > 0
 			  AND se.status = 'posted'
 			  AND se.reverses_event_id IS NULL
-			  AND se.occurred_at < $5
+			  AND se.occurred_at < $2
 			  AND NOT EXISTS (
 			      SELECT 1 FROM score_events AS reversal
 			      WHERE reversal.reverses_event_id = se.id AND reversal.status = 'posted'
@@ -1140,27 +1140,31 @@ func createSnapshotTx(ctx context.Context, tx *sql.Tx, actorID string, now, cuto
 			FROM users AS u
 			LEFT JOIN score_events AS se
 			  ON se.user_id = u.id AND se.status = 'posted'
-			 AND (se.occurred_at < $5 OR se.reverses_event_id IS NOT NULL)
+			 AND (se.occurred_at < $2 OR se.reverses_event_id IS NOT NULL)
 			LEFT JOIN task_counts AS tc ON tc.user_id = u.id
 			LEFT JOIN question_counts AS qc ON qc.user_id = u.id
 			WHERE u.role = 'attendee' AND u.status = 'active'
 			GROUP BY u.id, tc.task_count, qc.question_count
 		), classified AS (
 			SELECT user_id, qxp, qualifying_activity_count,
+			       -- 2026-12-02 rule, the same as checkins/lottery.go and profile/service.go: level by QXP
+			       -- (Q 0, S 200, SS 600, SSS 1200), tickets = floor(QXP / 50) + level bonus (1/3/5/7).
 			       CASE
-			         WHEN qualifying_activity_count >= $2 THEN 'SSS'
-			         WHEN qualifying_activity_count >= $3 THEN 'SS'
-			         WHEN qualifying_activity_count >= $4 THEN 'S'
+			         WHEN qxp >= 1200 THEN 'SSS'
+			         WHEN qxp >= 600 THEN 'SS'
+			         WHEN qxp >= 200 THEN 'S'
 			         ELSE 'Q'
 			       END AS level,
-			       FLOOR(qxp::numeric / 50)::bigint AS lottery_ticket_count
+			       (FLOOR(GREATEST(qxp, 0)::numeric / 50)::bigint
+			         + CASE WHEN qxp >= 1200 THEN 7 WHEN qxp >= 600 THEN 5 WHEN qxp >= 200 THEN 3 ELSE 1 END)
+			           AS lottery_ticket_count
 			FROM user_scores
 		)
 		INSERT INTO settlement_snapshot_users
 		    (snapshot_id, user_id, qxp, qualifying_activity_count, level, lottery_ticket_count)
 		SELECT $1, user_id, qxp, qualifying_activity_count, level, lottery_ticket_count
 		FROM classified`,
-		snapshot.ID, thresholds.SSS, thresholds.SS, thresholds.S, cutoffAt.UTC())
+		snapshot.ID, cutoffAt.UTC())
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("write settlement user rows: %w", err)
 	}
