@@ -44,3 +44,12 @@
 .dock .dock-toggle:focus-visible,.dock .dock-items>button:focus-visible{box-shadow:0 0 0 3px #f8f8f6,0 0 0 6px #111}
 /* Labels centred under their circle with a small gap. */
 .dock .dock-items>button>span{top:calc(100% + 9px);left:50%;right:auto;margin:0;text-align:center;transform:translateX(-50%)}
+
+/* Map page: a slightly smaller compass that sits inside the colour-legend row under the map (the row keeps 160px
+   free on its right), so it never covers islands or their names. The legend row is ~58px tall and ends 15px above
+   the viewport bottom; bottom:17px centres the 54px compass in it. */
+.map-page.mobile-app .dock{width:54px;height:54px;bottom:17px}
+.map-page .dock .dock-toggle{width:54px;height:54px;box-shadow:2px 2px 0 #111}
+.map-page .dock .dock-toggle-compass,.map-page .dock .dock-toggle-compass svg{width:44px;height:44px}
+/* The dial fans out from a point a little above the compass so the lowest item label stays on screen. */
+.map-page .dock .dock-items{width:54px;height:54px;bottom:26px}

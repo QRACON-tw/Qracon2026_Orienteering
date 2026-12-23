@@ -127,7 +127,7 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 
 ## 7. 已知問題與 2026-12-24 的處置
 
-- 手機地圖：右下角的羅盤可能暫時蓋住轉到右下角的島。地圖是可拖曳、旋轉的 3D 地圖，拖一下就會露出來，所以不改；明年若重做地圖，可以讓羅盤收起時半透明，或預設視角避開右下角。
+- 手機地圖的羅盤（2026-12-24 已修正）：原本羅盤有一部分壓在地圖上，會蓋住轉到右下角的島。地圖頁的羅盤改成 54px，放進地圖下方圖例列右側的空白處（`src/styles/dock.css` 最後一段），展開的選單從羅盤上方一點展開，讓最下面那顆的標籤不會超出螢幕。
 - `/worker/` 工作人員頁還是舊樣式、系統字體，和其他頁面不一致。活動已結束，2026 年不改；明年沿用時再一起翻新。
 - 測試：19 個 Go 套件有 6 個有測試（auth、checkins、httpapi、profile、scoring、settlement）。計分相關的測試：抽獎等級門檻、抽獎券公式、中獎降權（`checkins/lottery_rules_test.go`），個人頁等級與抽獎券（`profile/service_test.go`），掃描加分的輸入檢查（`scoring/service_test.go`），結算 CSV 公式注入防護（`settlement/csv_test.go`）。另有三個要接 PostgreSQL 的測試：掃描加分全流程（`scoring/postgres_test.go`：給分、重複掃描不重複給分、完成次數上限、非工作人員不能給分、任務未開放、截止後拒絕）、結算快照規則（`settlement/snapshot_rule_test.go`）、報名候補（`checkins/waitlist_test.go`）。開一個臨時資料庫就能全部一起跑：
 
