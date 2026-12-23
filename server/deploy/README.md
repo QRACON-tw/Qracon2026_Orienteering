@@ -54,3 +54,9 @@ Publish the resulting `dist/` using the already selected static hosting setup. T
 ## Not yet ready for live scoring
 
 Starting the API and serving the static site does not make scoring operational by itself. Before enabling event use, the project still needs the verified participant QR credential format and resolver, authoritative attendee import mapping, approved task and scoring data, a real PostgreSQL/Redis deployment, and end-to-end plus mobile-browser rehearsal. Do not create substitute participant, task, or QR data to bypass those prerequisites.
+
+## 2026 年實際使用的方式：Docker Compose
+
+2026 年正式環境沒有用上面的 systemd＋Caddy，而是在自架主機上用 Docker Compose 跑 PostgreSQL、Redis、API 和一個小型 gateway。
+設定在 [`docker/compose.example.yaml`](docker/compose.example.yaml)，gateway 在 [`docker/gateway.mjs`](docker/gateway.mjs)。
+部署、還原和注意事項見 [`docs/18-handover-2026.md`](../../docs/18-handover-2026.md) 第 3 節。

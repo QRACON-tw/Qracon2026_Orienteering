@@ -1,0 +1,94 @@
+# QRACON 大地遊戲 2026 正式環境實際使用的 Docker Compose 結構（已去除密碼）。
+# 用法見 docs/18-handover-2026.md「部署」一節。
+#
+# 所有服務共用 postgres 容器的網路命名空間，資料庫、Redis、API 都只聽 127.0.0.1；
+# 對外只開 gateway（web）的 port，由反向代理／Cloudflare 接 HTTPS。
+#
+# 同一資料夾要有（都不進 git）：
+#   .env       POSTGRES_PASSWORD、REDIS_PASSWORD（只在第一次建立資料庫時使用）
+#   api.env    API 設定，欄位見 server/deploy/qracon.env.example，另加 STAFF_CARD_SETUP_CLOSED
+#   bin/qracon 從 server/ 建置的 linux/amd64 執行檔
+#   gateway.mjs  本資料夾的 gateway.mjs
+#   app/         本 repo 的前端；只在沒設 PRODUCTION_SITE（gateway 要自己出網頁）時才需要
+name: qracon-orienteering
+
+services:
+  postgres:
+    image: postgres:18
+    command: ["postgres", "-p", "15432", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_DB: qracon
+      POSTGRES_USER: qracon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      # gateway 的 port（postgres 本身不對外）。只綁在反向代理連得到的位址上，不要綁 0.0.0.0：
+      # 否則有人能略過 Cloudflare 直接連進來、自帶 X-Forwarded-For 繞過登入限流。
+      # 2026 年反向代理（Nginx Proxy Manager）在 Docker 網路裡，透過 bridge 位址 172.18.0.1 連進來。
+      - "172.18.0.1:12019:12019"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 15432 -U qracon -d qracon"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8
+    network_mode: service:postgres
+    command: ["redis-server", "--port", "16379", "--bind", "127.0.0.1", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    depends_on:
+      postgres:
+        condition: service_started
+    restart: unless-stopped
+
+  api:
+    image: debian:trixie-slim
+    network_mode: service:postgres
+    env_file: api.env
+    volumes:
+      - ./bin:/opt/qracon:ro
+      # debian:trixie-slim 沒有 CA bundle；沒掛這個，Web Push 等對外 HTTPS 呼叫都會失敗。
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    command: ["/opt/qracon/qracon"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  # 量子邏輯閘（QRACON-tw/Qracon2026_QuantumGate）是另一個服務，2026 年和這裡共用資料庫；不需要可整段刪除。
+  # qgate:
+  #   image: debian:trixie-slim
+  #   network_mode: service:postgres
+  #   env_file: qgate.env
+  #   volumes:
+  #     - ./qgate:/opt/qgate:ro
+  #   command: ["/opt/qgate/qgate"]
+  #   restart: unless-stopped
+
+  web:
+    image: node:24-bookworm-slim
+    network_mode: service:postgres
+    working_dir: /app
+    environment:
+      PUBLIC_API_BASE_URL: same-origin
+      # 設了這個，gateway 只轉送 /api，其餘路徑一律 301 到 GitHub Pages 上的正式網站。
+      PRODUCTION_SITE: https://qracon.entangletech.tw/2026/orienteering/
+      QRACON_API_PROXY: http://127.0.0.1:18080
+      ASTRO_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./app:/app
+      - web_node_modules:/app/node_modules
+      - ./gateway.mjs:/gateway/gateway.mjs:ro
+    command: ["sh", "-c", "if [ -z \"$$PRODUCTION_SITE\" ]; then npm ci --no-audit --no-fund || exit 1; fi; exec node /gateway/gateway.mjs"]
+    depends_on:
+      postgres:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  web_node_modules:
