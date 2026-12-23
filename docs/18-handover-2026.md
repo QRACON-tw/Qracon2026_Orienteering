@@ -125,9 +125,16 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 - 證明 PDF 的版面、署名、簽名和主辦單位標誌：`server/internal/checkins/*_pdf.go` 和 `assets/adv/`。
 - 建議改成一個年度設定檔，讓上面這些值集中在同一處；這件事 2026 年沒做。
 
-## 7. 已知問題（還沒修）
+## 7. 已知問題與 2026-12-24 的處置
 
-- 手機地圖：右下角的羅盤按鈕可能擋住地圖右下角島嶼的名稱（島名截斷已在 2026-12-23 修正）。
-- `/worker/` 工作人員頁還是舊樣式，用系統字體，和其他頁面不一致。
-- 測試很少：19 個 Go 套件只有 3 個有測試（auth、checkins、httpapi），結算（`settlement`）和計分（`scoring`）完全沒有；前端沒有測試。
-- `src/pages/v2.astro`、`public/v2/` 是開發期的實驗頁，還沒決定要不要留。
+- 手機地圖：右下角的羅盤可能暫時蓋住轉到右下角的島。地圖是可拖曳、旋轉的 3D 地圖，拖一下就會露出來，所以不改；明年若重做地圖，可以讓羅盤收起時半透明，或預設視角避開右下角。
+- `/worker/` 工作人員頁還是舊樣式、系統字體，和其他頁面不一致。活動已結束，2026 年不改；明年沿用時再一起翻新。
+- 測試很少：19 個 Go 套件只有 3 個有測試（auth、checkins、httpapi），結算（`settlement`）和計分（`scoring`）完全沒有；前端沒有測試。明年改計分規則前，先替 `scoring` 補測試，用 `docs/15-scoring-rules-20261212.md` 的規則當測試案例。
+- 年度設定沒有集中（見第 6 節）。2026 年不重構，明年開工第一件事建議就是做年度設定檔。
+- 開發期的 3D 地圖實驗頁（`src/pages/v2.astro`、`public/v2/`）沒有任何入口，已於 2026-12-24 移除；要找回用 `git show 60506dd:src/pages/v2.astro`。
+
+## 8. 其他 repo 的狀態（2026-12-24）
+
+- 官網（QRACON-tw/2026）：14 個已合併分支已刪除；`RWD-fixed`（手機排版修正）和 `agenda-update`（議程資料與 CSV 匯出）是年會前的舊分支，落後 main 約 100 個 commit，內容保留在標籤 `archive/RWD-fixed`、`archive/agenda-update`，分支已刪除。
+- 官網與塔羅的 Astro 沒有升級。`pnpm audit` 的 critical／high 都來自 Astro 建置工具鏈（vite、svgo、sharp 等），只在建置時執行，不影響已上線的靜態網頁。活動結束後升級主版本的風險大於好處；明年重新開發時再一起升到當時的最新版。
+- 塔羅、量子閘、Verify 的現況寫在各自的 README。
