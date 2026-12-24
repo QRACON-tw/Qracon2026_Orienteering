@@ -123,12 +123,12 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 - 計分截止和報名場次寫在 migration 裡（`009`、`012`、`026`–`042`）。明年請開新的資料庫，再用新的 migration 或後台設定，不要沿用 2026 年的資料庫。
 - 碎片數（13）、等級門檻（200／600／1200 QXP，`levelOf()`）、抽獎券（每 50 QXP 一張＋等級加送 1／3／5／7）：見 `docs/15-scoring-rules-20261212.md`，數字寫在 `server/internal/checkins/lottery.go` 等好幾個檔案，要一起改。
 - 證明 PDF 的版面、署名、簽名和主辦單位標誌：`server/internal/checkins/*_pdf.go` 和 `assets/adv/`。
-- 建議改成一個年度設定檔，讓上面這些值集中在同一處；這件事 2026 年沒做。
+- 2026-12-24 決議：不做年度設定檔重構。這套系統是配合 2026 年主視覺與活動設計做的，明年若主視覺不同，多半是重新設計，不是改設定沿用；上面列的位置供需要沿用部分功能時參考。
 
 ## 7. 已知問題與 2026-12-24 的處置
 
 - 手機地圖的羅盤（2026-12-24 已修正）：原本羅盤有一部分壓在地圖上，會蓋住轉到右下角的島。地圖頁的羅盤改成 54px，放進地圖下方圖例列右側的空白處（`src/styles/dock.css` 最後一段），展開的選單從羅盤上方一點展開，讓最下面那顆的標籤不會超出螢幕。
-- `/worker/` 工作人員頁還是舊樣式、系統字體，和其他頁面不一致。活動已結束，2026 年不改；明年沿用時再一起翻新。
+- `/worker/` 工作人員頁還是舊樣式、系統字體，和其他頁面不一致。2026-12-24 決議不改：只有工作人員在活動當天使用，功能完整。
 - 測試：19 個 Go 套件有 6 個有測試（auth、checkins、httpapi、profile、scoring、settlement）。計分相關的測試：抽獎等級門檻、抽獎券公式、中獎降權（`checkins/lottery_rules_test.go`），個人頁等級與抽獎券（`profile/service_test.go`），掃描加分的輸入檢查（`scoring/service_test.go`），結算 CSV 公式注入防護（`settlement/csv_test.go`）。另有三個要接 PostgreSQL 的測試：掃描加分全流程（`scoring/postgres_test.go`：給分、重複掃描不重複給分、完成次數上限、非工作人員不能給分、任務未開放、截止後拒絕）、結算快照規則（`settlement/snapshot_rule_test.go`）、報名候補（`checkins/waitlist_test.go`）。開一個臨時資料庫就能全部一起跑：
 
   ```sh
@@ -140,7 +140,7 @@ QRACON_SEALS_JSON=…/seals.json QRACON_PRIVATE_ASSETS=…/signatures \
 
   這些測試會改動共用設定（例如計分截止時間），`internal/dbtest` 用資料庫鎖讓它們依序執行；不要對正式資料庫跑。前端沒有測試。
 - 結算快照的規則（2026-12-24 已修正並部署）：快照（`settlement/postgres.go` 的 `createSnapshotTx`）原本用舊規則，等級依「完成活動次數」分級、抽獎券只算 ⌊QXP÷50⌋。已改成和抽獎（`checkins/lottery.go`）、個人頁（`profile/service.go`）相同的 12/02 規則，2026-12-24 部署到正式後端（7efe91c，舊執行檔在主機 `rollback/qracon.a6b2149-20261224`）。2026 年實際抽獎用的是 `checkins/lottery.go`，結果正確；正式資料庫裡在這之前建立的快照仍是舊規則算的，管理員重新建立一次快照就會用新規則。明年建議把三處的計算收成同一個函式。
-- 年度設定沒有集中（見第 6 節）。2026 年不重構，明年開工第一件事建議就是做年度設定檔。
+- 年度設定沒有集中，2026-12-24 決議不重構（理由見第 6 節）。
 - 開發期的 3D 地圖實驗頁（`src/pages/v2.astro`、`public/v2/`）沒有任何入口，已於 2026-12-24 移除；要找回用 `git show 60506dd:src/pages/v2.astro`。
 
 ## 8. 其他 repo 的狀態（2026-12-24）
